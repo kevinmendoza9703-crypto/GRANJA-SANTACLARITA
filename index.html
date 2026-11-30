@@ -150,6 +150,18 @@ tr.tot td{font-weight:900;background:#faf1ec}
 .fig{display:flex;flex-direction:column;align-items:center;justify-content:center}.fig div{display:flex;align-items:center;gap:4px}.fig button{width:34px;height:34px;border-radius:50%;border:2px solid var(--pri);background:#fff;color:var(--pri);font-size:22px;font-weight:900;line-height:1;padding:0}
 .ficel b u{text-decoration:none;font-size:15px;font-weight:800}.ficel i.men{color:#b3261e}.ficel i{font-style:normal;font-size:17px;font-weight:900;color:#1b5e3a;line-height:1.1}.fihint{text-align:center;font-size:15px;font-weight:700;color:var(--mu);margin:8px 0}
 .acin{display:flex;flex-direction:column;align-items:center;margin:0}.acin small{font-size:12px;color:var(--mu);font-weight:700}.acin input{min-height:52px;text-align:center;font-size:19px;font-weight:900;padding:4px;width:100%}.acin input.bad{border-color:var(--no);background:#fff1f1}
+#tbNuevo,#tbVer{position:fixed;inset:0;z-index:24;background:var(--bg);display:flex;flex-direction:column}
+#tbCam{position:fixed;inset:0;z-index:40;background:#000;display:flex;flex-direction:column}#tbCam video{flex:1;width:100%;object-fit:cover;min-height:0}
+.tbct{position:absolute;top:16px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;font-size:30px;font-weight:900;border-radius:20px;padding:4px 18px}#tbCam.rec .tbct{background:#c62828}
+.tbcb{display:flex;gap:10px;padding:14px;justify-content:center;background:#000}.tbcb .btn{min-height:64px;font-size:20px;flex:1}
+.tbzs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.tbzs button{min-height:54px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:24px;font-weight:900}.tbzs button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.tbths{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.tbth{position:relative;width:96px;height:96px;border-radius:12px;overflow:hidden;border:2px solid var(--line);background:#000}.tbth img,.tbth video{width:100%;height:100%;object-fit:cover}.tbth i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-size:28px;pointer-events:none}.tbth button{position:absolute;top:2px;right:2px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:14px}
+.tbg{display:flex;justify-content:space-between;align-items:baseline;background:#1b5e3a;color:#fff;border-radius:12px;padding:8px 12px;margin:14px 0 6px;font-size:19px;font-weight:900}.tbg small{font-size:14px;font-weight:700;opacity:.9}
+.tbit{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:#fff;border:2px solid #f0c94b;border-left:8px solid #e0a100;border-radius:14px;padding:8px;margin-bottom:8px;font:inherit;color:inherit}.tbit.ok{border-color:#9fd3b0;border-left-color:#2e7d4f;background:#f3fbf5}
+.tbmi{position:relative;flex:0 0 64px;height:64px;border-radius:10px;overflow:hidden;background:#eee;display:flex;align-items:center;justify-content:center;font-size:28px}.tbmi img,.tbmi video{width:100%;height:100%;object-fit:cover}.tbmi i{position:absolute;color:#fff;font-style:normal;font-size:20px;text-shadow:0 0 4px #000}
+.tbtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.tbtx b{font-size:18px}.tbtx span{font-size:16px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.tbtx small{font-size:13px;color:var(--mu);font-weight:700}
+.tbest{text-align:center;font-size:22px;font-weight:900;border-radius:14px;padding:10px;margin-bottom:10px;background:#fff3cd;color:#6b4a00}.tbest.ok{background:#e3f4e8;color:#15652f}
+.tbdesc{font-size:19px;font-weight:700;margin-bottom:4px}.tbbig{margin-top:8px;border-radius:12px;overflow:hidden;background:#f2f2f2;min-height:60px;display:flex;align-items:center;justify-content:center;color:var(--mu);font-weight:700;text-align:center;padding:4px}.tbbig img,.tbbig video{width:100%;max-height:60vh;object-fit:contain;background:#000;display:block}
 #pv{position:fixed;inset:0;z-index:23;background:var(--bg);display:flex;flex-direction:column}
 .pvgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
 .pvc{background:#fff;border:2px solid var(--line);border-radius:12px;padding:6px 4px;text-align:center}.pvc span{display:block;font-size:12px;color:var(--mu);font-weight:700}.pvc b{font-size:24px;line-height:1.15}.pvc b i{font-style:normal;color:#9aa}
@@ -350,6 +362,28 @@ tr.tot td{font-weight:900;background:#faf1ec}
  <div class="pedb" id="fiBody"></div>
  <div class="pedf" id="fiPie"></div>
 </div>
+<div id="tbNuevo" class="hidden" role="dialog" aria-modal="true">
+ <div class="pedh" style="background:#1b5e3a"><button class="btn sm" id="tbNX">✖ Cerrar</button><div><div class="pedt">NUEVA OBSERVACIÓN</div><div class="peds">Trabajo por realizar</div></div><span style="width:60px"></span></div>
+ <div class="pedb">
+  <label>Galpón</label><div class="chips" id="tbNG"></div>
+  <label style="margin-top:10px">Zona</label><div class="tbzs" id="tbNZ"></div>
+  <label style="margin-top:10px">N.º de jaula</label><input id="tbNJ" inputmode="numeric" style="font-size:28px;font-weight:900;text-align:center">
+  <label style="margin-top:10px">¿Qué hay que hacer?</label><textarea id="tbND" rows="3" placeholder="Ej.: puerta rota, bebedero gotea, comedero suelto"></textarea>
+  <label style="margin-top:10px">Foto o video (máx. 5 s)</label>
+  <div class="row"><button class="btn" id="tbNFoto">📷 Foto</button><button class="btn" id="tbNVid">🎥 Video 5 s</button></div>
+  <div class="tbths" id="tbNM"></div><div class="err" id="tbNErr"></div>
+ </div>
+ <div class="pedf"><button class="btn ok w" id="tbNOk" style="min-height:60px;font-size:19px">✔ Guardar como pendiente</button></div>
+</div>
+<div id="tbVer" class="hidden" role="dialog" aria-modal="true">
+ <div class="pedh" style="background:#1b5e3a"><button class="btn sm" id="tbVX">✖ Cerrar</button><div><div class="pedt" id="tbVTit"></div><div class="peds" id="tbVSub"></div></div><span style="width:60px"></span></div>
+ <div class="pedb" id="tbVB"></div><div class="pedf" id="tbVF"></div>
+</div>
+<div id="tbCam" class="hidden" role="dialog" aria-modal="true">
+ <video id="tbCamV" playsinline muted></video>
+ <div class="tbct" id="tbCamT">5 s</div>
+ <div class="tbcb"><button class="btn sm" id="tbCamX">✖ Cancelar</button><button class="btn danger" id="tbCamBtn">⏺ Grabar</button></div>
+</div>
 <div id="pv" class="hidden" role="dialog" aria-modal="true">
  <div class="pedh" style="background:#1b5e3a"><button class="btn sm" id="pvFin">✔ Terminar</button><div><div class="pedt" id="pvGal"></div><div class="peds">Parte por voz · <span id="pvFecha"></span></div></div><button class="btn sm" id="pvPausa">⏸ Pausar</button></div>
  <div class="pedb">
@@ -430,6 +464,18 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <button class="btn danger w adm" id="lDelDia" style="margin-top:10px">🗑 Eliminar el registro de esta fecha</button></div>
  <div class="hint" style="margin:0 4px 8px;font-size:16px">Toca un galpón para registrar alimento, mortalidad y agua.</div>
  <div id="lLista"></div>
+</section>
+
+<!-- TRABAJOS EN CURSO -->
+<section id="t-trab" class="hidden">
+ <div class="card"><h2>🛠 Trabajos en curso</h2>
+  <div class="pres" id="tbRes"></div>
+  <button class="btn ok w" id="tbNuevoBtn" style="margin-top:12px;min-height:62px;font-size:20px">➕ Nueva observación</button>
+  <div class="row tipo" id="tbFil" style="margin-top:10px"><button class="btn sm" data-f="pend">⏳ Pendientes</button><button class="btn sm" data-f="ok">✅ Levantadas</button><button class="btn sm" data-f="todo">Todas</button></div>
+  <div class="row" style="margin-top:8px"><button class="btn sm" id="tbAct">🔄 Traer de otros celulares</button><button class="btn sm" id="tbXlsx">⬇ Excel</button></div>
+  <div class="hint" id="tbSync" style="text-align:center;margin-top:6px"></div>
+ </div>
+ <div id="tbLista"></div>
 </section>
 
 <!-- PESAJE -->
@@ -579,7 +625,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Granja Santa Clarita v4.3 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Granja Santa Clarita v4.4 · Kevin Mendoza Astocaza</div>
 </section>
 
 </main>
@@ -1728,13 +1774,13 @@ function borrarLev(f,g){if(lev[f]&&lev[f].g&&lev[f].g[g]){delete lev[f].g[g];sav
 function admVis(){document.querySelectorAll('.adm').forEach(b=>b.classList.toggle('hidden',!isAdmin()))}
 
 /* ---------- GRANJAS, MÓDULOS, ACCESOS E INICIO ---------- */
-const TABS=['ini','gra','reg','prd','ali','ruta','lev','pes','his','rep','aju'];
+const TABS=['ini','gra','reg','prd','ali','ruta','lev','trab','pes','his','rep','aju'];
 const GRANJAS={
  prod:{n:'Granja de Producción',i:'🥚',d:'Mortalidad, parte diario, pesaje y reportes',
   mods:[{k:'prod',t:'prd',i:'📝',n:'Parte diario',d:'Producción, alimento y fotos del parte',nav:1},{k:'mort',t:'reg',i:'🎤',n:'Mortalidad',d:'Casuística por voz',nav:1},{k:'pesP',t:'pes',i:'⚖️',n:'Pesaje',d:'Tanque · Medio · Fondo',nav:1},{k:'prod',t:'ruta',i:'🌾',n:'Alimento por cuadro',d:'Cuánto echar en cada cuadro'},{k:'prod',t:'ali',i:'✏️',n:'Aves por cuadro',d:'',hide:1},{k:'mort',t:'his',i:'📋',n:'Historial',d:'Mortalidad registrada'},{k:'rep',t:'rep',i:'📊',n:'Reportes',d:'Excel y sistema'}]},
  lev:{n:'Granja de Levante',i:'🐣',d:'Alimento, agua, mortalidad y pesaje de pollitas',
-  mods:[{k:'lev',t:'lev',i:'📝',n:'Registro diario',d:'Alimento, agua y mortalidad',nav:1},{k:'pesL',t:'pes',i:'⚖️',n:'Pesaje',d:'Pollitas · zonas A a H',nav:1},{k:'rep',t:'rep',i:'📊',n:'Reportes',d:'Excel y sistema',nav:1}]}};
-const MODS=[{k:'prod',g:'prod',i:'📝',n:'Producción · Parte diario'},{k:'mort',g:'prod',i:'🎤',n:'Producción · Mortalidad'},{k:'pesP',g:'prod',i:'⚖️',n:'Producción · Pesaje'},{k:'lev',g:'lev',i:'📝',n:'Levante · Registro diario'},{k:'pesL',g:'lev',i:'⚖️',n:'Levante · Pesaje'},{k:'rep',g:'',i:'📊',n:'Reportes y exportación'}];
+  mods:[{k:'lev',t:'lev',i:'📝',n:'Registro diario',d:'Alimento, agua y mortalidad',nav:1},{k:'pesL',t:'pes',i:'⚖️',n:'Pesaje',d:'Pollitas · zonas A a H',nav:1},{k:'trab',t:'trab',i:'🛠',n:'Trabajos en curso',d:'Observaciones pendientes por jaula',nav:1},{k:'rep',t:'rep',i:'📊',n:'Reportes',d:'Excel y sistema'}]}};
+const MODS=[{k:'prod',g:'prod',i:'📝',n:'Producción · Parte diario'},{k:'mort',g:'prod',i:'🎤',n:'Producción · Mortalidad'},{k:'pesP',g:'prod',i:'⚖️',n:'Producción · Pesaje'},{k:'lev',g:'lev',i:'📝',n:'Levante · Registro diario'},{k:'pesL',g:'lev',i:'⚖️',n:'Levante · Pesaje'},{k:'trab',g:'lev',i:'🛠',n:'Levante · Trabajos en curso'},{k:'rep',g:'',i:'📊',n:'Reportes y exportación'}];
 let granja=load('granja','');
 function accesoU(u,k){if(!u)return false;if(u.rol==='admin')return true;
  if(k==='pes')return accesoU(u,'pesP')||accesoU(u,'pesL');
@@ -1751,7 +1797,7 @@ function irA(t){
  renderNav(t);admVis();
  const G=granja&&t!=='ini'&&t!=='aju'?GRANJAS[granja]:null;
  $('hdrSub').textContent=G?G.i+' '+G.n:'';$('hdrSub').style.display=G?'block':'none';
- ({ini:renderIni,gra:renderGra,reg:renderReg,prd:renderPrd,ali:renderAli,ruta:renderRuta,lev:renderLev,pes:renderPes,his:renderHis,rep:renderRep,aju:renderAju}[t]||(()=>{}))();
+ ({ini:renderIni,gra:renderGra,reg:renderReg,prd:renderPrd,ali:renderAli,ruta:renderRuta,lev:renderLev,trab:()=>{renderTrab();tbBajar(true)},pes:renderPes,his:renderHis,rep:renderRep,aju:renderAju}[t]||(()=>{}))();
  window.scrollTo(0,0);
 }
 function renderNav(t){
@@ -2007,7 +2053,7 @@ function updSync(){
 }
 window.addEventListener('online',sincronizar);setInterval(sincronizar,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sincronizar()});
-const VERSION_HOJA='4.1';
+const VERSION_HOJA='4.3';
 $('gsDiag').onclick=async()=>{const R=$('gsDiagRes');const linea=(ok,t,ayuda)=>`<div class="ftot ${ok?'':'bad'}"><span>${ok?'✅':'❌'} ${t}</span></div>${!ok&&ayuda?`<div class="hint" style="font-size:15px;margin:4px 0 8px">${ayuda}</div>`:''}`;
  cfg.gsUrl=$('gsUrl').value.trim();cfg.gsKey=$('gsKey').value.trim();saveCfg();
  if(!cfg.gsUrl){R.innerHTML=linea(false,'Falta la URL de la hoja','Pega la URL que termina en /exec (Apps Script → Implementar).');return}
@@ -2034,6 +2080,138 @@ $('gsBajar').onclick=async()=>{if(!cfg.gsUrl){toast('Primero configura la URL');
   try{const jl=await gsPost({action:'listLev'});(jl.filas||[]).forEach(x=>{if(!x.fecha||!x.datos)return;lev[x.fecha]=lev[x.fecha]||{g:{}};const l=lev[x.fecha].g[x.galpon];if(!l||(x.datos.upd||'')>(l.upd||''))lev[x.fecha].g[x.galpon]=x.datos});saveLev();const jz=await gsPost({action:'listPes'});(jz.pes||[]).forEach(p=>{const i=pes.findIndex(y=>y.id===p.id);if(i<0)pes.push(p);else if((p.upd||'')>(pes[i].upd||''))pes[i]=p});savePes()}catch(e){}
   renderReg();$('gsEstado').textContent='✔ Mortalidad: '+n+' nuevos y '+u+' actualizados · Producción: '+np+' galpones-día';toast('Registros de Drive descargados')}
  catch(e){$('gsEstado').textContent='✖ '+e.message}};
+
+/* ---------- TRABAJOS EN CURSO (Levante): observaciones por galpón, zona y jaula ---------- */
+const TB_Z=['A','B','C','D','E','F','G','H'],TB_MAXV=5;
+let trab=load('trab',[]),colaT=load('colaT',[]),tbFiltro='pend',tbN=null,tbSync=false,tbErr='',tbVerOk=false;
+function saveTrab(){store('trab',trab)}
+function tbId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function tbHace(iso){if(!iso)return'';const d=(Date.now()-new Date(iso).getTime())/864e5;if(d<1/24)return'hace un momento';if(d<1)return'hace '+Math.round(d*24)+' h';const n=Math.floor(d);return'hace '+n+(n===1?' día':' días')}
+function tbFH(iso){if(!iso)return'';const d=new Date(iso);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+' '+d.toTimeString().slice(0,5)}
+function tbGalpones(){const s=new Set(lGalpones());trab.forEach(t=>s.add(+t.g));return misGalpones([...s].filter(Boolean).sort((a,b)=>a-b))}
+
+/* --- fotos y videos: se guardan en el celular (IndexedDB) y se suben a Drive --- */
+async function tbMedGet(mid){const v=await IDB.get('tm|'+mid);if(v)return v;
+ if(!cfg.gsUrl||navigator.onLine===false)return null;
+ try{const j=await gsPost({action:'trabMedia',mid});if(!j.data)return null;const b=await (await fetch('data:'+j.mime+';base64,'+j.data)).blob();const o={tipo:j.tipo||(j.mime.startsWith('video')?'video':'foto'),mime:j.mime,blob:b};await IDB.set('tm|'+mid,o);return o}catch(e){return null}}
+function tbB64(blob){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=()=>rej(r.error);r.readAsDataURL(blob)})}
+function tbFotoComprimir(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{const M=1280,k=Math.min(1,M/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);c.toBlob(b=>b?res(b):rej(new Error('No se pudo leer la foto')),'image/jpeg',0.72)};img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('No se pudo leer la foto'))};img.src=url})}
+function tbPedirFoto(){return new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.setAttribute('capture','environment');i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return res(null);try{res({tipo:'foto',mime:'image/jpeg',blob:await tbFotoComprimir(f)})}catch(e){toast(e.message);res(null)}};i.click()})}
+function tbDuracion(blob){return new Promise(res=>{const v=document.createElement('video');v.preload='metadata';v.onloadedmetadata=()=>{const d=v.duration;URL.revokeObjectURL(v.src);res(isFinite(d)?d:0)};v.onerror=()=>res(0);v.src=URL.createObjectURL(blob)})}
+// Video: graba dentro de la app y se detiene solo a los 5 segundos
+function tbPedirVideo(){return new Promise(async res=>{
+ const fallback=()=>{const i=document.createElement('input');i.type='file';i.accept='video/*';i.setAttribute('capture','environment');i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return res(null);const d=await tbDuracion(f);if(d>TB_MAXV+0.6){toast('El video dura '+Math.round(d)+' s: máximo '+TB_MAXV+' segundos');return res(null)}if(f.size>12e6){toast('Video muy pesado: graba uno más corto');return res(null)}res({tipo:'video',mime:f.type||'video/mp4',blob:f})};i.click()};
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder)return fallback();
+ let st;try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:640},height:{ideal:480}},audio:true})}catch(e){try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}catch(e2){return fallback()}}
+ const O=$('tbCam'),V=$('tbCamV'),B=$('tbCamBtn'),T=$('tbCamT');V.srcObject=st;V.muted=true;try{await V.play()}catch(e){}
+ O.classList.remove('hidden');T.textContent=TB_MAXV+' s';B.textContent='⏺ Grabar';B.disabled=false;
+ let rec=null,chunks=[],tmr=null,fin=false;
+ const cerrar=r=>{if(fin)return;fin=true;O.classList.remove('rec');clearInterval(tmr);st.getTracks().forEach(t=>t.stop());V.srcObject=null;O.classList.add('hidden');res(r)};
+ $('tbCamX').onclick=()=>{if(rec&&rec.state==='recording'){rec.onstop=null;rec.stop()}cerrar(null)};
+ B.onclick=()=>{if(rec){if(rec.state==='recording')rec.stop();return}
+  const tipos=['video/webm;codecs=vp8,opus','video/webm','video/mp4'];const mt=tipos.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+  try{rec=new MediaRecorder(st,mt?{mimeType:mt,videoBitsPerSecond:700000,audioBitsPerSecond:32000}:{})}catch(e){rec=new MediaRecorder(st)}
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  rec.onstop=()=>{const m=(rec.mimeType||mt||'video/webm').split(';')[0];cerrar(chunks.length?{tipo:'video',mime:m,blob:new Blob(chunks,{type:m})}:null)};
+  rec.start(250);let t=TB_MAXV;B.textContent='⏹ Detener';T.textContent=t+' s';O.classList.add('rec');
+  tmr=setInterval(()=>{t--;T.textContent=Math.max(t,0)+' s';if(t<=0){clearInterval(tmr);if(rec.state==='recording')rec.stop()}},1000)};
+ O.classList.remove('rec')})}
+async function tbAgregarMedia(lista,tipo,box){if(lista.length>=3){toast('Máximo 3 fotos o videos');return}
+ const m=tipo==='video'?await tbPedirVideo():await tbPedirFoto();if(!m)return;m.mid=tbId();lista.push(m);tbPintarMedia(lista,box)}
+function tbPintarMedia(lista,box){box.innerHTML=lista.map((m,i)=>`<div class="tbth">${m.tipo==='video'?`<video src="${URL.createObjectURL(m.blob)}" muted playsinline></video><i>▶</i>`:`<img src="${URL.createObjectURL(m.blob)}" alt="">`}<button data-i="${i}" aria-label="Quitar">✖</button></div>`).join('');
+ box.querySelectorAll('button').forEach(b=>b.onclick=()=>{lista.splice(+b.dataset.i,1);tbPintarMedia(lista,box)})}
+async function tbGuardarMedia(lista){for(const m of lista)await IDB.set('tm|'+m.mid,{tipo:m.tipo,mime:m.mime,blob:m.blob});return lista.map(m=>({mid:m.mid,tipo:m.tipo,mime:m.mime}))}
+function tbEncolarMedia(media,tid){media.forEach(m=>encolarT({op:'trabmed',mid:m.mid,tid,tipo:m.tipo,mime:m.mime}))}
+
+/* --- lista --- */
+function renderTrab(){
+ const gs=tbGalpones(),mis=new Set(gs);const vis=trab.filter(t=>mis.has(+t.g));
+ const pend=vis.filter(t=>t.est!=='ok').length,hoyOk=vis.filter(t=>t.est==='ok'&&t.fin&&t.fin.ts&&t.fin.ts.slice(0,10)===new Date().toISOString().slice(0,10)).length;
+ $('tbRes').innerHTML=`<div><b style="color:${pend?'#b3261e':'inherit'}">${pend}</b><span>pendientes</span></div><div><b>${vis.length-pend}</b><span>levantadas</span></div><div><b>${hoyOk}</b><span>levantadas hoy</span></div>`;
+ document.querySelectorAll('#tbFil button').forEach(b=>b.classList.toggle('on',b.dataset.f===tbFiltro));
+ const l=vis.filter(t=>tbFiltro==='todo'||(tbFiltro==='pend'?t.est!=='ok':t.est==='ok'));
+ let h='';gs.forEach(g=>{const lg=l.filter(t=>+t.g===g).sort((a,b)=>(a.est==='ok')-(b.est==='ok')||TB_Z.indexOf(a.z)-TB_Z.indexOf(b.z)||(+a.j||0)-(+b.j||0));if(!lg.length)return;
+  const np=lg.filter(t=>t.est!=='ok').length;
+  h+=`<div class="tbg"><span>Galpón ${g}</span><small>${np?np+' pendiente'+(np>1?'s':''):'al día ✔'}</small></div>`+lg.map(t=>{const ok=t.est==='ok';const m=(ok&&t.fin&&t.fin.media&&t.fin.media[0])||(t.media&&t.media[0]);
+   return`<button class="tbit ${ok?'ok':''}" data-id="${t.id}"><span class="tbmi" data-mid="${m?m.mid:''}" data-tp="${m?m.tipo:''}">${m?(m.tipo==='video'?'🎥':'📷'):'📝'}</span><span class="tbtx"><b>Zona ${esc(t.z)} · Jaula ${esc(t.j)}</b><span>${esc(t.d||'(sin detalle)')}</span><small>${ok?`✅ Levantada por ${esc(t.fin.nombre||'')} · ${tbFH(t.fin.ts)}`:`⏳ Pendiente · ${esc(t.nombre||'')} · ${tbHace(t.ts)}`}</small></span></button>`}).join('')});
+ $('tbLista').innerHTML=h||`<div class="card hint" style="font-size:17px;text-align:center">${tbFiltro==='pend'?'✔ No hay trabajos pendientes.':'No hay observaciones.'}</div>`;
+ $('tbLista').querySelectorAll('.tbit').forEach(b=>b.onclick=()=>tbVer(b.dataset.id));
+ $('tbLista').querySelectorAll('.tbmi[data-mid]').forEach(async s=>{const mid=s.dataset.mid;if(!mid)return;const o=s.dataset.tp==='foto'?await tbMedGet(mid):await IDB.get('tm|'+mid);if(!o||!o.blob)return;const u=URL.createObjectURL(o.blob);s.innerHTML=o.tipo==='video'?`<video src="${u}" muted playsinline></video><i>▶</i>`:`<img src="${u}" alt="">`});
+ tbEstado()}
+function tbEstado(){const e=$('tbSync');if(!e)return;if(!cfg.gsUrl){e.textContent='';return}
+ e.textContent=tbErr?'⚠️ '+tbErr:colaT.length?'☁️ '+colaT.length+' por subir a Drive'+(tbSync?'…':''):'☁️ Todo en Drive'}
+document.querySelectorAll('#tbFil button').forEach(b=>b.onclick=()=>{tbFiltro=b.dataset.f;renderTrab()});
+
+/* --- nueva observación --- */
+function tbNueva(){const gs=tbGalpones();tbN={g:gs.length===1?gs[0]:null,z:null,media:[]};
+ $('tbNG').innerHTML=gs.map(g=>`<button data-g="${g}">${g}</button>`).join('')||'<span class="hint">No hay galpones de levante configurados.</span>';
+ $('tbNZ').innerHTML=TB_Z.map(z=>`<button data-z="${z}">${z}</button>`).join('');
+ const pinta=()=>{$('tbNG').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.g===tbN.g));$('tbNZ').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.z===tbN.z))};
+ $('tbNG').querySelectorAll('button').forEach(b=>b.onclick=()=>{tbN.g=+b.dataset.g;pinta()});$('tbNZ').querySelectorAll('button').forEach(b=>b.onclick=()=>{tbN.z=b.dataset.z;pinta()});
+ $('tbNJ').value='';$('tbND').value='';$('tbNM').innerHTML='';$('tbNErr').textContent='';pinta();$('tbNuevo').classList.remove('hidden')}
+$('tbNFoto').onclick=()=>tbAgregarMedia(tbN.media,'foto',$('tbNM'));
+$('tbNVid').onclick=()=>tbAgregarMedia(tbN.media,'video',$('tbNM'));
+$('tbNX').onclick=()=>{$('tbNuevo').classList.add('hidden');tbN=null};
+$('tbNOk').onclick=async()=>{const j=$('tbNJ').value.trim(),d=$('tbND').value.trim(),E=$('tbNErr');
+ if(!tbN.g)return E.textContent='Elige el galpón';if(!tbN.z)return E.textContent='Elige la zona';if(!j)return E.textContent='Escribe el número de jaula';
+ if(!d&&!tbN.media.length)return E.textContent='Toma una foto o video, o describe el trabajo';
+ $('tbNOk').disabled=true;try{const id=tbId();const media=await tbGuardarMedia(tbN.media);
+  const t={id,g:tbN.g,z:tbN.z,j,d,est:'pend',media,u:cur.u,nombre:cur.nombre,ts:new Date().toISOString(),upd:new Date().toISOString()};
+  trab.push(t);saveTrab();encolarT({op:'trab',t});tbEncolarMedia(media,id);$('tbNuevo').classList.add('hidden');tbN=null;tbFiltro='pend';exito('Observación registrada · pendiente');renderTrab()}
+ catch(e){E.textContent='No se pudo guardar: '+e.message}finally{$('tbNOk').disabled=false}};
+
+/* --- detalle y levantar observación --- */
+let tbV=null,tbL=[];
+async function tbMediaHtml(lista,box){box.innerHTML=(lista||[]).map(m=>`<div class="tbbig" data-mid="${m.mid}">${m.tipo==='video'?'🎥':'📷'} cargando…</div>`).join('')||'<div class="hint">Sin fotos ni videos.</div>';
+ for(const el of box.querySelectorAll('.tbbig')){const o=await tbMedGet(el.dataset.mid);if(!o){el.textContent=cfg.gsUrl?'No disponible todavía (aún no sube a Drive o no hay internet)':'Solo está en el celular que la tomó';continue}
+  const u=URL.createObjectURL(o.blob);el.innerHTML=o.tipo==='video'?`<video src="${u}" controls playsinline></video>`:`<img src="${u}" alt="">`}}
+function tbVer(id){const t=trab.find(x=>x.id===id);if(!t)return;tbV=t;tbL=[];const ok=t.est==='ok';
+ $('tbVTit').textContent='GALPÓN '+t.g;$('tbVSub').textContent='Zona '+t.z+' · Jaula '+t.j;
+ $('tbVB').innerHTML=`<div class="tbest ${ok?'ok':''}">${ok?'✅ LEVANTADA':'⏳ PENDIENTE'}</div>
+  <div class="card"><h2>📌 Observación</h2><div class="tbdesc">${esc(t.d||'(sin detalle)')}</div><div class="hint">${esc(t.nombre||'')} · ${tbFH(t.ts)} · ${tbHace(t.ts)}</div><div id="tbVM1"></div></div>
+  ${ok?`<div class="card"><h2>✅ Trabajo realizado</h2>${t.fin.nota?`<div class="tbdesc">${esc(t.fin.nota)}</div>`:''}<div class="hint">${esc(t.fin.nombre||'')} · ${tbFH(t.fin.ts)}</div><div id="tbVM2"></div></div>`
+  :`<div class="card" id="tbLev"><h2>🔧 Levantar observación</h2><div class="hint" style="font-size:16px">Toma una foto (o video de ${TB_MAXV} s) del trabajo terminado.</div>
+   <div class="row" style="margin-top:8px"><button class="btn" id="tbLFoto">📷 Foto</button><button class="btn" id="tbLVid">🎥 Video ${TB_MAXV} s</button></div><div class="tbths" id="tbLM"></div>
+   <label style="margin-top:8px">¿Qué se hizo? (opcional)</label><textarea id="tbLN" rows="2" placeholder="Ej.: se cambió la puerta de la jaula"></textarea><div class="err" id="tbLErr"></div></div>`}`;
+ tbMediaHtml(t.media,$('tbVM1'));if(ok)tbMediaHtml(t.fin.media,$('tbVM2'));
+ else{$('tbLFoto').onclick=()=>tbAgregarMedia(tbL,'foto',$('tbLM'));$('tbLVid').onclick=()=>tbAgregarMedia(tbL,'video',$('tbLM'))}
+ $('tbVF').innerHTML=(ok?'':`<button class="btn ok w" id="tbLOk" style="min-height:60px;font-size:19px">✔ Observación levantada</button>`)+(isAdmin()?`<div class="row" style="margin-top:8px">${ok?'<button class="btn sm" id="tbReab">↩ Volver a pendiente</button>':''}<button class="btn sm danger" id="tbDel">🗑 Eliminar</button></div>`:'');
+ if(!ok)$('tbLOk').onclick=async()=>{if(!tbL.length){$('tbLErr').textContent='Toma al menos una foto o video del trabajo terminado';$('tbLev').scrollIntoView({behavior:'smooth'});return}
+  $('tbLOk').disabled=true;try{const media=await tbGuardarMedia(tbL);t.est='ok';t.fin={u:cur.u,nombre:cur.nombre,ts:new Date().toISOString(),nota:$('tbLN').value.trim(),media};t.upd=new Date().toISOString();saveTrab();encolarT({op:'trab',t});tbEncolarMedia(media,t.id);
+   $('tbVer').classList.add('hidden');exito('Observación levantada');renderTrab()}catch(e){$('tbLErr').textContent='No se pudo guardar: '+e.message;$('tbLOk').disabled=false}};
+ if(isAdmin()){$('tbDel').onclick=()=>confirmarBorrado('Eliminar observación','Se eliminará la observación del <b>galpón '+t.g+'</b>, zona <b>'+esc(t.z)+'</b>, jaula <b>'+esc(t.j)+'</b>, con sus fotos y videos.',()=>{trab=trab.filter(x=>x.id!==t.id);saveTrab();encolarT({op:'trabdel',id:t.id});$('tbVer').classList.add('hidden');toast('Observación eliminada');renderTrab()});
+  if(ok)$('tbReab').onclick=e=>twoTap(e.target,()=>{t.est='pend';delete t.fin;t.upd=new Date().toISOString();saveTrab();encolarT({op:'trab',t});tbVer(t.id);renderTrab()},'¿Reabrir?')}
+ $('tbVer').classList.remove('hidden');$('tbVB').scrollTop=0}
+$('tbVX').onclick=()=>{$('tbVer').classList.add('hidden');tbV=null};
+
+/* --- Excel --- */
+$('tbXlsx').onclick=()=>{const l=trab.filter(t=>tbGalpones().includes(+t.g)).sort((a,b)=>a.g-b.g||(a.est==='ok')-(b.est==='ok')||a.ts.localeCompare(b.ts));
+ const r=[{c:['GRANJA SANTA CLARITA · Trabajos en curso (Levante)'],s:3},{c:['Al '+fmtF(hoy())]},{c:['Galpón','Zona','Jaula','Observación','Estado','Registrado por','Fecha registro','Levantado por','Fecha levantado','Qué se hizo','Días'],s:1}];
+ l.forEach(t=>{const fin=t.fin||{};const dias=Math.max(0,Math.round(((fin.ts?new Date(fin.ts):new Date())-new Date(t.ts))/864e5));r.push({c:[+t.g,t.z,t.j,t.d||'',t.est==='ok'?'Levantada':'Pendiente',t.nombre||'',tbFH(t.ts),fin.nombre||'',fin.ts?tbFH(fin.ts):'',fin.nota||'',dias]})});
+ descargarXlsx('Trabajos_Levante_'+hoy()+'.xlsx',[['Trabajos',sheetXml(r,[8,6,7,40,11,16,13,16,13,30,6])]])};
+
+/* --- sincronización propia (no frena el resto de registros) --- */
+function encolarT(op){if(op.op==='trab')colaT=colaT.filter(o=>!(o.op==='trab'&&o.t.id===op.t.id));if(op.op==='trabdel')colaT=colaT.filter(o=>!((o.op==='trab'&&o.t.id===op.id)||(o.op==='trabmed'&&o.tid===op.id&&!trab.some(x=>x.id===op.id))));const ix=op.op==='trab'?colaT.findIndex(o=>o.op==='trabmed'&&o.tid===op.t.id):-1;if(ix>=0)colaT.splice(ix,0,op);else colaT.push(op);store('colaT',colaT);sincTrab()}
+async function sincTrab(){
+ if(!cfg.gsUrl||tbSync||!colaT.length||navigator.onLine===false){tbEstado();return}
+ tbSync=true;tbEstado();let seguir=false;
+ try{if(!tbVerOk){const p=await gsPost({action:'ping'});if(!p.version||p.version<'4.3')throw new Error('Actualiza el código de la hoja (v4.3) para subir los trabajos');tbVerOk=true}
+  const lote=[];for(const o of colaT){if(o.op==='trabmed'){if(!lote.length)lote.push(o);break}lote.push(o);if(lote.length>=30)break}
+  const env=[];for(const o of lote){if(o.op!=='trabmed'){env.push(o);continue}const m=await IDB.get('tm|'+o.mid);if(m&&m.blob)env.push(Object.assign({},o,{data:await tbB64(m.blob)}))}
+  if(env.length)await gsPost({ops:env});const env2=new Set(lote);colaT=colaT.filter(o=>!env2.has(o));store('colaT',colaT);tbErr='';seguir=colaT.length>0}
+ catch(e){tbErr=e.message||'sin conexión'}
+ tbSync=false;tbEstado();if(seguir)sincTrab()}
+async function tbBajar(silencio){if(!cfg.gsUrl||navigator.onLine===false)return;
+ try{await sincTrab();const j=await gsPost({action:'listTrab'});if(!Array.isArray(j.trab))return;
+  const loc=new Map(trab.map(t=>[t.id,t]));const srv=new Set();let n=0;
+  j.trab.forEach(t=>{if(!t||!t.id)return;srv.add(t.id);const l=loc.get(t.id);if(!l){trab.push(t);n++}else if((t.upd||'')>(l.upd||'')){Object.assign(l,t);if(t.est!=='ok')delete l.fin;n++}});
+  // lo que otro celular eliminó (y ya no está pendiente de subir desde aquí)
+  const pendSubir=new Set(colaT.filter(o=>o.op==='trab').map(o=>o.t.id));const antes=trab.length;trab=trab.filter(t=>srv.has(t.id)||pendSubir.has(t.id));
+  if(n||trab.length!==antes){saveTrab();if(!$('t-trab').classList.contains('hidden'))renderTrab()}
+  if(!silencio)toast(n?'Trabajos actualizados: '+n:'Sin novedades')}catch(e){if(!silencio)toast('No se pudo actualizar: '+e.message)}}
+$('tbAct').onclick=()=>tbBajar(false);$('tbNuevoBtn').onclick=tbNueva;
+window.addEventListener('online',sincTrab);setInterval(sincTrab,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){sincTrab();if(!$('t-trab').classList.contains('hidden'))tbBajar(true)}});
 
 /* ---------- usuarios y accesos ---------- */
 let cur=null;
