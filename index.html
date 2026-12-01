@@ -523,7 +523,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <div class="row lznoc"><button class="btn sm" id="asAnt">◀</button><div id="asFT"></div><button class="btn sm" id="asSig">▶</button></div>
   <div class="row" id="asTabs" style="margin-top:10px"><button class="btn sm" data-v="asi">✅ Asistencia</button><button class="btn sm" data-v="lab">🎙 Labores</button><button class="btn sm" data-v="rec">🚶 Recorrido</button></div>
  </div>
- <div id="asVasi"><div class="card"><div class="pres" id="asRes"></div><button class="btn sm w" id="asNuevo" style="margin-top:8px">➕ Agregar personal</button></div><div id="asLista"></div></div>
+ <div id="asVasi"><div class="card"><div class="pres" id="asRes"></div><div class="row" id="asAdm" style="margin-top:8px"><button class="btn sm" id="asImp">📥 Nombres del sistema</button><button class="btn sm" id="asReh">🔄 Rehacer desde el parte</button></div><button class="btn sm w" id="asNuevo" style="margin-top:8px">➕ Agregar galponero</button></div><div id="asLista"></div></div>
  <div id="asVlab"></div>
  <div id="asVrec"></div>
  <div class="row" style="margin:10px 0"><button class="btn sm" id="asAct">🔄 Traer de otros celulares</button><button class="btn sm" id="asXlsx">⬇ Excel</button></div>
@@ -688,7 +688,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Granja Santa Clarita v4.5 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Granja Santa Clarita v4.8 · Kevin Mendoza Astocaza</div>
 </section>
 
 </main>
@@ -2133,7 +2133,7 @@ $('gsDiag').onclick=async()=>{const R=$('gsDiagRes');const linea=(ok,t,ayuda)=>`
 $('gsProbar').onclick=async()=>{cfg.gsUrl=$('gsUrl').value.trim();cfg.gsKey=$('gsKey').value.trim();saveCfg();
  if(!cfg.gsUrl){updSync();$('gsEstado').textContent='Conexión con Drive desactivada';return}
  $('gsEstado').textContent='Probando…';
- try{const j=await gsPost({action:'ping'});$('gsEstado').textContent='✔ Conectado a la hoja “'+j.hoja+'”'+(!j.version||j.version<VERSION_HOJA?' · ⚠️ su código está desactualizado: pega el último Codigo_AppsScript.gs y publica una Nueva versión':'');sincronizar()}
+ try{const j=await gsPost({action:'ping'});$('gsEstado').textContent='✔ Conectado a la hoja “'+j.hoja+'”'+(!j.version||j.version<VERSION_HOJA?' · ⚠️ su código está desactualizado: pega el último Codigo_AppsScript.gs y publica una Nueva versión':'');if(j.url){const l=document.createElement('a');l.href=j.url;l.target='_blank';l.rel='noopener';l.textContent=' · Abrir la hoja';$('gsEstado').appendChild(l)}sincronizar()}
  catch(e){$('gsEstado').textContent='✖ No se pudo conectar: '+e.message}};
 $('gsSubir').onclick=e=>twoTap(e.target,()=>{const ids=new Set(cola.filter(o=>o.op==='up').map(o=>o.r.id));regs.forEach(r=>{if(!ids.has(r.id))cola.push({op:'up',r})});Object.keys(prod).forEach(f=>Object.keys(prod[f].g||{}).forEach(g=>cola.push({op:'prod',fila:filaBD(f,+g)})));Object.keys(lev).forEach(f=>Object.keys(lev[f].g||{}).forEach(g=>cola.push({op:'lev',fila:filaLev(f,+g)})));pes.forEach(p=>cola.push({op:'pes',p}));store('cola',cola);toast('Subiendo todo a Drive…');sincronizar()},'¿Subir todos?');
 $('gsBajar').onclick=async()=>{if(!cfg.gsUrl){toast('Primero configura la URL');return}$('gsEstado').textContent='Descargando…';
@@ -2472,8 +2472,76 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cur&&!$('
 /* ---------- ASISTENCIA Y LABORES (Producción) ---------- */
 let asis=load('asis',{}),labs=load('lab',{}),asVista='asi',asF=null;
 function saveAsis(){store('asis',asis)}function saveLab(){store('lab',labs)}
-function asPers(){if(!Array.isArray(cfg.pers)){const m={};(cfg.pgal||[]).forEach(p=>{if(!p.cod)return;(m[p.cod]=m[p.cod]||[]).push(+p.g)});
-  cfg.pers=Object.entries(m).map(([cod,galps])=>({id:'p'+cod,nom:'Galponero '+cod,cod,galps:galps.sort((a,b)=>a-b)}));cfg.persUpd='';saveCfg()}return cfg.pers}
+/* --- lista de galponeros: códigos del parte diario + nombres del sistema avícola --- */
+// Galponero vigente de cada galpón según el Sistema de Producción Avícola (Galpones · Galponeros · Personal, 30/11/2026)
+const SIS_GALPONERO={12:'MARTINEZ LOZA LUIS ALBERTO',13:'AQUIJE JACOBO CESAR AUGUSTO',14:'PACHAS MATTA JOSE LUIS',15:'SIGUAS SARAVIA JORGE EDUARDO',16:'SORIA CHASNAMOTE MAY CLEYTON',17:'MENA GUILLEN VICTOR ALEJANDRO',18:'PACHAS ARIAS IVAN ADOLFO',19:'TASAYCO ROJAS JORGE LUIS',20:'CRISOSTOMO LEVANO WALTER',21:'MENDOZA LAURA AUDENCIO RUMA',22:'CASTILLA TORRES CESAR',23:'VALENTIN JACOBO JULIO CESAR',24:'CRISTHIAN HERNANDEZ CASTILLA',25:'CRISTHIAN HERNANDEZ CASTILLA',26:'CASTILLA MENDOZA VICTOR ERNEST',28:'CHACALIAZA MAGALLANES FERNAN',29:'GUERRERO MARTINEZ YUEN ILAI',30:'ROJAS LLANCARE FRANK ALEJANDR',31:'ANTON TIPACTI VICTOR MIGUEL',32:'ANTHONI CASTILLA ANDRADE',33:'GUERRERO MARCELO VICTOR MANU',34:'MENDOZA YEREN YOSEPH GIANNES'};
+// códigos del personal del sistema que se pueden cruzar con esos nombres
+const SIS_COD={'PACHAS ARIAS IVAN ADOLFO':'2012','CASTILLA TORRES CESAR':'2024','AQUIJE JACOBO CESAR AUGUSTO':'2091','MENA GUILLEN VICTOR ALEJANDRO':'2109','ANTON TIPACTI VICTOR MIGUEL':'2137','CRISOSTOMO LEVANO WALTER':'2140'};
+function asGalponeroMap(){return Object.assign({},SIS_GALPONERO,cfg.sisGalp||{})}
+function asEsLote(c){return /^L\d{2}-\d/i.test(String(c||'').trim())}
+function asCodigos(){// código de galponero (COD GPRO) más reciente de cada galpón en el parte diario
+ const m={},fs=Object.keys(prod).sort().reverse();
+ pGalpones().forEach(g=>{let c='';for(const f of fs){const r=prod[f]&&prod[f].g&&prod[f].g[g];if(r&&r.cod&&!asEsLote(r.cod)){c=String(r.cod).trim();break}}
+  if(!c){const pc=pcfg(g).cod;if(pc&&!asEsLote(pc))c=String(pc).trim()}if(c)(m[c]=m[c]||[]).push(+g)});
+ return m}
+function asRehacer(){const m=asCodigos(),ant=Array.isArray(cfg.pers)?cfg.pers:[],GM=asGalponeroMap(),codG={};Object.entries(m).forEach(([c,gs])=>gs.forEach(g=>codG[g]=c));
+ const porNom={};pGalpones().forEach(g=>{const n=GM[g];if(n)(porNom[n]=porNom[n]||[]).push(+g)});
+ if(Object.keys(porNom).length){const l=Object.entries(porNom).map(([nom,galps])=>{const cs=[...new Set(galps.map(g=>codG[g]).filter(Boolean))];const cod=SIS_COD[nom]||(cfg.sisCod||{})[nom]||(cs.length===1?cs[0]:'');
+   const a=ant.find(p=>p.nom===nom)||(cod&&ant.find(p=>String(p.cod)===cod));return{id:a&&!asEsLote(a.cod)?a.id:'p'+(cod||nom.replace(/\W+/g,'_')),nom,cod,galps:galps.sort((x,y)=>x-y),...(cs.length>1&&!SIS_COD[nom]?{codAlt:cs}:{}),...(cod&&cs.length===1&&cs[0]!==cod?{codParte:cs[0]}:{})}});
+  ant.forEach(p=>{if(p.manual&&!l.some(x=>x.id===p.id))l.push(p)});cfg.pers=l.sort((a,b)=>(a.galps[0]||99)-(b.galps[0]||99));cfg.persSis=1;return l}const porCod=Object.fromEntries(ant.filter(p=>p.cod).map(p=>[String(p.cod),p]));
+ const l=Object.entries(m).map(([cod,galps])=>{const a=porCod[cod];return{id:'p'+cod,nom:a&&!/^Galponero /.test(a.nom)?a.nom:'',cod,galps:galps.sort((x,y)=>x-y)}});
+ // conserva a quien se agregó a mano (sin código de parte)
+ ant.forEach(p=>{if(!asEsLote(p.cod)&&!m[p.cod]&&p.nom&&!/^Galponero /.test(p.nom)&&!l.some(x=>x.id===p.id))l.push(p)});
+ cfg.pers=l.sort((a,b)=>(a.galps[0]||99)-(b.galps[0]||99));return l}
+function asPers(){if(!Array.isArray(cfg.pers)||!cfg.persSis||cfg.pers.some(p=>asEsLote(p.cod))){asRehacer();cfg.persUpd='';saveCfg()}return cfg.pers}
+function asNom(p){return p.nom||('Galponero '+(p.cod||''))}
+
+/* lee .xlsx / .xlsm sin librerías: el archivo es un zip con XML adentro */
+async function asUnzip(buf){const d=new DataView(buf),u8=new Uint8Array(buf);let e=-1;for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-70000);i--)if(d.getUint32(i,true)===0x06054b50){e=i;break}
+ if(e<0)throw new Error('no es un archivo de Excel (.xlsx/.xlsm)');const n=d.getUint16(e+10,true);let p=d.getUint32(e+16,true);const out={};
+ for(let k=0;k<n;k++){if(d.getUint32(p,true)!==0x02014b50)break;const met=d.getUint16(p+10,true),cs=d.getUint32(p+20,true),nl=d.getUint16(p+28,true),xl=d.getUint16(p+30,true),cl=d.getUint16(p+32,true),lo=d.getUint32(p+42,true);
+  const name=new TextDecoder().decode(u8.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;if(!/^xl\/(sharedStrings|workbook|worksheets\/sheet\d+)\.xml$/.test(name))continue;
+  const ds=lo+30+d.getUint16(lo+26,true)+d.getUint16(lo+28,true),raw=u8.subarray(ds,ds+cs);
+  out[name]=met===0?new TextDecoder().decode(raw):await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()}
+ return out}
+async function asLeerExcel(file){const z=await asUnzip(await file.arrayBuffer()),X=t=>new DOMParser().parseFromString(t,'application/xml');
+ const ss=z['xl/sharedStrings.xml']?[...X(z['xl/sharedStrings.xml']).getElementsByTagName('si')].map(si=>[...si.getElementsByTagName('t')].map(t=>t.textContent).join('')):[];
+ const nombres=z['xl/workbook.xml']?[...X(z['xl/workbook.xml']).getElementsByTagName('sheet')].map(s=>s.getAttribute('name')):[];
+ const col=r=>{let c=0;for(const ch of r.replace(/\d/g,''))c=c*26+ch.charCodeAt(0)-64;return c-1};
+ return Object.keys(z).filter(k=>k.includes('worksheets/')).sort((a,b)=>parseInt(a.match(/\d+/))-parseInt(b.match(/\d+/))).map(k=>{const rows=[];
+  for(const r of X(z[k]).getElementsByTagName('row')){const fila=[];for(const c of r.getElementsByTagName('c')){const t=c.getAttribute('t'),v=c.getElementsByTagName('v')[0];let val=v?v.textContent:'';if(t==='s')val=ss[+val]||'';else if(t==='inlineStr')val=[...c.getElementsByTagName('t')].map(x=>x.textContent).join('');fila[col(c.getAttribute('r')||'A')]=val}rows.push(fila)}
+  return{hoja:nombres[parseInt(k.match(/\d+/))-1]||k,rows}})}
+function asSinTilde(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().trim()}
+// busca en las hojas una tabla con columnas de código y nombre (y si hay, galpón)
+function asBuscarGalponeros(hojas){let mejor=null;
+ // tabla del sistema: Galpón (GP12) … Galponero
+ hojas.forEach(h=>{for(let i=0;i<Math.min(40,h.rows.length);i++){const enc=(h.rows[i]||[]).map(asSinTilde);const cG=enc.findIndex(x=>/^GALPON$/.test(x)),cN=enc.findIndex(x=>/^GALPONERO/.test(x));if(cG<0||cN<0)continue;
+  const m={};for(let r=i+1;r<h.rows.length;r++){const f=h.rows[r]||[];const g=parseInt(String(f[cG]||'').replace(/\D+/g,''));const n=String(f[cN]||'').replace(/\s+/g,' ').trim();if(g>0&&g<100&&n)m[g]=n}
+  if(Object.keys(m).length&&(!mejor||Object.keys(m).length*2>mejor.sc))mejor={hoja:h.hoja,porGalpon:m,l:[],sc:Object.keys(m).length*2};break}});
+ hojas.forEach(h=>{for(let i=0;i<Math.min(40,h.rows.length);i++){const enc=(h.rows[i]||[]).map(asSinTilde);
+  const cC=enc.findIndex(x=>/^COD|CODIGO|COD\.? ?GPRO|COD\.? ?GALP/.test(x)&&!/LOTE/.test(x));const cN=enc.findIndex((x,j)=>j!==cC&&/NOMBRE|APELLIDO|GALPONERO|TRABAJADOR|PERSONAL|RESPONSABLE/.test(x));
+  if(cC<0||cN<0)continue;const cA=enc.findIndex((x,j)=>j!==cN&&j!==cC&&/APELLIDO/.test(x)&&!/NOMBRE/.test(x));const cG=enc.findIndex((x,j)=>j!==cC&&j!==cN&&/^GALP|N.? ?GALP/.test(x)&&!/GALPONERO/.test(x));
+  const l=[];for(let r=i+1;r<h.rows.length;r++){const f=h.rows[r]||[];const cod=String(f[cC]||'').trim().replace(/\.0+$/,'');let nom=String(f[cN]||'').trim();if(cA>=0&&f[cA])nom=(cA<cN?f[cA]+' '+nom:nom+' '+f[cA]).trim();
+   if(!cod||!nom||asEsLote(cod))continue;const galps=cG>=0?String(f[cG]||'').split(/[^\d]+/).map(Number).filter(g=>g>0&&g<100):[];l.push({cod,nom:nom.replace(/\s+/g,' '),galps})}
+  const sc=l.length+l.filter(x=>/^\d+$/.test(x.cod)).length;if(l.length&&(!mejor||sc>mejor.sc))mejor={hoja:h.hoja,l,sc};break}});
+ return mejor}
+function asTitulo(s){return String(s).toLowerCase().replace(/(^|\s|-)(\p{L})/gu,(m,a,b)=>a+b.toUpperCase())}
+function asAplicarNombres(lista,origen){const m=asCodigos();let act=0,nuevos=0,fuera=0;asPers();
+ lista.forEach(x=>{const nom=String(x.nom).replace(/\s+/g,' ').trim();let p=cfg.pers.find(y=>String(y.cod)===String(x.cod));
+  if(p){p.nom=nom;if(x.galps.length&&!m[x.cod])p.galps=x.galps;act++}
+  else if(x.galps.length||m[x.cod]){cfg.pers.push({id:'p'+x.cod,nom,cod:String(x.cod),galps:(m[x.cod]||x.galps).sort((a,b)=>a-b)});nuevos++}else fuera++});
+ asGuardarPers();const sin=cfg.pers.filter(p=>!p.nom).length;
+ toast(`${origen}: ${act} nombres puestos${nuevos?', '+nuevos+' galponeros nuevos':''}${sin?' · faltan '+sin+' nombres':''}`);renderAsi();return{act,nuevos,fuera,sin}}
+function asImportar(){modal('Nombres de los galponeros',`<div class="hint" style="font-size:16px">Elige el archivo del <b>Sistema de Producción Avícola</b> (.xlsm o .xlsx). La app busca la hoja con <b>código</b> y <b>nombre</b> del galponero y pone los nombres completos según el código del parte.</div>
+ <button class="btn ok w" id="asImpF" style="margin-top:10px">📂 Elegir archivo del sistema</button>
+ <div class="hint" style="margin-top:12px">O pega la lista, una línea por galponero: <b>código nombre completo</b></div><textarea id="asImpT" rows="5" placeholder="2158 Juan Pérez Quispe&#10;2156 Luis Ramos Huamán"></textarea><div class="hint" id="asImpM"></div>`,()=>{
+  const l=$('asImpT').value.split('\n').map(x=>x.trim().match(/^(\d{2,6})[\s,;:\-–]+(.+)$/)).filter(Boolean).map(m=>({cod:m[1],nom:m[2].replace(/\s+/g,' ').trim(),galps:[]}));
+  if(!l.length)return'Pega al menos una línea: código y nombre';asAplicarNombres(l,'Lista pegada')});
+ $('asImpF').onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='.xlsx,.xlsm,.csv,.txt';i.onchange=async()=>{const f=i.files[0];if(!f)return;$('asImpM').textContent='Leyendo '+f.name+'…';
+  try{let r;if(/\.(csv|txt)$/i.test(f.name)){const rows=(await f.text()).split(/\r?\n/).map(x=>x.split(/[;,\t]/));r=asBuscarGalponeros([{hoja:f.name,rows}])}else r=asBuscarGalponeros(await asLeerExcel(f));
+   if(!r){$('asImpM').innerHTML='<span style="color:var(--no)">No encontré una tabla con columnas de <b>código</b> y <b>nombre</b> de galponero en el archivo.</span>';return}
+   $('modal').classList.add('hidden');if(r.porGalpon){cfg.sisGalp=r.porGalpon;asRehacer();asGuardarPers();toast('Hoja "'+r.hoja+'": galponeros de '+Object.keys(r.porGalpon).length+' galpones');renderAsi()}else asAplicarNombres(r.l,'Hoja "'+r.hoja+'"')}catch(e){$('asImpM').innerHTML='<span style="color:var(--no)">No se pudo leer: '+esc(e.message)+'</span>'}};i.click()}}
+
 function asGuardarPers(){cfg.persUpd=new Date().toISOString();saveCfg();lzEncolar({op:'pers',k:'pers',p:{l:cfg.pers,upd:cfg.persUpd}})}
 function asEst(f,pid){const r=(asis[f]||{})[pid];return r&&r.e?r:null}
 function asLabs(f){return Object.values(labs[f]||{}).filter(l=>!l.del)}
@@ -2495,21 +2563,22 @@ document.querySelectorAll('#asTabs button').forEach(b=>b.onclick=()=>{asVista=b.
 $('asAnt').onclick=()=>{asF=lzMas(asF,-1);renderAsi()};$('asSig').onclick=()=>{asF=lzMas(asF,1);renderAsi()};
 
 /* --- 1. asistencia --- */
-function asPintaAsi(){const P=asPers(),f=asF,si=P.filter(p=>(asEst(f,p.id)||{}).e==='si').length,no=P.filter(p=>(asEst(f,p.id)||{}).e==='no').length;
+function asPintaAsi(){$('asAdm').classList.toggle('hidden',!asEnc());$('asNuevo').classList.toggle('hidden',!asEnc());const P=asPers(),f=asF,si=P.filter(p=>(asEst(f,p.id)||{}).e==='si').length,no=P.filter(p=>(asEst(f,p.id)||{}).e==='no').length;
  $('asRes').innerHTML=`<div><b style="color:#15652f">${si}</b><span>llegaron</span></div><div><b style="color:${no?'#b3261e':'inherit'}">${no}</b><span>faltaron</span></div><div><b>${P.length-si-no}</b><span>sin marcar</span></div>`;
- $('asLista').innerHTML=P.map(p=>{const r=asEst(f,p.id);return`<div class="asrow ${r?r.e:''}"><div class="asn"><b>${esc(p.nom)}</b><small>${p.cod?'Cód. '+esc(p.cod)+' · ':''}${(p.galps||[]).length?'Galp. '+p.galps.join(', '):'sin galpón'}${r?' · '+(r.e==='si'?'llegó '+r.h:'faltó'):''}</small></div>
+ $('asLista').innerHTML=P.map(p=>{const r=asEst(f,p.id);return`<div class="asrow ${r?r.e:''}"><div class="asn"><b>${esc(asNom(p))}</b><small>${p.nom?'':'<span style="color:var(--no)">⚠️ falta nombre · </span>'}${p.cod?'Cód. '+esc(p.cod)+' · ':p.codAlt?'Cód. '+p.codAlt.join(' / ')+'? · ':''}${(p.galps||[]).length?'Galp. '+p.galps.join(', '):'sin galpón'}${r?' · '+(r.e==='si'?'llegó '+r.h:'faltó'):''}</small></div>
   <button class="asb si ${r&&r.e==='si'?'on':''}" data-p="${p.id}" data-e="si">✅</button><button class="asb no ${r&&r.e==='no'?'on':''}" data-p="${p.id}" data-e="no">❌</button>${isAdmin()||asEnc()?`<button class="asb ed" data-ed="${p.id}">✏️</button>`:''}</div>`}).join('')||'<div class="hint">Agrega al personal con ➕.</div>';
  $('asLista').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const pid=b.dataset.p,e=b.dataset.e,ant=asEst(f,pid);
   if(ant&&ant.e===e){if(!isAdmin()&&f!==hoy())return;asis[f][pid]={e:'',t:new Date().toISOString(),u:cur.u}}else asis[f]=Object.assign(asis[f]||{},{[pid]:{e,h:lzAhora(),u:cur.u,n:cur.nombre,t:new Date().toISOString()}});
   saveAsis();asSubirAsis(f,pid);asPintaAsi()});
  $('asLista').querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>asEditar(b.dataset.ed))}
-function asSubirAsis(f,pid){const p=asPers().find(x=>x.id===pid)||{},r=(asis[f]||{})[pid]||{};lzEncolar({op:'asis',k:'a|'+f+'|'+pid,r:Object.assign({f,pid,nom:p.nom||'',cod:p.cod||'',galps:p.galps||[]},r)})}
-function asEditar(pid){const P=asPers(),p=pid?P.find(x=>x.id===pid):{id:'p'+Date.now().toString(36),nom:'',cod:'',galps:[]};
- modal(pid?'Editar personal':'Agregar personal',`<label>Nombre</label><input id="asNom" value="${esc(p.nom)}"><label>Código de galponero</label><input id="asCod" inputmode="numeric" value="${esc(p.cod||'')}"><label>Galpones a su cargo (ej.: 19, 23)</label><input id="asGal" value="${(p.galps||[]).join(', ')}">${pid?'<button class="btn sm danger w" id="asBor" style="margin-top:10px">🗑 Quitar de la lista</button>':''}`,()=>{
-  const nom=$('asNom').value.trim();if(!nom)return'Escribe el nombre';p.nom=nom;p.cod=$('asCod').value.trim();p.galps=[...new Set($('asGal').value.split(/[^\d]+/).map(Number).filter(Boolean))].sort((a,b)=>a-b);
-  if(!pid)P.push(p);asGuardarPers();renderAsi()});
+function asSubirAsis(f,pid){const p=asPers().find(x=>x.id===pid)||{},r=(asis[f]||{})[pid]||{};lzEncolar({op:'asis',k:'a|'+f+'|'+pid,r:Object.assign({f,pid,nom:asNom(p),cod:p.cod||'',galps:p.galps||[]},r)})}
+function asEditar(pid){const P=asPers(),p=pid?P.find(x=>x.id===pid):{id:'',nom:'',cod:'',galps:[]};
+ modal(pid?'Editar personal':'Agregar personal',`<label>Nombre completo</label><input id="asNom" value="${esc(p.nom||'')}" placeholder="Apellidos y nombres"><label>Código de galponero</label><input id="asCod" inputmode="numeric" value="${esc(p.cod||'')}"><label>Galpones a su cargo (ej.: 19, 23)</label><input id="asGal" value="${(p.galps||[]).join(', ')}">${pid?'<button class="btn sm danger w" id="asBor" style="margin-top:10px">🗑 Quitar de la lista</button>':''}`,()=>{
+  const nom=$('asNom').value.trim();if(!nom)return'Escribe el nombre completo';p.nom=nom;p.cod=$('asCod').value.trim();p.galps=[...new Set($('asGal').value.split(/[^\d]+/).map(Number).filter(Boolean))].sort((a,b)=>a-b);
+  if(!pid){if(p.cod&&P.some(x=>String(x.cod)===p.cod))return'Ya existe un galponero con el código '+p.cod;p.id='p'+(p.cod||Date.now().toString(36));p.manual=1;P.push(p)}asGuardarPers();renderAsi()});
  if(pid)$('asBor').onclick=e=>twoTap(e.target,()=>{cfg.pers=P.filter(x=>x.id!==pid);asGuardarPers();$('modal').classList.add('hidden');renderAsi()},'¿Quitar?')}
-$('asNuevo').onclick=()=>asEditar(null);
+$('asNuevo').onclick=()=>asEditar(null);$('asImp').onclick=asImportar;
+$('asReh').onclick=e=>twoTap(e.target,()=>{const n=asRehacer().length;asGuardarPers();toast(n+' galponeros según el código del parte');renderAsi()},'¿Rehacer la lista?');
 
 /* --- 2. labores (encargado) --- */
 function asPintaLab(){const f=asF,P=asPers(),L=asLabs(f),pres=P.filter(p=>(asEst(f,p.id)||{}).e==='si');
@@ -2517,7 +2586,7 @@ function asPintaLab(){const f=asF,P=asPers(),L=asLabs(f),pres=P.filter(p=>(asEst
  let h=`<div class="card"><h2>🎙 Para todos</h2>${asLabCard(L.filter(l=>l.pid==='*'),'*')}</div>`;
  if(huerf.length)h+=`<div class="palert">⚠️ Galpones sin galponero hoy: <b>${huerf.join(', ')}</b>. Agrégalos a la labor de alguien con “+ galpón”.</div>`;
  if(!pres.length)h+=`<div class="hint" style="font-size:16px">Primero marca la asistencia: aquí salen solo los que llegaron.</div>`;
- pres.forEach(p=>{h+=`<div class="card"><h2>👷 ${esc(p.nom)} <small>${(p.galps||[]).length?'galp. '+p.galps.join(', '):''}</small></h2>${asLabCard(L.filter(l=>l.pid===p.id),p.id)}</div>`});
+ pres.forEach(p=>{h+=`<div class="card"><h2>👷 ${esc(asNom(p))} <small>${(p.galps||[]).length?'galp. '+p.galps.join(', '):''}</small></h2>${asLabCard(L.filter(l=>l.pid===p.id),p.id)}</div>`});
  $('asVlab').innerHTML=h;
  $('asVlab').querySelectorAll('[data-grab]').forEach(b=>b.onclick=()=>asNuevaLab(b.dataset.grab,'audio'));
  $('asVlab').querySelectorAll('[data-txt]').forEach(b=>b.onclick=()=>asNuevaLab(b.dataset.txt,'txt'));
@@ -2541,9 +2610,9 @@ function asPintaRec(){const f=asF,L=asLabs(f),gen=L.filter(l=>l.pid==='*'&&((l.m
  if(gen.length)h+=`<div class="card"><h2>📢 Para todos</h2>${gen.map(l=>asAudio(l.media)+(l.txt?`<div class="tbdesc">${esc(l.txt)}</div>`:'')).join('')}</div>`;
  const gs=pGalpones(),vistos=new Set();let tot=0,ok=0;
  gs.forEach(g=>{const p=asResp(f,g),d=asDueno(g);let cuerpo;
-  if(!p){cuerpo=`<div class="palert">${d?esc(d.nom)+' '+((asEst(f,d.id)||{}).e==='no'?'faltó':'no tiene asistencia marcada'):'Sin galponero'}. Consulta con el encargado.</div>`}
+  if(!p){cuerpo=`<div class="palert">${d?esc(asNom(d))+' '+((asEst(f,d.id)||{}).e==='no'?'faltó':'no tiene asistencia marcada'):'Sin galponero'}. Consulta con el encargado.</div>`}
   else{const pl=L.filter(l=>l.pid===p.id&&((l.media||[]).length||l.txt));tot++;const ind=pl.length&&pl.every(l=>l.ind);if(ind)ok++;
-   cuerpo=`<div class="asrq"><b>👷 ${esc(p.nom)}</b>${d&&d.id!==p.id?`<small>reemplaza a ${esc(d.nom)}</small>`:''}</div>`+(pl.length?(vistos.has(p.id)?`<div class="hint">Mismas labores que en su otro galpón.</div>`:pl.map(l=>asAudio(l.media)+(l.txt?`<div class="tbdesc">${esc(l.txt)}</div>`:'')).join(''))
+   cuerpo=`<div class="asrq"><b>👷 ${esc(asNom(p))}</b><small>${p.cod?'Cód. '+esc(p.cod):''}${d&&d.id!==p.id?' · reemplaza a '+esc(asNom(d)):''}</small></div>`+(pl.length?(vistos.has(p.id)?`<div class="hint">Mismas labores que en su otro galpón.</div>`:pl.map(l=>asAudio(l.media)+(l.txt?`<div class="tbdesc">${esc(l.txt)}</div>`:'')).join(''))
     +`<button class="btn ${ind?'':'ok'} w" data-ind="${p.id}" style="margin-top:8px;min-height:56px">${ind?'✅ Indicado '+tbFH(pl[0].ind.ts).slice(6):'✔ Ya le indiqué'}</button>`:`<div class="hint">El encargado aún no le asignó labores.</div>`);vistos.add(p.id)}
   h+=`<div class="card asg ${!p?'falta':''}"><div class="asgh">Galpón ${g}</div>${cuerpo}</div>`});
  $('asVrec').innerHTML=`<div class="card"><div class="pres"><div><b>${ok}/${tot}</b><span>galpones indicados</span></div></div></div>`+h;
@@ -2563,9 +2632,9 @@ setInterval(()=>{if(cur&&!document.hidden&&!$('t-asi').classList.contains('hidde
 /* --- Excel --- */
 $('asXlsx').onclick=()=>{const f=asF,P=asPers(),L=asLabs(f);
  const r1=[{c:['GRANJA SANTA CLARITA · Asistencia · '+fmtF(f)],s:3},{c:['Código','Nombre','Galpones','Asistencia','Hora de llegada','Marcado por'],s:1}];
- P.forEach(p=>{const r=asEst(f,p.id);r1.push({c:[p.cod||'',p.nom,(p.galps||[]).join(', '),r?(r.e==='si'?'Llegó':'Faltó'):'Sin marcar',r&&r.e==='si'?r.h:'',r?(r.n||r.u||''):'']})});
+ P.forEach(p=>{const r=asEst(f,p.id);r1.push({c:[p.cod||'',asNom(p),(p.galps||[]).join(', '),r?(r.e==='si'?'Llegó':'Faltó'):'Sin marcar',r&&r.e==='si'?r.h:'',r?(r.n||r.u||''):'']})});
  const r2=[{c:['Labores · '+fmtF(f)],s:3},{c:['Para','Galpones','Labor (texto)','Audio','Designado por','Hora','Indicado','Indicado por','Hora indicado'],s:1}];
- L.forEach(l=>{const p=P.find(x=>x.id===l.pid);r2.push({c:[l.pid==='*'?'Todos':p?p.nom:'',(p?p.galps||[]:[]).concat(l.g||[]).join(', '),l.txt||'',(l.media||[]).length?'Sí (en Drive)':'',l.n||'',tbFH(l.ts),l.ind?'Sí':'No',l.ind?l.ind.n:'',l.ind?tbFH(l.ind.ts):'']})});
+ L.forEach(l=>{const p=P.find(x=>x.id===l.pid);r2.push({c:[l.pid==='*'?'Todos':p?asNom(p):'',(p?p.galps||[]:[]).concat(l.g||[]).join(', '),l.txt||'',(l.media||[]).length?'Sí (en Drive)':'',l.n||'',tbFH(l.ts),l.ind?'Sí':'No',l.ind?l.ind.n:'',l.ind?tbFH(l.ind.ts):'']})});
  descargarXlsx('Asistencia_Labores_'+f+'.xlsx',[['Asistencia',sheetXml(r1,[9,24,14,12,12,18])],['Labores',sheetXml(r2,[20,14,40,12,18,12,9,18,12])]])};
 
 /* ---------- usuarios y accesos ---------- */
