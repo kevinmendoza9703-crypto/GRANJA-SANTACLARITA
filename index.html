@@ -167,6 +167,8 @@ tr.tot td{font-weight:900;background:#faf1ec}
 .lzhc.foco{border:3px solid var(--pri)}.lzhc h2 small{font-size:14px;color:var(--mu);font-weight:700}.lzhr{display:flex;align-items:center;gap:10px}.lzhr b{font-size:34px}
 .lzcfg{width:100%;border-collapse:collapse;margin-top:6px}.lzcfg th,.lzcfg td{padding:3px;border-bottom:1px solid var(--line);font-size:14px}.lzcfg input,.lzcfg select{min-height:40px;padding:4px;font-size:15px;width:100%}
 #asTabs{gap:6px}#asTabs .btn{font-size:15px;padding:6px 4px;min-height:50px;flex:1 1 0}#asTabs .btn.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.asgal{flex:0 0 72px;text-align:center;background:#1b5e3a;color:#fff;border-radius:12px;padding:6px 2px;align-self:stretch;display:flex;flex-direction:column;justify-content:center}.asgal small{font-size:10px;font-weight:800;opacity:.85}.asgal b{font-size:30px;line-height:1.05}.asbs{display:flex;flex-direction:column;gap:4px}.asbs>div{display:flex;gap:4px;justify-content:flex-end}.asb.ho{width:56px;font-size:22px;opacity:1}.astd{color:#b3261e;font-weight:800}
+#asVoz{position:fixed;inset:0;z-index:26;background:rgba(10,30,20,.96);color:#fff;display:flex;align-items:center;justify-content:center;padding:16px}.avbox{width:100%;max-width:460px;text-align:center}.avt{font-size:20px;font-weight:900;color:#a5d6a7}.avcnt{font-size:16px;opacity:.85;margin-top:4px}.avest{font-size:26px;font-weight:900;margin:14px 0}.avoido{font-size:18px;font-style:italic;opacity:.85;min-height:26px}.avpend{background:#fff;color:#1a1a1a;border-radius:16px;padding:14px;margin-top:12px;font-size:19px;line-height:1.35}
 .asrow{display:flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px;margin-bottom:6px}.asrow.si{background:#f3fbf5;border-color:#9fd3b0}.asrow.no{background:#fff5f5;border-color:#e57373}
 .asn{flex:1;min-width:0;display:flex;flex-direction:column}.asn b{font-size:18px}.asn small{font-size:13px;color:var(--mu);font-weight:700}
 .asb{width:56px;height:56px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:26px;opacity:.45}.asb.on{opacity:1}.asb.si.on{background:#2e7d4f;border-color:#2e7d4f}.asb.no.on{background:#c62828;border-color:#c62828}.asb.ed{width:44px;font-size:18px;opacity:1}
@@ -423,6 +425,12 @@ tr.tot td{font-weight:900;background:#faf1ec}
  <div class="pedh" style="background:#0277bd"><button class="btn sm" id="agVX">✖ Cerrar</button><div><div class="pedt" id="agVT"></div><div class="peds" id="agVS"></div></div><span style="width:60px"></span></div>
  <div class="pedb" id="agVB"></div><div class="pedf" id="agVF"></div>
 </div>
+<div id="asVoz" class="hidden" role="dialog" aria-modal="true">
+ <div class="avbox"><div class="avt">🎤 ASISTENCIA POR VOZ</div><div class="avcnt" id="avCnt"></div><div class="avest" id="avEst"></div>
+  <div class="avoido" id="avOido"></div><div class="avpend" id="avPend"></div>
+  <div class="row" style="margin-top:10px"><button class="btn ok hidden" id="avSi" style="min-height:64px;font-size:22px">✔ Sí</button><button class="btn danger hidden" id="avNo" style="min-height:64px;font-size:22px">✖ No</button></div>
+  <div class="row" style="margin-top:10px"><button class="btn sm" id="avPausa">⏸ Pausa</button><button class="btn sm" id="avFin">✔ Terminar</button></div></div>
+</div>
 <div id="tbNuevo" class="hidden" role="dialog" aria-modal="true">
  <div class="pedh" style="background:#1b5e3a"><button class="btn sm" id="tbNX">✖ Cerrar</button><div><div class="pedt">NUEVA OBSERVACIÓN</div><div class="peds">Trabajo por realizar</div></div><span style="width:60px"></span></div>
  <div class="pedb">
@@ -557,7 +565,10 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <div class="row lznoc"><button class="btn sm" id="asAnt">◀</button><div id="asFT"></div><button class="btn sm" id="asSig">▶</button></div>
   <div class="row" id="asTabs" style="margin-top:10px"><button class="btn sm" data-v="asi">✅ Asistencia</button><button class="btn sm" data-v="lab">🎙 Labores</button><button class="btn sm" data-v="rec">🚶 Recorrido</button></div>
  </div>
- <div id="asVasi"><div class="card"><div class="pres" id="asRes"></div><div class="row" id="asAdm" style="margin-top:8px"><button class="btn sm" id="asImp">📥 Nombres del sistema</button><button class="btn sm" id="asReh">🔄 Rehacer desde el parte</button></div><button class="btn sm w" id="asNuevo" style="margin-top:8px">➕ Agregar galponero</button></div><div id="asLista"></div></div>
+ <div id="asVasi"><div class="card"><div class="pres" id="asRes"></div>
+ <button class="btn w" id="asVozBtn" style="margin-top:10px;min-height:66px;font-size:21px;background:#1b5e3a;color:#fff;border-color:#1b5e3a">🎤 Asistencia por voz</button>
+ <button class="btn sm w hidden" id="asSalTodos" style="margin-top:8px">🚪 Salida 4:30 pm para todos los que llegaron</button>
+ <button class="btn sm w hidden" id="asExp" style="margin-top:8px">📊 Registro de asistencia por fechas (Excel)</button><div class="row" id="asAdm" style="margin-top:8px"><button class="btn sm" id="asImp">📥 Nombres del sistema</button><button class="btn sm" id="asReh">🔄 Rehacer desde el parte</button></div><button class="btn sm w" id="asNuevo" style="margin-top:8px">➕ Agregar galponero</button></div><div id="asLista"></div></div>
  <div id="asVlab"></div>
  <div id="asVrec"></div>
  <div class="row" style="margin:10px 0"><button class="btn sm" id="asAct">🔄 Traer de otros celulares</button><button class="btn sm" id="asXlsx">⬇ Excel</button></div>
@@ -690,6 +701,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <div class="hint" style="margin:0 0 8px"><b>Registrador:</b> solo registra en la fecha de hoy y edita o elimina sus propios registros del día. <b>Administrador:</b> acceso total (cualquier fecha, cualquier registro, ajustes y usuarios).</div>
   <div id="uList"></div>
   <button class="btn p w" id="uAdd">+ Agregar usuario</button>
+  <button class="btn w" id="uTipos" style="margin-top:8px">🏷 Tipos de usuario y sus accesos</button>
  </div>
  <div class="card">
   <h2>☁️ Google Drive (hoja de cálculo)</h2>
@@ -747,7 +759,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Granja Santa Clarita v5.4 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Granja Santa Clarita v5.7 · Kevin Mendoza Astocaza</div>
 </section>
 
 </main>
@@ -2634,15 +2646,6 @@ document.querySelectorAll('#asTabs button').forEach(b=>b.onclick=()=>{asVista=b.
 $('asAnt').onclick=()=>{asF=lzMas(asF,-1);renderAsi()};$('asSig').onclick=()=>{asF=lzMas(asF,1);renderAsi()};
 
 /* --- 1. asistencia --- */
-function asPintaAsi(){$('asAdm').classList.toggle('hidden',!asEnc());$('asNuevo').classList.toggle('hidden',!asEnc());const P=asPers(),f=asF,si=P.filter(p=>(asEst(f,p.id)||{}).e==='si').length,no=P.filter(p=>(asEst(f,p.id)||{}).e==='no').length;
- $('asRes').innerHTML=`<div><b style="color:#15652f">${si}</b><span>llegaron</span></div><div><b style="color:${no?'#b3261e':'inherit'}">${no}</b><span>faltaron</span></div><div><b>${P.length-si-no}</b><span>sin marcar</span></div>`;
- $('asLista').innerHTML=P.map(p=>{const r=asEst(f,p.id);return`<div class="asrow ${r?r.e:''}"><div class="asn"><b>${esc(asNom(p))}</b><small>${p.nom?'':'<span style="color:var(--no)">⚠️ falta nombre · </span>'}${p.cod?'Cód. '+esc(p.cod)+' · ':p.codAlt?'Cód. '+p.codAlt.join(' / ')+'? · ':''}${(p.galps||[]).length?'Galp. '+p.galps.join(', '):'sin galpón'}${r?' · '+(r.e==='si'?'llegó '+r.h:'faltó'):''}</small></div>
-  <button class="asb si ${r&&r.e==='si'?'on':''}" data-p="${p.id}" data-e="si">✅</button><button class="asb no ${r&&r.e==='no'?'on':''}" data-p="${p.id}" data-e="no">❌</button>${isAdmin()||asEnc()?`<button class="asb ed" data-ed="${p.id}">✏️</button>`:''}</div>`}).join('')||'<div class="hint">Agrega al personal con ➕.</div>';
- $('asLista').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const pid=b.dataset.p,e=b.dataset.e,ant=asEst(f,pid);
-  if(ant&&ant.e===e){if(!isAdmin()&&f!==hoy())return;asis[f][pid]={e:'',t:new Date().toISOString(),u:cur.u}}else asis[f]=Object.assign(asis[f]||{},{[pid]:{e,h:lzAhora(),u:cur.u,n:cur.nombre,t:new Date().toISOString()}});
-  saveAsis();asSubirAsis(f,pid);asPintaAsi()});
- $('asLista').querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>asEditar(b.dataset.ed))}
-function asSubirAsis(f,pid){const p=asPers().find(x=>x.id===pid)||{},r=(asis[f]||{})[pid]||{};lzEncolar({op:'asis',k:'a|'+f+'|'+pid,r:Object.assign({f,pid,nom:asNom(p),cod:p.cod||'',galps:p.galps||[]},r)})}
 function asEditar(pid){const P=asPers(),p=pid?P.find(x=>x.id===pid):{id:'',nom:'',cod:'',galps:[]};
  modal(pid?'Editar personal':'Agregar personal',`<label>Nombre completo</label><input id="asNom" value="${esc(p.nom||'')}" placeholder="Apellidos y nombres"><label>Código de galponero</label><input id="asCod" inputmode="numeric" value="${esc(p.cod||'')}"><label>Galpones a su cargo (ej.: 19, 23)</label><input id="asGal" value="${(p.galps||[]).join(', ')}">${pid?'<button class="btn sm danger w" id="asBor" style="margin-top:10px">🗑 Quitar de la lista</button>':''}`,()=>{
   const nom=$('asNom').value.trim();if(!nom)return'Escribe el nombre completo';p.nom=nom;p.cod=$('asCod').value.trim();p.galps=[...new Set($('asGal').value.split(/[^\d]+/).map(Number).filter(Boolean))].sort((a,b)=>a-b);
@@ -2650,6 +2653,104 @@ function asEditar(pid){const P=asPers(),p=pid?P.find(x=>x.id===pid):{id:'',nom:'
  if(pid)$('asBor').onclick=e=>twoTap(e.target,()=>{cfg.pers=P.filter(x=>x.id!==pid);asGuardarPers();$('modal').classList.add('hidden');renderAsi()},'¿Quitar?')}
 $('asNuevo').onclick=()=>asEditar(null);$('asImp').onclick=asImportar;
 $('asReh').onclick=e=>twoTap(e.target,()=>{const n=asRehacer().length;asGuardarPers();toast(n+' galponeros según el código del parte');renderAsi()},'¿Rehacer la lista?');
+
+/* --- asistencia: horario, salida y horas trabajadas --- */
+const AS_BLQ=[[420,720],[810,990]];// 7:00–12:00 y 13:30–16:30
+const AS_FIN='16:30';
+function asM(h){if(!h||!/^\d{1,2}:\d{2}$/.test(h))return null;const[a,b]=h.split(':').map(Number);return a*60+b}
+function asHoras(r){if(!r||r.e!=='si')return null;const a=asM(r.h),b=asM(r.s&&r.s.h);if(a==null||b==null)return null;
+ return Math.round(AS_BLQ.reduce((t,[x,y])=>t+Math.max(0,Math.min(b,y)-Math.max(a,x)),0)/6)/10}
+function asTarde(r){if(!r||r.e!=='si')return 0;const a=asM(r.h);return a==null?0:Math.max(0,a-AS_BLQ[0][0])}
+function asHtxt(h){if(h==null)return'';const H=Math.floor(h),m=Math.round((h-H)*60);return H+' h'+(m?' '+m+' min':'')}
+function asGalTxt(p){return(p.galps||[]).length?p.galps.join(' · '):'—'}
+
+function asPintaAsi(){$('asAdm').classList.toggle('hidden',!asEnc());$('asNuevo').classList.toggle('hidden',!asEnc());$('asExp').classList.toggle('hidden',!isAdmin());
+ const P=asPers(),f=asF,si=P.filter(p=>(asEst(f,p.id)||{}).e==='si').length,no=P.filter(p=>(asEst(f,p.id)||{}).e==='no').length,sal=P.filter(p=>{const r=asEst(f,p.id);return r&&r.e==='si'&&r.s&&r.s.h}).length;
+ $('asRes').innerHTML=`<div><b style="color:#15652f">${si}</b><span>llegaron</span></div><div><b style="color:${no?'#b3261e':'inherit'}">${no}</b><span>faltaron</span></div><div><b>${P.length-si-no}</b><span>sin marcar</span></div>`;
+ $('asSalTodos').classList.toggle('hidden',!si||sal===si);
+ $('asLista').innerHTML=P.map(p=>{const r=asEst(f,p.id),hs=asHoras(r),td=asTarde(r);
+  let det='';if(r&&r.e==='si')det=`Llegó ${r.h}${td?` <span class="astd">tarde ${td} min</span>`:''}${r.s&&r.s.h?` · salió ${r.s.h}`+(hs!=null?` · <b>${asHtxt(hs)}</b>`:''):''}${r.s&&r.s.mot?`<br><i>Motivo: ${esc(r.s.mot)}</i>`:''}`;else if(r&&r.e==='no')det='Faltó';
+  return`<div class="asrow ${r?r.e:''}"><div class="asgal"><small>GALPÓN</small><b>${asGalTxt(p)}</b></div><div class="asn"><b>${esc(asNom(p))}</b><small>${p.nom?'':'<span style="color:var(--no)">⚠️ falta nombre · </span>'}${det}</small></div>
+  <div class="asbs"><div><button class="asb si ${r&&r.e==='si'?'on':''}" data-p="${p.id}" data-e="si" aria-label="Llegó">✅</button><button class="asb no ${r&&r.e==='no'?'on':''}" data-p="${p.id}" data-e="no" aria-label="Faltó">❌</button></div>
+  <div>${r&&r.e==='si'?`<button class="asb ho" data-ho="${p.id}" aria-label="Horario y salida">🚪</button>`:''}${asEnc()?`<button class="asb ed" data-ed="${p.id}" aria-label="Editar">✏️</button>`:''}</div></div></div>`}).join('')||'<div class="hint">Agrega al personal con ➕.</div>';
+ $('asLista').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{asMarcar(b.dataset.p,b.dataset.e,true);asPintaAsi()});
+ $('asLista').querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>asEditar(b.dataset.ed));
+ $('asLista').querySelectorAll('[data-ho]').forEach(b=>b.onclick=()=>asHorario(b.dataset.ho))}
+function asMarcar(pid,e,toggle){const f=asF,ant=asEst(f,pid);
+ if(toggle&&ant&&ant.e===e){if(!isAdmin()&&f!==hoy())return;asis[f][pid]={e:'',t:new Date().toISOString(),u:cur.u}}
+ else asis[f]=Object.assign(asis[f]||{},{[pid]:Object.assign({},ant&&ant.e===e?ant:{},{e,h:ant&&ant.e===e&&ant.h?ant.h:(f===hoy()?lzAhora():'07:00'),u:cur.u,n:cur.nombre,t:new Date().toISOString()})});
+ if(e==='no'&&asis[f][pid])delete asis[f][pid].s;saveAsis();asSubirAsis(f,pid)}
+function asSubirAsis(f,pid){const p=asPers().find(x=>x.id===pid)||{},r=(asis[f]||{})[pid]||{};lzEncolar({op:'asis',k:'a|'+f+'|'+pid,r:Object.assign({f,pid,nom:asNom(p),cod:p.cod||'',galps:p.galps||[]},r,{hrs:asHoras(r),tard:asTarde(r)})})}
+// horario de una persona: llegada, salida y motivo si sale antes de las 4:30 pm
+function asHorario(pid){const f=asF,p=asPers().find(x=>x.id===pid),r=asEst(f,pid);if(!p||!r)return;
+ const sh=r.s&&r.s.h?r.s.h:(f===hoy()&&asM(lzAhora())<asM(AS_FIN)?lzAhora():AS_FIN);
+ modal('🚪 '+asNom(p),`<div class="hint">Horario: 7:00 – 12:00 y 1:30 – 4:30 pm</div>
+  <div class="row"><label>Hora de llegada<input type="time" id="asHL" value="${r.h||''}"></label><label>Hora de salida<input type="time" id="asHS" value="${sh}"></label></div>
+  <div id="asMotW"><label>Motivo de la salida antes de las 4:30 pm</label><textarea id="asMot" rows="2" placeholder="Ej.: cita médica, permiso del encargado">${esc(r.s&&r.s.mot||'')}</textarea></div>
+  <div class="hint" id="asHsum"></div>`,()=>{const hl=$('asHL').value,hs=$('asHS').value,mot=$('asMot').value.trim();
+  if(!hl)return'Indica la hora de llegada';if(hs&&asM(hs)<=asM(hl))return'La salida debe ser después de la llegada';if(hs&&asM(hs)<asM(AS_FIN)&&!mot)return'Escribe el motivo: sale antes de las 4:30 pm';
+  r.h=hl;r.s=hs?{h:hs,mot:asM(hs)<asM(AS_FIN)?mot:'',u:cur.u,n:cur.nombre}:undefined;r.t=new Date().toISOString();saveAsis();asSubirAsis(f,pid);toast('Horario guardado');renderAsi()});
+ const upd=()=>{const hs=$('asHS').value,antes=hs&&asM(hs)<asM(AS_FIN);$('asMotW').classList.toggle('hidden',!antes);const h=asHoras({e:'si',h:$('asHL').value,s:{h:hs}});$('asHsum').innerHTML=h!=null?'Horas trabajadas: <b>'+asHtxt(h)+'</b>'+(antes?' · <span style="color:var(--no)">salida anticipada</span>':''):''};
+ $('asHS').oninput=upd;$('asHL').oninput=upd;upd()}
+$('asSalTodos').onclick=e=>twoTap(e.target,()=>{const f=asF;let n=0;asPers().forEach(p=>{const r=asEst(f,p.id);if(r&&r.e==='si'&&!(r.s&&r.s.h)){r.s={h:AS_FIN,mot:'',u:cur.u,n:cur.nombre};r.t=new Date().toISOString();asSubirAsis(f,p.id);n++}});saveAsis();toast('Salida 4:30 pm registrada a '+n);renderAsi()},'¿Salida 4:30 pm para todos?');
+
+/* --- asistencia por voz: "galpón 19 llegó", "galpón 20 faltó", "Tasayco llegó"; la app repite y pregunta si es correcto --- */
+let av=null;
+function asVozEstado(t){t=' '+t+' ';if(/ (falto|faltaron|no vino|no vinieron|no llego|no llegaron|ausente|no asistio|no esta) /.test(t))return'no';if(/ (llego|llegaron|presente|presentes|vino|vinieron|asistio|esta aqui|si vino|ya llego) /.test(t))return'si';return null}
+function asVozParse(txt){const t=norm(txt),tk=t.split(' '),P=asPers(),e=asVozEstado(t);const ids=new Set();
+ if(/\btodos\b/.test(t)&&e){P.forEach(p=>{if(!asEst(asF,p.id))ids.add(p.id)});return{e,ids:[...ids],todos:true}}
+ for(let i=0;i<tk.length;i++){const r=numVoz(tk,i);if(r){const g=r[0];const p=P.find(x=>(x.galps||[]).includes(g));if(p)ids.add(p.id);i=r[1]-1}}
+ if(!ids.size){const c=P.filter(p=>{const w=norm(asNom(p)).split(' ')[0];return w&&w.length>=4&&w!=='galponero'&&tk.includes(w)});
+  c.forEach(p=>{const dup=P.filter(q=>norm(asNom(q)).split(' ')[0]===norm(asNom(p)).split(' ')[0]);if(dup.length===1)ids.add(p.id);else{const p2=dup.find(q=>{const w2=norm(asNom(q)).split(' ')[1];return w2&&tk.includes(w2)});if(p2)ids.add(p2.id)}})}
+ return{e,ids:[...ids]}}
+function asVozDecir(pend){const P=asPers();return pend.ids.map(id=>{const p=P.find(x=>x.id===id);return`galpón ${asGalTxt(p).replace(/ · /g,' y ')}, ${asNom(p)}`}).join('; ')+(pend.e==='si'?(pend.ids.length>1?': llegaron':': llegó'):(pend.ids.length>1?': faltaron':': faltó'))+'. ¿Es correcto?'}
+function asVozResumen(){const P=asPers(),si=P.filter(p=>(asEst(asF,p.id)||{}).e==='si').length,no=P.filter(p=>(asEst(asF,p.id)||{}).e==='no').length,sm=P.filter(p=>!asEst(asF,p.id));
+ return`Llegaron ${si}. Faltaron ${no}.`+(sm.length?` Falta marcar ${sm.length}: `+sm.slice(0,6).map(p=>'galpón '+asGalTxt(p).replace(/ · /g,' y ')).join(', ')+'.':' Asistencia completa.')}
+function asVozProcesar(txt){const t=norm(txt);$('avOido').textContent='“'+txt.trim()+'”';
+ if(/\b(terminar|termine|listo|finalizar|salir)\b/.test(t)){const r=asVozResumen();asVozCerrar();return r}
+ if(/\b(pausa|pausar)\b/.test(t)){av.activo=false;asVozPinta();return'En pausa.'}
+ if(av.fase==='conf'){if(/\b(si|correcto|ok|okey|exacto|confirmo|asi es|claro)\b/.test(t)&&!/\bno\b/.test(t)){av.pend.ids.forEach(id=>asMarcar(id,av.pend.e,false));const n=av.pend.ids.length;av.pend=null;av.fase='normal';renderAsi();asVozPinta();const P=asPers(),sm=P.filter(p=>!asEst(asF,p.id)).length;return`Guardado${n>1?', '+n+' personas':''}.`+(sm?` Faltan ${sm}. Siguiente.`:' Asistencia completa. Diga terminar.')}
+  if(/\b(no|incorrecto|mal|cancelar|corregir)\b/.test(t)){av.pend=null;av.fase='normal';asVozPinta();return'Cancelado. Repita por favor.'}}
+ const r=asVozParse(txt);
+ if(!r.ids.length)return r.e?'No entendí el galpón. Diga, por ejemplo: galpón diecinueve llegó.':'Diga el galpón y si llegó o faltó.';
+ if(!r.e)return'¿Llegó o faltó? Diga, por ejemplo: galpón '+asGalTxt(asPers().find(x=>x.id===r.ids[0])).split(' · ')[0]+' llegó.';
+ av.pend=r;av.fase='conf';asVozPinta();return asVozDecir(r)}
+function asVozPinta(){if(!av)return;$('avEst').textContent=!av.activo?'⏸ En pausa':av.fase==='conf'?'❓ Responda: sí o no':'🎤 Escuchando…';
+ $('avPend').innerHTML=av.pend?`<b>${esc(asVozDecir(av.pend))}</b>`:'Diga: <b>“galpón 19 llegó”</b>, <b>“galpón 20 faltó”</b> o el apellido. Para acabar: <b>“terminar”</b>.';
+ $('avSi').classList.toggle('hidden',av.fase!=='conf');$('avNo').classList.toggle('hidden',av.fase!=='conf');$('avPausa').textContent=av.activo?'⏸ Pausa':'▶ Seguir';
+ const P=asPers();$('avCnt').textContent=P.filter(p=>asEst(asF,p.id)).length+' de '+P.length+' marcados'}
+function asVozEscuchar(){if(!av||!av.activo||av.escuchando||document.visibilityState!=='visible')return;try{speechSynthesis.cancel()}catch(e){}
+ const rc=new SR();av.rec=rc;rc.lang='es-PE';rc.interimResults=true;rc.continuous=false;let fin='';
+ rc.onstart=()=>{if(av)av.escuchando=true};
+ rc.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)fin+=e.results[i][0].transcript+' ';else it+=e.results[i][0].transcript}$('avOido').textContent='“'+(fin+it).trim()+'”'};
+ rc.onerror=e=>{if(e.error==='not-allowed'||e.error==='audio-capture'){if(av){av.activo=false;asVozPinta()}toast('Activa el permiso del micrófono')}};
+ rc.onend=()=>{if(!av)return;av.escuchando=false;const f=fin.trim();if(f){const resp=asVozProcesar(f);if(resp){if(av&&av.activo)necHablar(resp,()=>setTimeout(asVozEscuchar,150));else necHablar(resp)}else if(av&&av.activo)setTimeout(asVozEscuchar,200)}else if(av.activo)setTimeout(asVozEscuchar,200)};
+ try{rc.start()}catch(e){av.escuchando=false;setTimeout(asVozEscuchar,500)}}
+async function asVozAbrir(){if(!SR)return toast('Este celular no tiene reconocimiento de voz. Usa los botones ✅ ❌');if(asF!==hoy()&&!isAdmin())return toast('Solo se marca por voz la asistencia de hoy');
+ av={activo:true,fase:'normal',pend:null};$('asVoz').classList.remove('hidden');try{av.wl=await navigator.wakeLock.request('screen')}catch(e){}asVozPinta();
+ necHablar('Asistencia por voz. Diga el galpón y si llegó o faltó.',()=>setTimeout(asVozEscuchar,150))}
+function asVozCerrar(){if(!av)return;av.activo=false;try{av.rec&&av.rec.abort()}catch(e){}try{av.wl&&av.wl.release()}catch(e){}av=null;$('asVoz').classList.add('hidden');renderAsi()}
+$('asVozBtn').onclick=asVozAbrir;
+$('avSi').onclick=()=>{if(!av)return;try{av.rec&&av.rec.abort()}catch(e){}const r=asVozProcesar('sí');necHablar(r,()=>setTimeout(asVozEscuchar,150))};
+$('avNo').onclick=()=>{if(!av)return;try{av.rec&&av.rec.abort()}catch(e){}const r=asVozProcesar('no');necHablar(r,()=>setTimeout(asVozEscuchar,150))};
+$('avPausa').onclick=()=>{if(!av)return;av.activo=!av.activo;if(!av.activo){try{av.rec&&av.rec.abort()}catch(e){}}asVozPinta();if(av.activo)asVozEscuchar()};
+$('avFin').onclick=()=>{const r=asVozResumen();asVozCerrar();necHablar(r)};
+
+/* --- registro de asistencia por rango de fechas (administrador) --- */
+$('asExp').onclick=()=>{const fin=asF,ini=fin.slice(0,8)+'01';
+ modal('📊 Registro de asistencia',`<div class="row"><label>Desde<input type="date" id="asD1" value="${ini}"></label><label>Hasta<input type="date" id="asD2" value="${fin}"></label></div><div class="hint">Incluye llegada, salida, horas trabajadas, tardanzas y motivos de salida, más un resumen por galponero.</div>`,async()=>{
+  const d1=$('asD1').value,d2=$('asD2').value;if(!d1||!d2||d2<d1)return'Revisa las fechas';
+  if(cfg.gsUrl&&navigator.onLine!==false){try{await lzSinc();const j=await gsPost({action:'listAsis',desde:d1});(j.asis||[]).forEach(r=>{if(!r||!r.f||!r.pid)return;const l=(asis[r.f]||{})[r.pid];if(!l||(r.t||'')>(l.t||'')){asis[r.f]=asis[r.f]||{};asis[r.f][r.pid]={e:r.e,h:r.h,s:r.s,u:r.u,n:r.n,t:r.t}}});saveAsis()}catch(e){}}
+  asExcel(d1,d2)})};
+function asExcel(d1,d2){const P=asPers(),dias=[];for(let f=d1;f<=d2;f=lzMas(f,1))dias.push(f);
+ const r1=[{c:['GRANJA SANTA CLARITA · Registro de asistencia · '+fmtF(d1)+' al '+fmtF(d2)],s:3},{c:['Horario: 7:00 – 12:00 y 13:30 – 16:30']},{c:['Fecha','Galpón','Galponero','Asistencia','Llegada','Tardanza (min)','Salida','Horas trabajadas','Motivo de salida anticipada','Marcó'],s:1}];
+ const res={};P.forEach(p=>res[p.id]={p,dias:0,faltas:0,horas:0,tard:0,nt:0,ant:0});
+ dias.forEach(f=>P.forEach(p=>{const r=(asis[f]||{})[p.id];if(!r||!r.e)return;const hs=asHoras(r),td=asTarde(r),R=res[p.id];
+  if(r.e==='si'){R.dias++;R.horas+=hs||0;if(td){R.tard+=td;R.nt++}if(r.s&&r.s.h&&asM(r.s.h)<asM(AS_FIN))R.ant++}else R.faltas++;
+  r1.push({c:[fmtF(f),asGalTxt(p),asNom(p),r.e==='si'?'Asistió':'Faltó',r.e==='si'?r.h||'':'',r.e==='si'?td:'',r.s&&r.s.h||'',hs==null?'':hs,r.s&&r.s.mot||'',r.n||r.u||'']})}));
+ const r2=[{c:['Resumen por galponero · '+fmtF(d1)+' al '+fmtF(d2)],s:3},{c:['Galpón','Galponero','Días asistidos','Faltas','Horas trabajadas','Tardanzas (veces)','Tardanza total (min)','Salidas anticipadas'],s:1}];
+ Object.values(res).forEach(R=>r2.push({c:[asGalTxt(R.p),asNom(R.p),R.dias,R.faltas,Math.round(R.horas*10)/10,R.nt,R.tard,R.ant]}));
+ descargarXlsx('Asistencia_'+d1+'_al_'+d2+'.xlsx',[['Registro',sheetXml(r1,[11,10,34,10,9,11,9,11,34,16])],['Resumen',sheetXml(r2,[10,34,12,8,12,12,14,14])]]);toast('Registro de asistencia descargado')}
 
 /* --- 2. labores (encargado) --- */
 function asPintaLab(){const f=asF,P=asPers(),L=asLabs(f),pres=P.filter(p=>(asEst(f,p.id)||{}).e==='si');
@@ -2944,7 +3045,31 @@ async function agBajar(aviso){if(!cfg.gsUrl||navigator.onLine===false)return;
   if(n){saveAgua();if(!$('t-agua').classList.contains('hidden'))renderAgua()}if(aviso)toast(n?'Actualizado: '+n:'Sin novedades')}catch(e){if(aviso)toast('No se pudo actualizar: '+e.message)}}
 $('agAct').onclick=()=>agBajar(true);
 
+/* ---------- tipos de usuario ---------- */
+// Solo "Administrador" tiene acceso total; los demás tipos usan los módulos que se les marquen.
+// Al crear un usuario, el tipo propone módulos y alertas (se pueden cambiar).
+const ROLES_DEF=[{k:'reg',i:'📝',n:'Registrador',m:['mort','prod']},{k:'guardian',i:'🛡️',n:'Guardián',m:['luz'],al:{luz:true}},{k:'encargado',i:'👷',n:'Encargado',m:['prod','mort','asi','lab','insp','trabP','luz','agua','rep'],al:{}},{k:'aplicador',i:'💧',n:'Aplicador',m:['agua'],al:{agua:true}},{k:'mantenimiento',i:'🛠',n:'Mantenimiento',m:['trabP','trab'],al:{}},{k:'admin',i:'⭐',n:'Administrador',m:[]}];
+const ROLES={find:f=>roles().find(f),map:f=>roles().map(f),filter:f=>roles().filter(f)};
+function roles(){const l=Array.isArray(cfg.roles)&&cfg.roles.length?cfg.roles:ROLES_DEF.filter(r=>r.k!=='admin');return l.concat([ROLES_DEF.find(r=>r.k==='admin')])}
+function rolTxt(k){const r=roles().find(x=>x.k===(k||'reg'))||roles()[0];return r.i+' '+r.n}
+function rolesEditar(){if(!isAdmin())return;if(!Array.isArray(cfg.roles)||!cfg.roles.length)cfg.roles=JSON.parse(JSON.stringify(ROLES_DEF.filter(r=>r.k!=='admin')));
+ const L=cfg.roles,cuenta=k=>cfg.usuarios.filter(u=>(u.rol||'reg')===k).length;
+ modal('🏷 Tipos de usuario',`<div class="hint">Cada tipo define los módulos y alertas que tendrán sus usuarios. El Administrador siempre tiene acceso a todo.</div>`+L.map((r,i)=>`<div class="ent"><div class="h"><span>${r.i} ${esc(r.n)}</span><span class="tag">${cuenta(r.k)} usuario${cuenta(r.k)===1?'':'s'}</span></div><div class="d">${MODS.filter(m=>r.m.includes(m.k)).map(m=>m.i+' '+m.n.replace(/^(Producción|Levante) · /,'')).join(', ')||'Sin módulos'}${r.al&&(r.al.luz||r.al.agua)?' · 🔔 '+[r.al.luz?'luces':'',r.al.agua?'agua':''].filter(Boolean).join(' y '):''}</div><div class="row" style="margin-top:6px"><button class="btn sm" data-rt="${i}" type="button">Editar</button>${r.k!=='reg'?`<button class="btn sm danger" data-rd="${i}" type="button">Eliminar</button>`:''}</div></div>`).join('')+`<button class="btn sm w" id="rtNuevo" type="button" style="margin-top:8px">➕ Nuevo tipo de usuario</button>`,()=>{saveCfg();renderUsers()});
+ $('mBody').querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>rolEditar(+b.dataset.rt));
+ $('mBody').querySelectorAll('[data-rd]').forEach(b=>b.onclick=e=>twoTap(e.target,()=>{const r=L[+b.dataset.rd];cfg.usuarios.forEach(u=>{if(u.rol===r.k)u.rol='reg'});L.splice(+b.dataset.rd,1);saveCfg();renderUsers();rolesEditar()},'¿Eliminar? (sus usuarios pasan a Registrador)'));
+ $('rtNuevo').onclick=()=>rolEditar(-1)}
+function rolEditar(i){const L=cfg.roles,r=i>=0?L[i]:{k:'',i:'👤',n:'',m:[],al:{}};
+ modal(i>=0?'Editar tipo: '+r.n:'Nuevo tipo de usuario',`<div class="row"><label style="flex:0 0 80px">Ícono<input id="rtI" value="${esc(r.i)}" maxlength="4" style="text-align:center;font-size:24px"></label><label>Nombre del tipo<input id="rtN" value="${esc(r.n)}" placeholder="Ej.: Vacunador"></label></div>
+  <div class="zlbl" style="margin-top:12px;text-align:left">Módulos a los que tendrá acceso</div>`+MODS.map(m=>`<div class="switch"><input type="checkbox" id="rtm_${m.k}" ${r.m.includes(m.k)?'checked':''}> <span>${m.i} ${m.n}</span></div>`).join('')+`
+  <div class="zlbl" style="margin-top:12px;text-align:left">🔔 Alertas</div><div class="switch"><input type="checkbox" id="rtAL" ${r.al&&r.al.luz?'checked':''}> <span>💡 Luces de galpones</span></div><div class="switch"><input type="checkbox" id="rtAA" ${r.al&&r.al.agua?'checked':''}> <span>💧 Tratamiento de agua</span></div>
+  ${i>=0?'<div class="hint">Al guardar, se aplica a los usuarios de este tipo.</div>':''}`,()=>{const n=$('rtN').value.trim();if(!n)return'Escribe el nombre del tipo';
+  if(L.some((x,j)=>j!==i&&norm(x.n)===norm(n))||norm(n)==='administrador')return'Ya existe un tipo con ese nombre';
+  r.n=n;r.i=$('rtI').value.trim()||'👤';r.m=MODS.filter(m=>$('rtm_'+m.k).checked).map(m=>m.k);r.al={luz:$('rtAL').checked,agua:$('rtAA').checked};
+  if(i<0){r.k='t'+Date.now().toString(36);L.push(r)}
+  let nu=0;cfg.usuarios.forEach(u=>{if(u.rol===r.k){u.mods=Object.fromEntries(MODS.map(m=>[m.k,r.m.includes(m.k)]));u.al=Object.assign({},r.al);nu++}});
+  try{lzCfg().calHash='';agCfg().calHash=''}catch(e){}saveCfg();renderUsers();toast('Tipo guardado'+(nu?' · aplicado a '+nu+' usuario'+(nu>1?'s':''):''));if(cur&&cur.rol===r.k)aplicarPermisos();setTimeout(rolesEditar,50)})}
 /* ---------- usuarios y accesos ---------- */
+$('uTipos').onclick=rolesEditar;
 let cur=null;
 function isAdmin(){return !!cur&&cur.rol==='admin'}
 function puede(r){return isAdmin()||(!!cur&&r.usuario===cur.u&&r.fecha===hoy())}
@@ -2985,7 +3110,7 @@ function userModal(x){const nuevo=!x;
  (nuevo?'<label>Usuario (para ingresar)</label><input id="m1" autocapitalize="none">':'')+
  `<label>Nombre completo</label><input id="m2" value="${esc(x?x.nombre:'')}">`+
  (nuevo?'<label>Contraseña</label><input type="password" id="m3">':'')+
- `<label>Tipo de usuario</label><select id="m4" ${x&&x.u===cur.u?'disabled':''}><option value="reg">Registrador</option><option value="admin" ${x&&x.rol==='admin'?'selected':''}>Administrador</option></select>`+
+ `<label>Tipo de usuario</label><select id="m4" ${x&&x.u===cur.u?'disabled':''}>${roles().map(r=>`<option value="${r.k}" ${(x?(x.rol||'reg'):'reg')===r.k?'selected':''}>${r.i} ${r.n}</option>`).join('')}</select><div class="hint" id="m4h"></div>`+
  `<div class="zlbl" style="margin-top:14px;text-align:left">Módulos a los que tiene acceso</div>`+MODS.map(m=>`<div class="switch"><input type="checkbox" id="mm_${m.k}" ${(x?accesoU(x,m.k):m.k==='mort')?'checked':''}> <span>${m.i} ${m.n}</span></div>`).join('')+`<div class="hint">El administrador siempre tiene acceso a todo.</div><label style="margin-top:12px">Galpones asignados (para galponeros)</label><input id="mGal" value="${esc(x&&x.galps?x.galps.join(', '):'')}" placeholder="Vacío = todos los galpones · Ej.: 19, 23"><div class="hint">Si escribes galpones, este usuario solo verá y llenará esos galpones.</div>
  <div class="zlbl" style="margin-top:14px;text-align:left">🔔 Alertas que recibe</div>
  <div class="switch"><input type="checkbox" id="mAlL" ${x&&x.al&&x.al.luz?'checked':''}> <span>💡 Luces de galpones (prender y apagar)</span></div>
@@ -3000,9 +3125,13 @@ function userModal(x){const nuevo=!x;
    cfg.usuarios.push({u,nombre:nombre||u,rol,mods,galps,al,mail,activo:true,h:await hashPw(u,p)});toast('Usuario '+u+' creado')}
   else{if(x.rol==='admin'&&rol!=='admin'&&adminsActivos().length<=1)return'Debe quedar al menos un administrador activo';
    x.nombre=nombre||x.u;if(x.u!==cur.u)x.rol=rol;x.mods=mods;x.galps=galps;x.al=al;x.mail=mail;if(x.u===cur.u)aplicarPermisos();toast('Usuario actualizado')}
-  saveCfg();renderUsers();try{lzCfg().calHash='';agCfg().calHash='';saveCfg()}catch(e){}})}
+  saveCfg();renderUsers();try{lzCfg().calHash='';agCfg().calHash='';saveCfg()}catch(e){}});
+ // al cambiar el tipo: propone módulos y alertas (en un usuario nuevo se aplican solos; al editar, con un botón)
+ const pres=k=>{const r=roles().find(z=>z.k===k);if(!r||k==='admin')return;MODS.forEach(m=>{const c=$('mm_'+m.k);if(c)c.checked=r.m.includes(m.k)});if(r.al){$('mAlL').checked=!!r.al.luz;$('mAlA').checked=!!r.al.agua}};
+ const hint=()=>{const k=$('m4').value,r=roles().find(z=>z.k===k);$('m4h').innerHTML=k==='admin'?'Acceso total a todos los módulos y ajustes.':nuevo?'Se marcaron los módulos sugeridos para '+r.n+'; puedes cambiarlos.':'<button class="btn sm" id="m4p" type="button">Marcar módulos sugeridos para '+r.n+'</button>';if($('m4p'))$('m4p').onclick=()=>pres(k)};
+ $('m4').onchange=()=>{if(nuevo)pres($('m4').value);hint()};if(nuevo)pres($('m4').value);hint()}
 function renderUsers(){
- $('uList').innerHTML=cfg.usuarios.map((x,i)=>`<div class="ent"><div class="h"><span>${esc(x.nombre)} <span style="color:var(--mu);font-weight:400">(${esc(x.u)})</span></span><span class="tag">${x.rol==='admin'?'Administrador':'Registrador'}</span></div><div class="d">${x.activo?'Activo':'<b style="color:#a11">Desactivado</b>'}${x.al&&(x.al.luz||x.al.agua)?' · 🔔 '+[x.al.luz?'luces':'',x.al.agua?'agua':''].filter(Boolean).join(' y ')+(x.mail?' 📅':''):''} · ${x.rol==='admin'?'Acceso a todos los módulos':(MODS.filter(m=>accesoU(x,m.k)).map(m=>m.i+' '+m.n).join(', ')||'Sin módulos')}${x.galps&&x.galps.length&&x.rol!=='admin'?' · 🏠 Galpones: '+x.galps.join(', '):''}${x.u===cur.u?' · (tú)':''}</div><div class="a" style="flex-wrap:wrap"><button class="btn sm" data-a="ed" data-i="${i}">Editar</button><button class="btn sm" data-a="pw" data-i="${i}">Cambiar clave</button>${x.u!==cur.u?`<button class="btn sm" data-a="ac" data-i="${i}">${x.activo?'Desactivar':'Activar'}</button><button class="btn sm danger" data-a="del" data-i="${i}">Eliminar</button>`:''}</div></div>`).join('');
+ $('uList').innerHTML=cfg.usuarios.map((x,i)=>`<div class="ent"><div class="h"><span>${esc(x.nombre)} <span style="color:var(--mu);font-weight:400">(${esc(x.u)})</span></span><span class="tag">${rolTxt(x.rol)}</span></div><div class="d">${x.activo?'Activo':'<b style="color:#a11">Desactivado</b>'}${x.al&&(x.al.luz||x.al.agua)?' · 🔔 '+[x.al.luz?'luces':'',x.al.agua?'agua':''].filter(Boolean).join(' y ')+(x.mail?' 📅':''):''} · ${x.rol==='admin'?'Acceso a todos los módulos':(MODS.filter(m=>accesoU(x,m.k)).map(m=>m.i+' '+m.n).join(', ')||'Sin módulos')}${x.galps&&x.galps.length&&x.rol!=='admin'?' · 🏠 Galpones: '+x.galps.join(', '):''}${x.u===cur.u?' · (tú)':''}</div><div class="a" style="flex-wrap:wrap"><button class="btn sm" data-a="ed" data-i="${i}">Editar</button><button class="btn sm" data-a="pw" data-i="${i}">Cambiar clave</button>${x.u!==cur.u?`<button class="btn sm" data-a="ac" data-i="${i}">${x.activo?'Desactivar':'Activar'}</button><button class="btn sm danger" data-a="del" data-i="${i}">Eliminar</button>`:''}</div></div>`).join('');
  $('uList').querySelectorAll('button').forEach(b=>{const x=cfg.usuarios[+b.dataset.i];b.onclick=()=>{
   if(b.dataset.a==='ed')userModal(x);
   if(b.dataset.a==='pw')modal('Nueva contraseña para '+x.u,'<label>Nueva contraseña</label><input type="password" id="m1"><label>Repetir</label><input type="password" id="m2">',async()=>{if($('m1').value.length<4)return'Mínimo 4 caracteres';if($('m1').value!==$('m2').value)return'No coinciden';x.h=await hashPw(x.u,$('m1').value);saveCfg();toast('Clave de '+x.u+' cambiada')});
