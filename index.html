@@ -121,6 +121,9 @@ tr.tot td{font-weight:900;background:#faf1ec}
 .overlay{position:fixed;inset:0;background:var(--pri);z-index:30;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
 #modal{background:rgba(0,0,0,.55)}
 .lbox{width:100%;max-width:400px}
+#modal .mbox{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:0}
+#modal .mbox>.row:last-child{position:sticky;bottom:0;background:var(--card,#fff);padding:10px 0 14px;margin-top:10px;box-shadow:0 -8px 12px -8px rgba(0,0,0,.18)}
+.overlay>.card{margin:auto}
 .lbox h2{font-size:21px}.lbox label{margin-top:12px}
 .lbox .logo{text-align:center;color:#fff;margin-bottom:16px}.lbox .logo div{font-size:60px}.lbox .logo b{font-size:24px}
 .err{color:var(--no);font-size:16px;font-weight:700;min-height:22px;margin:10px 0}
@@ -744,7 +747,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Granja Santa Clarita v5.3 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Granja Santa Clarita v5.4 · Kevin Mendoza Astocaza</div>
 </section>
 
 </main>
@@ -2971,7 +2974,7 @@ $('suBtn').onclick=async()=>{const u=$('suU').value.trim().toLowerCase(),n=$('su
  if(p!==$('suP2').value){$('suErr').textContent='Las contraseñas no coinciden';return}
  cfg.usuarios=[{u,nombre:n||u,rol:'admin',rep:true,activo:true,h:await hashPw(u,p)}];saveCfg();entrar(cfg.usuarios[0])};
 $('uOut').onclick=salir;
-function modal(t,body,ok){$('mTit').textContent=t;$('mBody').innerHTML=body;$('mErr').textContent='';$('modal').classList.remove('hidden');
+function modal(t,body,ok){setTimeout(()=>{const b=document.querySelector('#modal .mbox');if(b)b.scrollTop=0},0);$('mTit').textContent=t;$('mBody').innerHTML=body;$('mErr').textContent='';$('modal').classList.remove('hidden');
  $('mSi').onclick=async()=>{const e=await ok();if(e)$('mErr').textContent=e;else $('modal').classList.add('hidden')};$('mNo').onclick=()=>$('modal').classList.add('hidden')}
 $('uPass').onclick=()=>modal('Cambiar mi contraseña','<label>Contraseña actual</label><input type="password" id="m1"><label>Nueva contraseña</label><input type="password" id="m2"><label>Repetir nueva</label><input type="password" id="m3">',async()=>{
  if(cur.h!==await hashPw(cur.u,$('m1').value))return'La contraseña actual no es correcta';
