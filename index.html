@@ -169,7 +169,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
 .asb{width:56px;height:56px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:26px;opacity:.45}.asb.on{opacity:1}.asb.si.on{background:#2e7d4f;border-color:#2e7d4f}.asb.no.on{background:#c62828;border-color:#c62828}.asb.ed{width:44px;font-size:18px;opacity:1}
 .aslab{border-top:1px dashed var(--line);padding-top:6px;margin-top:6px}.lnk{border:0;background:none;color:#b3261e;font-weight:800;text-decoration:underline;font-size:13px;padding:0 4px}
 .asg .asgh{font-size:22px;font-weight:900;color:var(--pri);margin-bottom:4px}.asg.falta{border:2px solid #e57373}.asrq{display:flex;flex-direction:column;font-size:19px}.asrq small{font-size:13px;color:var(--mu)}
-#tbNuevo,#tbVer{position:fixed;inset:0;z-index:24;background:var(--bg);display:flex;flex-direction:column}
+#agNuevo,#agVer,#inNuevo,#inVer,#tbNuevo,#tbVer{position:fixed;inset:0;z-index:24;background:var(--bg);display:flex;flex-direction:column}
 #tbAud{position:fixed;inset:0;z-index:40;background:rgba(10,30,20,.96);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}#tbAud .tbcb{background:none;width:100%}
 .tbamic{width:140px;height:140px;border-radius:50%;background:#c62828;display:flex;align-items:center;justify-content:center;font-size:70px;animation:tbpul 1.2s infinite}@keyframes tbpul{0%,100%{box-shadow:0 0 0 0 rgba(198,40,40,.6)}50%{box-shadow:0 0 0 26px rgba(198,40,40,0)}}
 .tbat{font-size:20px;font-weight:800}.tbct2{font-size:36px;font-weight:900;font-variant-numeric:tabular-nums}
@@ -177,10 +177,11 @@ tr.tot td{font-weight:900;background:#faf1ec}
 #tbCam{position:fixed;inset:0;z-index:40;background:#000;display:flex;flex-direction:column}#tbCam video{flex:1;width:100%;object-fit:cover;min-height:0}
 .tbct{position:absolute;top:16px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;font-size:30px;font-weight:900;border-radius:20px;padding:4px 18px}#tbCam.rec .tbct{background:#c62828}
 .tbcb{display:flex;gap:10px;padding:14px;justify-content:center;background:#000}.tbcb .btn{min-height:64px;font-size:20px;flex:1}
-.tbzs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.tbzs button{min-height:54px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:24px;font-weight:900}.tbzs button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.tbzs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.tbzs.tres{grid-template-columns:repeat(3,1fr)}.tbzs.tres button{font-size:19px}.tbzs button{min-height:54px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:24px;font-weight:900}.tbzs button.on{background:var(--pri);border-color:var(--pri);color:#fff}
 .tbths{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.tbth{position:relative;width:96px;height:96px;border-radius:12px;overflow:hidden;border:2px solid var(--line);background:#000}.tbth img,.tbth video{width:100%;height:100%;object-fit:cover}.tbth i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-size:28px;pointer-events:none}.tbth button{position:absolute;top:2px;right:2px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:14px}
 .tbg{display:flex;justify-content:space-between;align-items:baseline;background:#1b5e3a;color:#fff;border-radius:12px;padding:8px 12px;margin:14px 0 6px;font-size:19px;font-weight:900}.tbg small{font-size:14px;font-weight:700;opacity:.9}
-.tbit{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:#fff;border:2px solid #f0c94b;border-left:8px solid #e0a100;border-radius:14px;padding:8px;margin-bottom:8px;font:inherit;color:inherit}.tbit.ok{border-color:#9fd3b0;border-left-color:#2e7d4f;background:#f3fbf5}
+.tbit{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:#fff;border:2px solid #f0c94b;border-left:8px solid #e0a100;border-radius:14px;padding:8px;margin-bottom:8px;font:inherit;color:inherit}.agst{display:flex;gap:8px;align-items:center}.agst input{flex:1;min-height:64px;font-size:32px;font-weight:900;text-align:center}.agst button{width:64px;height:64px;border-radius:50%;border:2px solid #0277bd;background:#fff;color:#0277bd;font-size:32px;font-weight:900}.agh{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.agh div{flex:1 1 30%;border:2px solid #b3e5fc;border-radius:14px;padding:8px;text-align:center;background:#f2fbff}.agh div.ok{border-color:#9fd3b0;background:#f3fbf5}.agh div.tarde{border-color:#e57373;background:#fff5f5}.agh b{display:block;font-size:26px}.agh span{font-size:14px;font-weight:700}
+.tbit.agua{border-color:#b3e5fc;border-left-color:#0277bd}.tbit.insp{border-color:var(--line);border-left-color:#7a1f2b}.tbit.ok{border-color:#9fd3b0;border-left-color:#2e7d4f;background:#f3fbf5}
 .tbmi{position:relative;flex:0 0 64px;height:64px;border-radius:10px;overflow:hidden;background:#eee;display:flex;align-items:center;justify-content:center;font-size:28px}.tbmi img,.tbmi video{width:100%;height:100%;object-fit:cover}.tbmi i{position:absolute;color:#fff;font-style:normal;font-size:20px;text-shadow:0 0 4px #000}
 .tbtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.tbtx b{font-size:18px}.tbtx span{font-size:16px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.tbtx small{font-size:13px;color:var(--mu);font-weight:700}
 .tbest{text-align:center;font-size:22px;font-weight:900;border-radius:14px;padding:10px;margin-bottom:10px;background:#fff3cd;color:#6b4a00}.tbest.ok{background:#e3f4e8;color:#15652f}
@@ -389,6 +390,36 @@ tr.tot td{font-weight:900;background:#faf1ec}
  <div class="pedh" style="background:#1F3864"><button class="btn sm" id="lzHX">✖ Cerrar</button><div><div class="pedt" id="lzHT"></div><div class="peds" id="lzHS"></div></div><span style="width:60px"></span></div>
  <div class="pedb" id="lzHB"></div>
 </div>
+<div id="inNuevo" class="hidden" role="dialog" aria-modal="true">
+ <div class="pedh" style="background:#7a1f2b"><button class="btn sm" id="inNX">✖ Cerrar</button><div><div class="pedt">NUEVA INSPECCIÓN</div><div class="peds">Trabajo que se está realizando</div></div><span style="width:60px"></span></div>
+ <div class="pedb">
+  <label>Galpón</label><div class="chips" id="inNG"></div>
+  <label style="margin-top:10px">Hora</label><input type="time" id="inNH" style="font-size:26px;font-weight:900;text-align:center">
+  <label style="margin-top:10px">Descripción breve</label><textarea id="inND" rows="3" maxlength="160" placeholder="Ej.: limpieza de comederos zona fondo"></textarea>
+  <label style="margin-top:10px">Foto del trabajo</label><button class="btn w" id="inNFoto" style="min-height:58px;font-size:19px">📷 Tomar foto</button>
+  <div class="tbths" id="inNM"></div><div class="hint">Al guardar, el galpón, la fecha, la hora, la descripción y tu nombre quedan impresos en la foto.</div><div class="err" id="inNErr"></div>
+ </div>
+ <div class="pedf"><button class="btn ok w" id="inNOk" style="min-height:60px;font-size:19px">✔ Guardar inspección</button></div>
+</div>
+<div id="inVer" class="hidden" role="dialog" aria-modal="true">
+ <div class="pedh" style="background:#7a1f2b"><button class="btn sm" id="inVX">✖ Cerrar</button><div><div class="pedt" id="inVT"></div><div class="peds" id="inVS"></div></div><span style="width:60px"></span></div>
+ <div class="pedb" id="inVB"></div><div class="pedf" id="inVF"></div>
+</div>
+<div id="agNuevo" class="hidden" role="dialog" aria-modal="true">
+ <div class="pedh" style="background:#0277bd"><button class="btn sm" id="agNX">✖ Cancelar</button><div><div class="pedt">DOSIFICACIÓN</div><div class="peds">Hora <span id="agNH"></span></div></div><span style="width:60px"></span></div>
+ <div class="pedb">
+  <img id="agNImg" alt="" style="width:100%;max-height:34vh;object-fit:cover;border-radius:14px">
+  <div class="hint" id="agNGps" style="margin:6px 0 8px"></div>
+  <label id="agNClL"></label><div class="agst"><button data-st="agNCl" data-v="-50">−</button><input id="agNCl" inputmode="decimal"><button data-st="agNCl" data-v="50">+</button></div><div class="hint" id="agNClD"></div>
+  <label id="agNAcL" style="margin-top:10px"></label><div class="agst"><button data-st="agNAc" data-v="-50">−</button><input id="agNAc" inputmode="decimal"><button data-st="agNAc" data-v="50">+</button></div><div class="hint" id="agNAcD"></div>
+  <div class="err" id="agNErr"></div>
+ </div>
+ <div class="pedf"><button class="btn ok w" id="agNOk" style="min-height:64px;font-size:21px">✔ Guardar</button></div>
+</div>
+<div id="agVer" class="hidden" role="dialog" aria-modal="true">
+ <div class="pedh" style="background:#0277bd"><button class="btn sm" id="agVX">✖ Cerrar</button><div><div class="pedt" id="agVT"></div><div class="peds" id="agVS"></div></div><span style="width:60px"></span></div>
+ <div class="pedb" id="agVB"></div><div class="pedf" id="agVF"></div>
+</div>
 <div id="tbNuevo" class="hidden" role="dialog" aria-modal="true">
  <div class="pedh" style="background:#1b5e3a"><button class="btn sm" id="tbNX">✖ Cerrar</button><div><div class="pedt">NUEVA OBSERVACIÓN</div><div class="peds">Trabajo por realizar</div></div><span style="width:60px"></span></div>
  <div class="pedb">
@@ -507,7 +538,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
  <div id="lzVrec">
   <div id="lzSigC"></div>
   <div class="card"><div class="pres" id="lzRes"></div>
-   <div class="row" style="margin-top:8px"><button class="btn sm" id="lzAv"></button><button class="btn sm" id="lzWake"></button></div></div>
+   <div class="row" style="margin-top:8px"><button class="btn sm" id="lzAv"></button><button class="btn sm" id="lzWake"></button></div><div id="lzCalM"></div></div>
   <div id="lzLista"></div>
  </div>
  <div id="lzVcro" class="card"></div>
@@ -529,9 +560,34 @@ tr.tot td{font-weight:900;background:#faf1ec}
  <div class="row" style="margin:10px 0"><button class="btn sm" id="asAct">🔄 Traer de otros celulares</button><button class="btn sm" id="asXlsx">⬇ Excel</button></div>
 </section>
 
+<!-- INSPECCIÓN DE ACTIVIDADES -->
+<section id="t-insp" class="hidden">
+ <div class="card"><h2>📋 Inspección de actividades</h2>
+  <div class="row lznoc"><button class="btn sm" id="inAnt">◀</button><div id="inFT"></div><button class="btn sm" id="inSig">▶</button></div>
+  <div class="pres" id="inRes" style="margin-top:10px"></div>
+  <button class="btn ok w" id="inNuevoBtn" style="margin-top:12px;min-height:62px;font-size:20px">📷 Nueva inspección</button>
+  <button class="btn w" id="inPdf" style="margin-top:8px;min-height:58px;font-size:19px;background:#25d366;color:#fff;border-color:#25d366">📤 Enviar fotos del día por WhatsApp</button><div class="hint" id="inEnvM" style="text-align:center"></div>
+ </div>
+ <div id="inLista"></div>
+ <div class="row" style="margin:10px 0"><button class="btn sm" id="inAct">🔄 Traer de otros celulares</button></div>
+</section>
+
+<!-- TRATAMIENTO DE AGUA -->
+<section id="t-agua" class="hidden">
+ <div class="card"><h2>💧 Tratamiento de agua</h2>
+  <button class="btn w" id="agBtn" style="min-height:96px;font-size:23px;background:#0277bd;color:#fff;border-color:#0277bd">📷 Registrar dosificación</button>
+  <div class="hint" style="text-align:center;margin-top:6px">Toma la foto en el tanque mientras dosificas.</div>
+ </div>
+ <div class="card" id="agAl"></div>
+ <div class="card"><div class="row lznoc"><button class="btn sm" id="agAnt">◀</button><div id="agFT"></div><button class="btn sm" id="agSig">▶</button></div><div class="pres" id="agRes" style="margin-top:10px"></div></div>
+ <div id="agLista"></div>
+ <div class="row" style="margin:10px 0"><button class="btn sm" id="agWa">📤 Fotos del día</button><button class="btn sm" id="agXlsx">⬇ Excel del mes</button></div>
+ <div class="row" style="margin-bottom:10px"><button class="btn sm" id="agAct">🔄 Traer de otros celulares</button><button class="btn sm" id="agCfgBtn">⚙️ Ajustes</button></div>
+</section>
+
 <!-- TRABAJOS EN CURSO -->
 <section id="t-trab" class="hidden">
- <div class="card"><h2>🛠 Trabajos en curso</h2>
+ <div class="card"><h2 id="tbTit">🛠 Trabajos en curso</h2>
   <div class="pres" id="tbRes"></div>
   <button class="btn ok w" id="tbNuevoBtn" style="margin-top:12px;min-height:62px;font-size:20px">➕ Nueva observación</button>
   <div class="row tipo" id="tbFil" style="margin-top:10px"><button class="btn sm" data-f="pend">⏳ Pendientes</button><button class="btn sm" data-f="ok">✅ Levantadas</button><button class="btn sm" data-f="todo">Todas</button></div>
@@ -688,7 +744,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Granja Santa Clarita v4.8 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Granja Santa Clarita v5.3 · Kevin Mendoza Astocaza</div>
 </section>
 
 </main>
@@ -1837,13 +1893,13 @@ function borrarLev(f,g){if(lev[f]&&lev[f].g&&lev[f].g[g]){delete lev[f].g[g];sav
 function admVis(){document.querySelectorAll('.adm').forEach(b=>b.classList.toggle('hidden',!isAdmin()))}
 
 /* ---------- GRANJAS, MÓDULOS, ACCESOS E INICIO ---------- */
-const TABS=['ini','gra','reg','prd','ali','ruta','luz','asi','lev','trab','pes','his','rep','aju'];
+const TABS=['ini','gra','reg','prd','ali','ruta','luz','asi','insp','agua','lev','trab','pes','his','rep','aju'];
 const GRANJAS={
  prod:{n:'Granja de Producción',i:'🥚',d:'Mortalidad, parte diario, pesaje y reportes',
-  mods:[{k:'prod',t:'prd',i:'📝',n:'Parte diario',d:'Producción, alimento y fotos del parte',nav:1},{k:'mort',t:'reg',i:'🎤',n:'Mortalidad',d:'Casuística por voz',nav:1},{k:'pesP',t:'pes',i:'⚖️',n:'Pesaje',d:'Tanque · Medio · Fondo',nav:1},{k:'prod',t:'ruta',i:'🌾',n:'Alimento por cuadro',d:'Cuánto echar en cada cuadro'},{k:'prod',t:'ali',i:'✏️',n:'Aves por cuadro',d:'',hide:1},{k:'luz',t:'luz',i:'💡',n:'Luces de galpones',d:'Recorrido de prender y apagar',nav:1},{k:'asi',t:'asi',i:'👷',n:'Asistencia y labores',d:'Quién llegó y qué hará cada galponero'},{k:'mort',t:'his',i:'📋',n:'Historial',d:'Mortalidad registrada'},{k:'rep',t:'rep',i:'📊',n:'Reportes',d:'Excel y sistema'}]},
+  mods:[{k:'prod',t:'prd',i:'📝',n:'Parte diario',d:'Producción, alimento y fotos del parte',nav:1},{k:'mort',t:'reg',i:'🎤',n:'Mortalidad',d:'Casuística por voz',nav:1},{k:'pesP',t:'pes',i:'⚖️',n:'Pesaje',d:'Tanque · Medio · Fondo',nav:1},{k:'prod',t:'ruta',i:'🌾',n:'Alimento por cuadro',d:'Cuánto echar en cada cuadro'},{k:'prod',t:'ali',i:'✏️',n:'Aves por cuadro',d:'',hide:1},{k:'luz',t:'luz',i:'💡',n:'Luces de galpones',d:'Recorrido de prender y apagar',nav:1},{k:'asi',t:'asi',i:'👷',n:'Asistencia y labores',d:'Quién llegó y qué hará cada galponero'},{k:'agua',t:'agua',i:'💧',n:'Tratamiento de agua',d:'Foto de la dosificación · registro diario'},{k:'insp',t:'insp',i:'📋',n:'Inspección de actividades',d:'Foto con marca de agua · envío por WhatsApp'},{k:'trabP',t:'trab',i:'🛠',n:'Trabajos en curso',d:'Observaciones pendientes por jaula'},{k:'mort',t:'his',i:'📋',n:'Historial',d:'Mortalidad registrada'},{k:'rep',t:'rep',i:'📊',n:'Reportes',d:'Excel y sistema'}]},
  lev:{n:'Granja de Levante',i:'🐣',d:'Alimento, agua, mortalidad y pesaje de pollitas',
   mods:[{k:'lev',t:'lev',i:'📝',n:'Registro diario',d:'Alimento, agua y mortalidad',nav:1},{k:'pesL',t:'pes',i:'⚖️',n:'Pesaje',d:'Pollitas · zonas A a H',nav:1},{k:'trab',t:'trab',i:'🛠',n:'Trabajos en curso',d:'Observaciones pendientes por jaula',nav:1},{k:'rep',t:'rep',i:'📊',n:'Reportes',d:'Excel y sistema'}]}};
-const MODS=[{k:'prod',g:'prod',i:'📝',n:'Producción · Parte diario'},{k:'mort',g:'prod',i:'🎤',n:'Producción · Mortalidad'},{k:'pesP',g:'prod',i:'⚖️',n:'Producción · Pesaje'},{k:'luz',g:'prod',i:'💡',n:'Producción · Luces de galpones'},{k:'asi',g:'prod',i:'👷',n:'Producción · Asistencia y recorrido de labores'},{k:'lab',g:'prod',i:'🎙',n:'Producción · Designar labores (encargado)'},{k:'lev',g:'lev',i:'📝',n:'Levante · Registro diario'},{k:'pesL',g:'lev',i:'⚖️',n:'Levante · Pesaje'},{k:'trab',g:'lev',i:'🛠',n:'Levante · Trabajos en curso'},{k:'rep',g:'',i:'📊',n:'Reportes y exportación'}];
+const MODS=[{k:'prod',g:'prod',i:'📝',n:'Producción · Parte diario'},{k:'mort',g:'prod',i:'🎤',n:'Producción · Mortalidad'},{k:'pesP',g:'prod',i:'⚖️',n:'Producción · Pesaje'},{k:'luz',g:'prod',i:'💡',n:'Producción · Luces de galpones'},{k:'asi',g:'prod',i:'👷',n:'Producción · Asistencia y recorrido de labores'},{k:'lab',g:'prod',i:'🎙',n:'Producción · Designar labores (encargado)'},{k:'insp',g:'prod',i:'📋',n:'Producción · Inspección de actividades'},{k:'agua',g:'prod',i:'💧',n:'Producción · Tratamiento de agua'},{k:'trabP',g:'prod',i:'🛠',n:'Producción · Trabajos en curso'},{k:'lev',g:'lev',i:'📝',n:'Levante · Registro diario'},{k:'pesL',g:'lev',i:'⚖️',n:'Levante · Pesaje'},{k:'trab',g:'lev',i:'🛠',n:'Levante · Trabajos en curso'},{k:'rep',g:'',i:'📊',n:'Reportes y exportación'}];
 let granja=load('granja','');
 function accesoU(u,k){if(!u)return false;if(u.rol==='admin')return true;
  if(k==='pes')return accesoU(u,'pesP')||accesoU(u,'pesL');
@@ -1860,7 +1916,7 @@ function irA(t){
  renderNav(t);admVis();
  const G=granja&&t!=='ini'&&t!=='aju'?GRANJAS[granja]:null;
  $('hdrSub').textContent=G?G.i+' '+G.n:'';$('hdrSub').style.display=G?'block':'none';
- ({ini:renderIni,gra:renderGra,reg:renderReg,prd:renderPrd,ali:renderAli,ruta:renderRuta,lev:renderLev,luz:()=>{renderLuz();lzBotones();lzBajar(false)},asi:()=>{renderAsi();asBajar(false)},trab:()=>{renderTrab();tbBajar(true)},pes:renderPes,his:renderHis,rep:renderRep,aju:renderAju}[t]||(()=>{}))();
+ ({ini:renderIni,gra:renderGra,reg:renderReg,prd:renderPrd,ali:renderAli,ruta:renderRuta,lev:renderLev,luz:()=>{renderLuz();lzBotones();lzBajar(false);lzCalendario()},asi:()=>{renderAsi();asBajar(false)},insp:()=>{renderInsp();inBajar(false)},agua:()=>{renderAgua();agBajar(false)},trab:()=>{renderTrab();tbBajar(true)},pes:renderPes,his:renderHis,rep:renderRep,aju:renderAju}[t]||(()=>{}))();
  window.scrollTo(0,0);
 }
 function renderNav(t){
@@ -2116,7 +2172,7 @@ function updSync(){
 }
 window.addEventListener('online',sincronizar);setInterval(sincronizar,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sincronizar()});
-const VERSION_HOJA='4.4';
+const VERSION_HOJA='4.8';
 $('gsDiag').onclick=async()=>{const R=$('gsDiagRes');const linea=(ok,t,ayuda)=>`<div class="ftot ${ok?'':'bad'}"><span>${ok?'✅':'❌'} ${t}</span></div>${!ok&&ayuda?`<div class="hint" style="font-size:15px;margin:4px 0 8px">${ayuda}</div>`:''}`;
  cfg.gsUrl=$('gsUrl').value.trim();cfg.gsKey=$('gsKey').value.trim();saveCfg();
  if(!cfg.gsUrl){R.innerHTML=linea(false,'Falta la URL de la hoja','Pega la URL que termina en /exec (Apps Script → Implementar).');return}
@@ -2145,13 +2201,14 @@ $('gsBajar').onclick=async()=>{if(!cfg.gsUrl){toast('Primero configura la URL');
  catch(e){$('gsEstado').textContent='✖ '+e.message}};
 
 /* ---------- TRABAJOS EN CURSO (Levante): observaciones por galpón, zona y jaula ---------- */
-const TB_Z=['A','B','C','D','E','F','G','H'],TB_MAXV=5,TB_MAXA=60;
+const TB_ZL=['A','B','C','D','E','F','G','H'],TB_ZP=['Tanque','Medio','Fondo'],TB_MAXV=5,TB_MAXA=60;
+function tbGr(){return granja==='prod'?'prod':'lev'}function tbZonas(){return tbGr()==='prod'?TB_ZP:TB_ZL}function tbDe(t){return(t.gr||'lev')===tbGr()}
 let trab=load('trab',[]),colaT=load('colaT',[]),tbFiltro='pend',tbN=null,tbSync=false,tbErr='',tbVerOk=false;
 function saveTrab(){store('trab',trab)}
 function tbId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function tbHace(iso){if(!iso)return'';const d=(Date.now()-new Date(iso).getTime())/864e5;if(d<1/24)return'hace un momento';if(d<1)return'hace '+Math.round(d*24)+' h';const n=Math.floor(d);return'hace '+n+(n===1?' día':' días')}
 function tbFH(iso){if(!iso)return'';const d=new Date(iso);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+' '+d.toTimeString().slice(0,5)}
-function tbGalpones(){const s=new Set(lGalpones());trab.forEach(t=>s.add(+t.g));return misGalpones([...s].filter(Boolean).sort((a,b)=>a-b))}
+function tbGalpones(){const s=new Set(tbGr()==='prod'?pGalpones():lGalpones());trab.forEach(t=>{if(tbDe(t))s.add(+t.g)});return misGalpones([...s].filter(Boolean).sort((a,b)=>a-b))}
 
 /* --- fotos y videos: se guardan en el celular (IndexedDB) y se suben a Drive --- */
 async function tbMedGet(mid){const v=await IDB.get('tm|'+mid);if(v)return v;
@@ -2202,12 +2259,12 @@ function tbEncolarMedia(media,tid){media.forEach(m=>encolarT({op:'trabmed',mid:m
 
 /* --- lista --- */
 function renderTrab(){
- const gs=tbGalpones(),mis=new Set(gs);const vis=trab.filter(t=>mis.has(+t.g));
+ const gs=tbGalpones(),mis=new Set(gs);const vis=trab.filter(t=>tbDe(t)&&mis.has(+t.g));$('tbTit').textContent='🛠 Trabajos en curso · '+(tbGr()==='prod'?'Producción':'Levante');
  const pend=vis.filter(t=>t.est!=='ok').length,hoyOk=vis.filter(t=>t.est==='ok'&&t.fin&&t.fin.ts&&t.fin.ts.slice(0,10)===new Date().toISOString().slice(0,10)).length;
  $('tbRes').innerHTML=`<div><b style="color:${pend?'#b3261e':'inherit'}">${pend}</b><span>pendientes</span></div><div><b>${vis.length-pend}</b><span>levantadas</span></div><div><b>${hoyOk}</b><span>levantadas hoy</span></div>`;
  document.querySelectorAll('#tbFil button').forEach(b=>b.classList.toggle('on',b.dataset.f===tbFiltro));
  const l=vis.filter(t=>tbFiltro==='todo'||(tbFiltro==='pend'?t.est!=='ok':t.est==='ok'));
- let h='';gs.forEach(g=>{const lg=l.filter(t=>+t.g===g).sort((a,b)=>(a.est==='ok')-(b.est==='ok')||TB_Z.indexOf(a.z)-TB_Z.indexOf(b.z)||(+a.j||0)-(+b.j||0));if(!lg.length)return;
+ let h='';gs.forEach(g=>{const lg=l.filter(t=>+t.g===g).sort((a,b)=>(a.est==='ok')-(b.est==='ok')||tbZonas().indexOf(a.z)-tbZonas().indexOf(b.z)||(+a.j||0)-(+b.j||0));if(!lg.length)return;
   const np=lg.filter(t=>t.est!=='ok').length;
   h+=`<div class="tbg"><span>Galpón ${g}</span><small>${np?np+' pendiente'+(np>1?'s':''):'al día ✔'}</small></div>`+lg.map(t=>{const ok=t.est==='ok';const vis1=l=>(l||[]).find(x=>x.tipo!=='audio')||(l||[])[0];const m=(ok&&t.fin&&vis1(t.fin.media))||vis1(t.media);const aud=(t.media||[]).concat((t.fin&&t.fin.media)||[]).some(x=>x.tipo==='audio');
    return`<button class="tbit ${ok?'ok':''}" data-id="${t.id}"><span class="tbmi" data-mid="${m?m.mid:''}" data-tp="${m?m.tipo:''}">${m?(m.tipo==='video'?'🎥':m.tipo==='audio'?'🎙':'📷'):'📝'}</span><span class="tbtx"><b>Zona ${esc(t.z)} · Jaula ${esc(t.j)}${aud?' 🎙':''}</b><span>${esc(t.d||(aud?'(observación en audio)':'(sin detalle)'))}</span><small>${ok?`✅ Levantada por ${esc(t.fin.nombre||'')} · ${tbFH(t.fin.ts)}`:`⏳ Pendiente · ${esc(t.nombre||'')} · ${tbHace(t.ts)}`}</small></span></button>`}).join('')});
@@ -2222,7 +2279,7 @@ document.querySelectorAll('#tbFil button').forEach(b=>b.onclick=()=>{tbFiltro=b.
 /* --- nueva observación --- */
 function tbNueva(){const gs=tbGalpones();tbN={g:gs.length===1?gs[0]:null,z:null,media:[]};
  $('tbNG').innerHTML=gs.map(g=>`<button data-g="${g}">${g}</button>`).join('')||'<span class="hint">No hay galpones de levante configurados.</span>';
- $('tbNZ').innerHTML=TB_Z.map(z=>`<button data-z="${z}">${z}</button>`).join('');
+ $('tbNZ').classList.toggle('tres',tbGr()==='prod');$('tbNZ').innerHTML=tbZonas().map(z=>`<button data-z="${z}">${z}</button>`).join('');
  const pinta=()=>{$('tbNG').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.g===tbN.g));$('tbNZ').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.z===tbN.z))};
  $('tbNG').querySelectorAll('button').forEach(b=>b.onclick=()=>{tbN.g=+b.dataset.g;pinta()});$('tbNZ').querySelectorAll('button').forEach(b=>b.onclick=()=>{tbN.z=b.dataset.z;pinta()});
  $('tbNJ').value='';$('tbND').value='';$('tbNM').innerHTML='';$('tbNErr').textContent='';pinta();$('tbNuevo').classList.remove('hidden')}
@@ -2233,7 +2290,7 @@ $('tbNOk').onclick=async()=>{const j=$('tbNJ').value.trim(),d=$('tbND').value.tr
  if(!tbN.g)return E.textContent='Elige el galpón';if(!tbN.z)return E.textContent='Elige la zona';if(!j)return E.textContent='Escribe el número de jaula';
  if(!d&&!tbN.media.length)return E.textContent='Describe el trabajo: escríbelo, graba un audio o toma una foto';
  $('tbNOk').disabled=true;try{const id=tbId();const media=await tbGuardarMedia(tbN.media);
-  const t={id,g:tbN.g,z:tbN.z,j,d,est:'pend',media,u:cur.u,nombre:cur.nombre,ts:new Date().toISOString(),upd:new Date().toISOString()};
+  const t={id,gr:tbGr(),g:tbN.g,z:tbN.z,j,d,est:'pend',media,u:cur.u,nombre:cur.nombre,ts:new Date().toISOString(),upd:new Date().toISOString()};
   trab.push(t);saveTrab();encolarT({op:'trab',t});tbEncolarMedia(media,id);$('tbNuevo').classList.add('hidden');tbN=null;tbFiltro='pend';exito('Observación registrada · pendiente');renderTrab()}
  catch(e){E.textContent='No se pudo guardar: '+e.message}finally{$('tbNOk').disabled=false}};
 
@@ -2262,10 +2319,10 @@ function tbVer(id){const t=trab.find(x=>x.id===id);if(!t)return;tbV=t;tbL=[];con
 $('tbVX').onclick=()=>{$('tbVer').classList.add('hidden');tbV=null};
 
 /* --- Excel --- */
-$('tbXlsx').onclick=()=>{const l=trab.filter(t=>tbGalpones().includes(+t.g)).sort((a,b)=>a.g-b.g||(a.est==='ok')-(b.est==='ok')||a.ts.localeCompare(b.ts));
- const r=[{c:['GRANJA SANTA CLARITA · Trabajos en curso (Levante)'],s:3},{c:['Al '+fmtF(hoy())]},{c:['Galpón','Zona','Jaula','Observación','Estado','Registrado por','Fecha registro','Levantado por','Fecha levantado','Qué se hizo','Días'],s:1}];
+$('tbXlsx').onclick=()=>{const l=trab.filter(t=>tbDe(t)&&tbGalpones().includes(+t.g)).sort((a,b)=>a.g-b.g||(a.est==='ok')-(b.est==='ok')||a.ts.localeCompare(b.ts));
+ const r=[{c:['GRANJA SANTA CLARITA · Trabajos en curso ('+(tbGr()==='prod'?'Producción':'Levante')+')'],s:3},{c:['Al '+fmtF(hoy())]},{c:['Galpón','Zona','Jaula','Observación','Estado','Registrado por','Fecha registro','Levantado por','Fecha levantado','Qué se hizo','Días'],s:1}];
  l.forEach(t=>{const fin=t.fin||{};const dias=Math.max(0,Math.round(((fin.ts?new Date(fin.ts):new Date())-new Date(t.ts))/864e5));r.push({c:[+t.g,t.z,t.j,t.d||'',t.est==='ok'?'Levantada':'Pendiente',t.nombre||'',tbFH(t.ts),fin.nombre||'',fin.ts?tbFH(fin.ts):'',fin.nota||'',dias]})});
- descargarXlsx('Trabajos_Levante_'+hoy()+'.xlsx',[['Trabajos',sheetXml(r,[8,6,7,40,11,16,13,16,13,30,6])]])};
+ descargarXlsx('Trabajos_'+(tbGr()==='prod'?'Produccion_':'Levante_')+hoy()+'.xlsx',[['Trabajos',sheetXml(r,[8,6,7,40,11,16,13,16,13,30,6])]])};
 
 /* --- sincronización propia (no frena el resto de registros) --- */
 function encolarT(op){if(op.op==='trab')colaT=colaT.filter(o=>!(o.op==='trab'&&o.t.id===op.t.id));if(op.op==='trabdel')colaT=colaT.filter(o=>!((o.op==='trab'&&o.t.id===op.id)||(o.op==='trabmed'&&o.tid===op.id&&!trab.some(x=>x.id===op.id))));const ix=op.op==='trab'?colaT.findIndex(o=>o.op==='trabmed'&&o.tid===op.t.id):-1;if(ix>=0)colaT.splice(ix,0,op);else colaT.push(op);store('colaT',colaT);sincTrab()}
@@ -2385,17 +2442,26 @@ async function lzRegistrar(g,a,hora,manual,btn){const n=lzNoc,L=lzCfg(),E=$('lzH
  lzAvis={};renderLuz()}
 
 /* --- avisos y pantalla encendida --- */
-function lzAvisosOn(){const v=load('lzAvisos',null);return v==null?!isAdmin():!!v}
-function lzTick(){if(!cur||!acceso('luz')||document.hidden)return;const L=lzCfg();if(!L.alert||!L.alert.on||!lzAvisosOn())return;
+function lzAvisosOn(){const v=load('lzAvisos',null);return alertaU('luz')&&(v==null?true:!!v)}
+function lzTick(){if(!cur||!acceso('luz'))return;const L=lzCfg();if(!L.alert||!L.alert.on||!lzAvisosOn())return;
  const n=lzNoche(),ahora=lzRel(lzAhora());const ev=lzEventos().filter(e=>!lzRec(n,e.g,e.a));if(!ev.length)return;const e=ev[0],m=e.rel-ahora,k=n+e.g+e.a,now=Date.now();
- const avisa=t=>{lzBeep();toast(t);try{const x=cfg.tts;cfg.tts=true;hablar(t);cfg.tts=x}catch(er){}};
+ const avisa=t=>appNotificar('💡 '+t,'Luces de galpones · registra en la app al hacerlo','luz');
  if(m>=0&&m<=(+L.alert.before||10)&&!lzAvis[k]){lzAvis[k]=now;avisa(m?`En ${m} minutos: ${LZ_A[e.a].v.toLowerCase()} galpón ${e.g}`:`Es hora de ${LZ_A[e.a].v.toLowerCase()} galpón ${e.g}`)}
  else if(m<0&&-m<=240&&now-(lzAvis[k+'t']||0)>=(+L.alert.late||5)*60000&&-m>=(+L.alert.late||5)){lzAvis[k+'t']=now;avisa(`Atrasado ${-m} minutos: ${LZ_A[e.a].v.toLowerCase()} galpón ${e.g}`)}
- if(!$('t-luz').classList.contains('hidden')&&lzVista==='rec')lzPintaRec()}
+ if(!document.hidden&&!$('t-luz').classList.contains('hidden')&&lzVista==='rec')lzPintaRec()}
+// agrupa los horarios en bloques (misma acción, a menos de 20 min) y los deja como alarmas diarias en Google Calendar
+function lzCalEventos(){const L=lzCfg(),ev=[];L.route.forEach((g,ri)=>['on','off'].forEach(a=>{const p=lzProg(g,a);if(p)ev.push({g,a,p,rel:lzRel(p),ri})}));ev.sort((x,y)=>x.rel-y.rel||x.ri-y.ri);
+ const bl=[];ev.forEach(e=>{const b=bl[bl.length-1];if(b&&b.a===e.a&&e.rel-b.fin<=20){b.gs.push(e.g);b.fin=e.rel}else bl.push({a:e.a,h:e.p,ini:e.rel,fin:e.rel,gs:[e.g]})});
+ return bl.map(b=>({h:b.h,titulo:`${LZ_A[b.a].i} ${b.a==='on'?'Prender':'Apagar'} luces · galpones ${b.gs.join(', ')}`,desc:`Recorrido de luces: ${b.a==='on'?'prender':'apagar'} los galpones ${b.gs.join(', ')} (desde las ${b.h}). Registra cada galpón en la app Granja Santa Clarita.`,dur:Math.max(10,b.fin-b.ini+10)}))}
+function lzCalendario(forzar){if(!isAdmin()||!cfg.gsUrl)return;const L=lzCfg(),evs=lzCalEventos(),av=L.alert&&L.alert.on?(+L.alert.before||10):10,mails=calCorreos('luz',L.correos),hash=JSON.stringify([evs.map(e=>e.h+e.titulo),av,mails]);
+ if(!forzar&&L.calHash===hash)return;L.calHash=hash;saveCfg();calEnviar('luz',evs,av,mails,hash,()=>{L.calOk=hash;saveCfg();if(!$('t-luz').classList.contains('hidden'))lzBotones()})}
 setInterval(lzTick,20000);
-$('lzAv').onclick=()=>{store('lzAvisos',!lzAvisosOn());lzBotones()};
+$('lzAv').onclick=()=>{store('lzAvisos',!(load('lzAvisos',null)??true));lzBotones()};
 $('lzWake').onclick=async()=>{if(lzWl&&!lzWl.released){lzWl.release();lzWl=null}else{try{lzWl=await navigator.wakeLock.request('screen')}catch(e){toast('Este celular no permite mantener la pantalla encendida')}}lzBotones()};
-function lzBotones(){$('lzAv').textContent=lzAvisosOn()?'🔔 Avisos: sí':'🔕 Avisos: no';$('lzWake').textContent=lzWl&&!lzWl.released?'🔆 Pantalla: siempre':'🔅 Pantalla: normal'}
+function lzBotones(){const L=lzCfg(),perm=typeof Notification==='undefined'?'no':Notification.permission;
+ $('lzCalM').innerHTML=(perm!=='granted'&&perm!=='no'?'<button class="btn sm ok w" id="lzPerm" style="margin-top:6px">Permitir notificaciones en este celular</button>':'')+(cfg.gsUrl?`<div class="hint" style="margin-top:6px">📅 ${L.calOk&&L.calOk===L.calHash?'Alarmas diarias en Google Calendar ✔ (suenan aunque la app esté cerrada)':'Las alarmas de Google Calendar se actualizan cuando el administrador abre este módulo con internet.'}</div>`:'');
+ if($('lzPerm'))$('lzPerm').onclick=async()=>{try{await Notification.requestPermission()}catch(e){}lzBotones()};
+ $('lzAv').disabled=!alertaU('luz');$('lzAv').textContent=!alertaU('luz')?'🔕 Sin alertas (las activa el administrador)':lzAvisosOn()?'🔔 Avisos: sí':'🔕 Avisos: no';$('lzWake').textContent=lzWl&&!lzWl.released?'🔆 Pantalla: siempre':'🔅 Pantalla: normal'}
 
 /* --- ajustes (administrador) --- */
 function lzPintaCfg(){if(!isAdmin()){$('lzVcfg').innerHTML='';return}const L=lzCfg(),gr=['A','B','C','D'];
@@ -2408,7 +2474,9 @@ function lzPintaCfg(){if(!isAdmin()){$('lzVcfg').innerHTML='';return}const L=lzC
   <div class="row"><label>Inicio de la noche<input type="time" id="lzIni" value="${L.inicio}"></label><label>Tolerancia (min)<input id="lzTol" inputmode="numeric" value="${L.tol}"></label></div>
   <div class="row"><label>Confirmar si difiere más de (min)<input id="lzWarn" inputmode="numeric" value="${L.warnMin}"></label></div>
   <div class="row"><label>Avisar antes (min)<input id="lzAvB" inputmode="numeric" value="${L.alert.before}"></label><label>Repetir si hay atraso (min)<input id="lzAvL" inputmode="numeric" value="${L.alert.late}"></label></div>
-  <label class="chk"><input type="checkbox" id="lzAvOn" ${L.alert.on?'checked':''}> Avisos con sonido y voz</label></div>
+  <label class="chk"><input type="checkbox" id="lzAvOn" ${L.alert.on?'checked':''}> Avisos con sonido y voz</label>
+  <label>Otros correos Gmail para las alarmas (además de los usuarios con alerta de luces)</label><input id="lzMail" value="${esc(L.correos||'')}" placeholder="vigilante@gmail.com, otro@gmail.com">
+  <div class="hint">Tu cuenta (la dueña de la hoja) recibe las alarmas siempre; los correos que pongas reciben la invitación con la alarma.</div></div>
  <div class="card"><h2>📍 Ubicación (GPS)</h2><div class="hint">Calibra parado junto a cada galpón. Así cada registro guarda a cuántos metros se hizo.</div>
   <div class="row"><label>Radio permitido (m)<input id="lzRad" inputmode="numeric" value="${L.geo.radius}"></label></div>
   <label class="chk"><input type="checkbox" id="lzReq" ${L.geo.req?'checked':''}> Obligar a estar junto al galpón para registrar</label>
@@ -2422,7 +2490,7 @@ function lzPintaCfg(){if(!isAdmin()){$('lzVcfg').innerHTML='';return}const L=lzC
  $('lzRuta').onchange=()=>{const r=$('lzRuta').value.split(/[^\d]+/).map(Number).filter(g=>LZ_G.includes(g));const u=[...new Set(r)];if(u.length!==24){toast('La ruta debe tener los 24 galpones (11 al 34) sin repetir: tiene '+u.length);return}L.route=u;lzGuardarCfg();toast('Ruta guardada')};
  const num=(id,set)=>{$(id).onchange=()=>{set($(id).value);lzGuardarCfg()}};
  num('lzIni',v=>L.inicio=v||'20:00');num('lzTol',v=>L.tol=+v||15);num('lzWarn',v=>L.warnMin=+v||45);num('lzAvB',v=>L.alert.before=+v||10);num('lzAvL',v=>L.alert.late=+v||5);num('lzRad',v=>L.geo.radius=+v||40);
- $('lzAvOn').onchange=()=>{L.alert.on=$('lzAvOn').checked;lzGuardarCfg()};$('lzReq').onchange=()=>{L.geo.req=$('lzReq').checked;lzGuardarCfg()};
+ $('lzAvOn').onchange=()=>{L.alert.on=$('lzAvOn').checked;lzGuardarCfg()};$('lzMail').onchange=()=>{L.correos=$('lzMail').value.trim();lzGuardarCfg();lzCalendario()};$('lzReq').onchange=()=>{L.geo.req=$('lzReq').checked;lzGuardarCfg()};
  $('lzCal').onclick=async()=>{const g=+$('lzCalG').value;$('lzCalMsg').textContent='📍 Ubicando…';const p=await lzGPS();if(!p.la){$('lzCalMsg').textContent='No se pudo ubicar: '+p.e;return}
   if(p.ac>40&&!$('lzCal').dataset.ok){$('lzCal').dataset.ok=1;$('lzCalMsg').textContent=`Precisión baja (${p.ac} m). Espera unos segundos y toca otra vez.`;return}delete $('lzCal').dataset.ok;
   L.geo.refs[g]={la:p.la,lo:p.lo,ac:p.ac};lzGuardarCfg();exito('Galpón '+g+' calibrado (±'+p.ac+' m)');lzPintaCfg()};
@@ -2457,7 +2525,7 @@ function lzSubir(n,g){const L=lzCfg(),rec=(luzReg[n]||{})[g]||{},pOn=lzProg(g,'o
  lzEncolar({op:'luz',n,g:+g,rec,info:{gr:(L.sheds[g]||{}).g||'',pOn,pOff,dOn:on?lzDesv(on.h,pOn):'',dOff:off?lzDesv(off.h,pOff):''}})}
 function lzEncolar(op){if(op.k)colaL=colaL.filter(o=>o.k!==op.k);if(op.op==='luz')colaL=colaL.filter(o=>!(o.op==='luz'&&o.n===op.n&&o.g===op.g));if(op.op==='luzcfg')colaL=colaL.filter(o=>o.op!=='luzcfg');colaL.push(op);store('colaL',colaL);clearTimeout(lzEncolar._t);lzEncolar._t=setTimeout(lzSinc,300)}
 async function lzSinc(){if(!cfg.gsUrl||lzSyncOn||!colaL.length||navigator.onLine===false){lzEstado();return}lzSyncOn=true;lzEstado();let seguir=false;
- try{if(!lzVerOk){const p=await gsPost({action:'ping'});if(!p.version||p.version<'4.4')throw new Error('Actualiza el código de la hoja (v4.4) para subir las luces');lzVerOk=true}
+ try{if(!lzVerOk){const p=await gsPost({action:'ping'});if(!p.version||p.version<'4.8')throw new Error('Actualiza el código de la hoja (v4.8) para subir luces, asistencia, inspecciones, agua y alarmas');lzVerOk=true}
   const lote=colaL.slice(0,40);await gsPost({ops:lote});const s=new Set(lote);colaL=colaL.filter(o=>!s.has(o));store('colaL',colaL);lzErr='';seguir=colaL.length>0}
  catch(e){lzErr=e.message||'sin conexión'}lzSyncOn=false;lzEstado();if(seguir)lzSinc()}
 async function lzBajar(aviso){if(!cfg.gsUrl||navigator.onLine===false)return;
@@ -2637,6 +2705,242 @@ $('asXlsx').onclick=()=>{const f=asF,P=asPers(),L=asLabs(f);
  L.forEach(l=>{const p=P.find(x=>x.id===l.pid);r2.push({c:[l.pid==='*'?'Todos':p?asNom(p):'',(p?p.galps||[]:[]).concat(l.g||[]).join(', '),l.txt||'',(l.media||[]).length?'Sí (en Drive)':'',l.n||'',tbFH(l.ts),l.ind?'Sí':'No',l.ind?l.ind.n:'',l.ind?tbFH(l.ind.ts):'']})});
  descargarXlsx('Asistencia_Labores_'+f+'.xlsx',[['Asistencia',sheetXml(r1,[9,24,14,12,12,18])],['Labores',sheetXml(r2,[20,14,40,12,18,12,9,18,12])]])};
 
+/* ---------- INSPECCIÓN DE ACTIVIDADES (Producción): galpón, hora, descripción y foto con marca de agua ---------- */
+let insp=load('insp',{}),inF=null,inN=null;
+function saveInsp(){store('insp',insp)}
+function inLista(f){return Object.values(insp[f]||{}).filter(x=>!x.del).sort((a,b)=>(a.h||'').localeCompare(b.h||'')||a.g-b.g)}
+function inImg(blob){return new Promise((res,rej)=>{const u=URL.createObjectURL(blob),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);res(i)};i.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('No se pudo leer la foto'))};i.src=u})}
+function inCanvasBlob(c,q){return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('No se pudo crear la foto')),'image/jpeg',q))}
+// foto tal cual (reducida a 1600 px); la marca se pone al guardar, con los datos finales
+function inPedirFoto(){return new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.setAttribute('capture','environment');
+ i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return res(null);try{const im=await inImg(f),M=1600,k=Math.min(1,M/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(await inCanvasBlob(c,0.9))}catch(e){toast(e.message);res(null)}};i.click()})}
+function inLineas(ctx,t,ancho){const out=[];String(t||'').split(/\n/).forEach(par=>{let l='';par.split(/\s+/).forEach(w=>{const p=l?l+' '+w:w;if(ctx.measureText(p).width>ancho&&l){out.push(l);l=w}else l=p});if(l)out.push(l)});return out}
+// marca de agua: panel en el costado izquierdo inferior con los datos de la inspección
+async function inMarcar(blob,d){const im=await inImg(blob),c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);
+ const W=c.width,H=c.height,s=Math.max(14,Math.round(Math.min(W,H)/24)),pad=Math.round(s*0.7),pw=Math.round(Math.min(W*0.62,Math.max(W*0.45,s*17)));
+ x.font=`${Math.round(s*0.95)}px sans-serif`;const desc=inLineas(x,d.desc,pw-pad*2).slice(0,4);
+ const filas=[{t:'GRANJA SANTA CLARITA · INSPECCIÓN',f:`bold ${Math.round(s*0.72)}px sans-serif`,c:'#ffd54f',h:s*0.95},{t:'GALPÓN '+d.g,f:`bold ${Math.round(s*1.6)}px sans-serif`,c:'#fff',h:s*1.75},{t:d.fecha+'  ·  '+d.h,f:`bold ${Math.round(s*1.05)}px sans-serif`,c:'#fff',h:s*1.35},...desc.map(t=>({t,f:`${Math.round(s*0.95)}px sans-serif`,c:'#fff',h:s*1.2})),{t:'Inspector: '+d.insp,f:`italic ${Math.round(s*0.8)}px sans-serif`,c:'#cfd8dc',h:s*1.15}];
+ const ph=filas.reduce((a,f)=>a+f.h,0)+pad*2,py=H-ph-pad;x.fillStyle='rgba(0,0,0,0.58)';x.fillRect(pad,py,pw,ph);x.fillStyle='#ffd54f';x.fillRect(pad,py,Math.max(4,Math.round(s*0.25)),ph);
+ let y=py+pad;x.textBaseline='top';filas.forEach(f=>{x.font=f.f;x.fillStyle=f.c;x.fillText(f.t,pad*2.2,y,pw-pad*2.8);y+=f.h});
+ return inCanvasBlob(c,0.82)}
+
+/* --- pantalla --- */
+function renderInsp(){if(!inF)inF=hoy();$('inFT').textContent=fechaLarga(inF);const L=inLista(inF),gs=[...new Set(L.map(x=>x.g))];
+ $('inRes').innerHTML=`<div><b>${L.length}</b><span>inspecciones</span></div><div><b>${gs.length}</b><span>galpones</span></div><div><b>${L.reduce((a,x)=>a+(x.media||[]).length,0)}</b><span>fotos</span></div>`;
+ $('inLista').innerHTML=L.map(x=>`<button class="tbit insp" data-id="${x.id}"><span class="tbmi" data-mid="${(x.media[0]||{}).mid||''}">📷</span><span class="tbtx"><b>Galpón ${x.g} · ${x.h}</b><span>${esc(x.d||'')}</span><small>${esc(x.n||'')}${x.media.length>1?' · '+x.media.length+' fotos':''}</small></span></button>`).join('')||'<div class="card hint" style="text-align:center;font-size:17px">Sin inspecciones este día.</div>';
+ $('inLista').querySelectorAll('.tbit').forEach(b=>b.onclick=()=>inVer(b.dataset.id));
+ $('inLista').querySelectorAll('.tbmi[data-mid]').forEach(async s=>{if(!s.dataset.mid)return;const o=await tbMedGet(s.dataset.mid);if(o&&o.blob)s.innerHTML=`<img src="${URL.createObjectURL(o.blob)}" alt="">`});lzEstado()}
+$('inAnt').onclick=()=>{inF=lzMas(inF,-1);renderInsp()};$('inSig').onclick=()=>{inF=lzMas(inF,1);renderInsp()};
+
+function inNueva(){inN={g:null,fotos:[]};const gs=misGalpones(pGalpones());
+ $('inNG').innerHTML=gs.map(g=>`<button data-g="${g}">${g}</button>`).join('');$('inNG').querySelectorAll('button').forEach(b=>b.onclick=()=>{inN.g=+b.dataset.g;$('inNG').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
+ $('inNH').value=lzAhora();$('inND').value='';$('inNM').innerHTML='';$('inNErr').textContent='';$('inNuevo').classList.remove('hidden')}
+function inPintaFotos(){$('inNM').innerHTML=inN.fotos.map((b,i)=>`<div class="tbth"><img src="${URL.createObjectURL(b)}" alt=""><button data-i="${i}" aria-label="Quitar">✖</button></div>`).join('');$('inNM').querySelectorAll('button').forEach(b=>b.onclick=()=>{inN.fotos.splice(+b.dataset.i,1);inPintaFotos()})}
+$('inNFoto').onclick=async()=>{if(inN.fotos.length>=3)return toast('Máximo 3 fotos por inspección');const b=await inPedirFoto();if(b){inN.fotos.push(b);inPintaFotos()}};
+$('inNX').onclick=()=>{$('inNuevo').classList.add('hidden');inN=null};
+$('inNOk').onclick=async()=>{const E=$('inNErr'),h=$('inNH').value,d=$('inND').value.trim();
+ if(!inN.g)return E.textContent='Elige el galpón';if(!h)return E.textContent='Indica la hora';if(!d)return E.textContent='Escribe una descripción breve del trabajo';if(!inN.fotos.length)return E.textContent='Toma la foto del trabajo';
+ $('inNOk').disabled=true;$('inNOk').textContent='Poniendo marca de agua…';
+ try{const f=inF||hoy(),id=tbId(),media=[];for(const b of inN.fotos){const m=await inMarcar(b,{g:inN.g,fecha:fmtF(f),h,desc:d,insp:cur.nombre});const mid=tbId();await IDB.set('tm|'+mid,{tipo:'foto',mime:'image/jpeg',blob:m});media.push({mid,tipo:'foto',mime:'image/jpeg'})}
+  const x={id,f,g:inN.g,h,d,media,u:cur.u,n:cur.nombre,ts:new Date().toISOString(),upd:new Date().toISOString()};insp[f]=insp[f]||{};insp[f][id]=x;saveInsp();
+  lzEncolar({op:'insp',k:'i|'+id,x});tbEncolarMedia(media,id);$('inNuevo').classList.add('hidden');inN=null;exito('Inspección guardada');renderInsp()}
+ catch(e){E.textContent='No se pudo guardar: '+e.message}finally{$('inNOk').disabled=false;$('inNOk').textContent='✔ Guardar inspección'}};
+$('inNuevoBtn').onclick=inNueva;
+
+function inVer(id){const x=(insp[inF]||{})[id];if(!x)return;$('inVT').textContent='GALPÓN '+x.g+' · '+x.h;$('inVS').textContent=fmtF(x.f)+' · '+(x.n||'');
+ $('inVB').innerHTML=`<div class="card"><div class="tbdesc">${esc(x.d)}</div><div id="inVM"></div></div>`;
+ $('inVF').innerHTML=`<div class="row"><button class="btn" id="inVSh">📤 Compartir foto</button>${isAdmin()?'<button class="btn sm danger" id="inVDel">🗑 Eliminar</button>':''}</div>`;
+ tbMediaHtml(x.media,$('inVM'));
+ $('inVSh').onclick=async()=>{const fs=[];for(const m of x.media){const o=await tbMedGet(m.mid);if(o)fs.push(new File([o.blob],`Galpon${x.g}_${x.f}_${x.h.replace(':','')}.jpg`,{type:'image/jpeg'}))}inCompartir(fs,`Inspección galpón ${x.g} · ${fmtF(x.f)} ${x.h}\n${x.d}`)};
+ if(isAdmin())$('inVDel').onclick=()=>confirmarBorrado('Eliminar inspección','Se eliminará la inspección del <b>galpón '+x.g+'</b> de las '+x.h+' con sus fotos.',()=>{x.del=1;x.upd=new Date().toISOString();saveInsp();lzEncolar({op:'insp',k:'i|'+x.id,x});$('inVer').classList.add('hidden');toast('Inspección eliminada');renderInsp()});
+ $('inVer').classList.remove('hidden')}
+$('inVX').onclick=()=>$('inVer').classList.add('hidden');
+async function inCompartir(files,texto){try{if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files,text:texto});return}}catch(e){if(e.name==='AbortError')return}
+ files.forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()})}
+
+/* --- PDF del día (sin librerías): resumen + cada inspección con su foto --- */
+function inPdfTxt(s){s=String(s==null?'':s).replace(/[—–]/g,'-').replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/…/g,'...');let o='';for(const ch of s){const c=ch.charCodeAt(0);o+=c<256?ch:'?'}return o.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)')}
+function inPdfWrap(t,size,ancho){const max=Math.max(10,Math.floor(ancho/(size*0.5)));const out=[];String(t||'').split(/\n/).forEach(p=>{let l='';p.split(/\s+/).forEach(w=>{if((l+' '+w).trim().length>max&&l){out.push(l);l=w}else l=(l+' '+w).trim()});if(l)out.push(l)});return out}
+async function inPdf(f){const L=inLista(f);if(!L.length)throw new Error('No hay inspecciones este día');
+ const imgs=[];for(const x of L)for(const m of x.media){const o=await tbMedGet(m.mid);if(!o)continue;const im=await inImg(o.blob);imgs.push({x,bytes:new Uint8Array(await o.blob.arrayBuffer()),w:im.width,h:im.height})}
+ const W=595,H=842,M=40,pages=[];let ops=[],y=H-M;const nueva=()=>{if(ops.length)pages.push({ops,imgs:ops.imgs||[]});ops=[];ops.imgs=[];y=H-M};ops.imgs=[];
+ const txt=(t,x,yy,size,bold,rgb)=>ops.push(`BT ${rgb||'0 0 0'} rg /${bold?'F2':'F1'} ${size} Tf ${x} ${yy.toFixed(1)} Td (${inPdfTxt(t)}) Tj ET`);
+ const rect=(x,yy,w,h,rgb)=>ops.push(`${rgb} rg ${x} ${yy.toFixed(1)} ${w} ${h.toFixed(1)} re f`);
+ // portada / resumen
+ rect(0,H-90,W,90,'0.478 0.122 0.169');txt('GRANJA SANTA CLARITA',M,H-45,20,true,'1 1 1');txt('Inspección de actividades - '+fmtF(f),M,H-70,13,false,'1 1 1');y=H-120;
+ const gs=[...new Set(L.map(x=>x.g))].sort((a,b)=>a-b);txt(`Galpones supervisados: ${gs.length}   ·   Inspecciones: ${L.length}   ·   Fotos: ${imgs.length}`,M,y,11,true);y-=22;
+ rect(M,y-4,W-2*M,18,'0.93 0.93 0.93');txt('Hora',M+6,y,10,true);txt('Galpón',M+56,y,10,true);txt('Descripción',M+110,y,10,true);txt('Inspector',W-M-110,y,10,true);y-=20;
+ L.forEach(x=>{const ls=inPdfWrap(x.d,10,W-2*M-230);if(y-ls.length*13<M+20)nueva();txt(x.h,M+6,y,10);txt(String(x.g),M+66,y,10,true);ls.forEach((l,i)=>txt(l,M+110,y-i*13,10));txt(x.n||'',W-M-110,y,10);y-=ls.length*13+6;ops.push(`0.8 0.8 0.8 RG 0.5 w ${M} ${(y+14).toFixed(1)} m ${W-M} ${(y+14).toFixed(1)} l S`)});
+ // fotos: una o dos por página
+ imgs.forEach((im,i)=>{const maxW=W-2*M,maxH=(H-2*M)/2-50;const k=Math.min(maxW/im.w,maxH/im.h),dw=im.w*k,dh=im.h*k;if(y-dh-40<M||i===0)nueva();
+  txt(`Galpón ${im.x.g}  ·  ${im.x.h}  ·  ${im.x.n||''}`,M,y-12,12,true,'0.478 0.122 0.169');const ls=inPdfWrap(im.x.d,10,maxW).slice(0,2);ls.forEach((l,j)=>txt(l,M,y-27-j*12,10));y-=30+ls.length*12;
+  const nm='Im'+i;ops.imgs.push({nm,i});ops.push(`q ${dw.toFixed(1)} 0 0 ${dh.toFixed(1)} ${(M+(maxW-dw)/2).toFixed(1)} ${(y-dh).toFixed(1)} cm /${nm} Do Q`);y-=dh+18});
+ nueva();
+ // armar el archivo PDF
+ const enc=new TextEncoder(),parts=[],offs=[];let len=0;const add=b=>{if(typeof b==='string')b=Uint8Array.from(b,c=>c.charCodeAt(0)&255);parts.push(b);len+=b.length};
+ const objs=[];const obj=(body)=>{objs.push(body);return objs.length};
+ const fF1=obj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'),fF2=obj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+ const imgObj=imgs.map(im=>obj({img:im}));const pagesId=objs.length+1+pages.length*2;const kids=[];
+ pages.forEach(p=>{const c=p.ops.join('\n');const cid=obj({stream:c});const res=`<< /Font << /F1 ${fF1} 0 R /F2 ${fF2} 0 R >> /XObject << ${p.imgs.map(q=>`/${q.nm} ${imgObj[q.i]} 0 R`).join(' ')} >> >>`;kids.push(obj(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${W} ${H}] /Resources ${res} /Contents ${cid} 0 R >>`))});
+ obj(`<< /Type /Pages /Kids [${kids.map(k=>k+' 0 R').join(' ')}] /Count ${kids.length} >>`);const cat=obj(`<< /Type /Catalog /Pages ${pagesId} 0 R >>`);
+ add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+ objs.forEach((o,i)=>{offs.push(len);add(`${i+1} 0 obj\n`);
+  if(typeof o==='string')add(o+'\n');
+  else if(o.stream!=null){const b=Uint8Array.from(o.stream,c=>c.charCodeAt(0)&255);add(`<< /Length ${b.length} >>\nstream\n`);add(b);add('\nendstream\n')}
+  else{const im=o.img;add(`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.bytes.length} >>\nstream\n`);add(im.bytes);add('\nendstream\n')}
+  add('endobj\n')});
+ const xref=len;add(`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+offs.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root ${cat} 0 R >>\nstartxref\n${xref}\n%%EOF`);
+ return new Blob(parts,{type:'application/pdf'})}
+// Fotos del día (con su marca de agua) como imágenes para WhatsApp; de 30 en 30 porque es lo que acepta un envío
+let inEnv={f:null,ix:0};
+async function inFotosDia(f){const out=[];for(const x of inLista(f))for(let k=0;k<x.media.length;k++){const o=await tbMedGet(x.media[k].mid);if(o)out.push(new File([o.blob],`G${x.g}_${f}_${x.h.replace(':','')}${x.media.length>1?'_'+(k+1):''}.jpg`,{type:'image/jpeg'}))}return out}
+function inEnvTxt(){const L=inLista(inF),gs=[...new Set(L.map(x=>x.g))].sort((a,b)=>a-b);return`📋 Inspección de actividades · ${fmtF(inF)}\nGalpones supervisados (${gs.length}): ${gs.join(', ')}\n`+L.map(x=>`• G${x.g} ${x.h} – ${x.d}`).join('\n')}
+$('inPdf').onclick=async()=>{const b=$('inPdf'),t=b.textContent;b.disabled=true;b.textContent='Preparando fotos…';
+ try{const fs=await inFotosDia(inF);if(!fs.length)throw new Error('No hay fotos de inspección este día');if(inEnv.f!==inF||inEnv.ix>=fs.length)inEnv={f:inF,ix:0};
+  const parte=fs.slice(inEnv.ix,inEnv.ix+30),desde=inEnv.ix+1;await inCompartir(parte,inEnv.ix?'':inEnvTxt());inEnv.ix+=parte.length;
+  $('inEnvM').textContent=fs.length>30?(inEnv.ix<fs.length?`Enviadas ${desde}–${inEnv.ix} de ${fs.length}. Toca otra vez para las siguientes.`:`Listo: ${fs.length} fotos enviadas.`):`${fs.length} foto${fs.length>1?'s':''} del día.`}
+ catch(e){toast(e.message)}finally{b.disabled=false;b.textContent=inEnv.f===inF&&inEnv.ix>0&&inEnv.ix<((inLista(inF).reduce((a,x)=>a+x.media.length,0)))?'📤 Enviar las siguientes fotos':t}};
+
+/* --- traer de otros celulares --- */
+async function inBajar(aviso){if(!cfg.gsUrl||navigator.onLine===false)return;
+ try{await lzSinc();const j=await gsPost({action:'listInsp',desde:lzMas(hoy(),-31)});if(!Array.isArray(j.insp))return;let n=0;
+  j.insp.forEach(x=>{if(!x||!x.id||!x.f)return;const a=(insp[x.f]||{})[x.id];if(!a||(x.upd||'')>(a.upd||'')){insp[x.f]=insp[x.f]||{};insp[x.f][x.id]=x;n++}});
+  if(n){saveInsp();if(!$('t-insp').classList.contains('hidden'))renderInsp()}if(aviso)toast(n?'Inspecciones actualizadas: '+n:'Sin novedades')}catch(e){if(aviso)toast('No se pudo actualizar: '+e.message)}}
+$('inAct').onclick=()=>inBajar(true);
+
+/* ---------- TRATAMIENTO DE AGUA (Producción): foto de la dosificación en el tanque principal ---------- */
+let agua=load('agua',{}),agF=null,agN=null;
+function saveAgua(){store('agua',agua)}
+function agCfg(){cfg.agua=cfg.agua||{tanque:'Tanque principal',cl:{n:'Cloro',u:'ml',d:''},ac:{n:'Acidificante',u:'ml',d:''},ref:null};return cfg.agua}
+function agLista(f){return Object.values(agua[f]||{}).filter(x=>!x.del).sort((a,b)=>(a.h||'').localeCompare(b.h||''))}
+function agUlt(){let u=null;Object.values(agua).forEach(d=>Object.values(d).forEach(x=>{if(!x.del&&(!u||x.ts>u.ts))u=x}));return u}
+// marca de agua genérica (misma presentación que inspección)
+async function wmMarcar(blob,titulo,grande,fh,lineas,pie){const im=await inImg(blob),c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);
+ const W=c.width,H=c.height,s=Math.max(14,Math.round(Math.min(W,H)/24)),pad=Math.round(s*0.7),pw=Math.round(Math.min(W*0.62,Math.max(W*0.45,s*17)));
+ x.font=`bold ${Math.round(s*1.05)}px sans-serif`;const ls=lineas.flatMap(l=>inLineas(x,l,pw-pad*2.8)).slice(0,5);
+ const filas=[{t:titulo,f:`bold ${Math.round(s*0.72)}px sans-serif`,c:'#ffd54f',h:s*0.95},{t:grande,f:`bold ${Math.round(s*1.45)}px sans-serif`,c:'#fff',h:s*1.65},{t:fh,f:`bold ${Math.round(s*1.05)}px sans-serif`,c:'#fff',h:s*1.35},...ls.map(t=>({t,f:`bold ${Math.round(s*1.05)}px sans-serif`,c:'#e3f2fd',h:s*1.3})),{t:pie,f:`italic ${Math.round(s*0.8)}px sans-serif`,c:'#cfd8dc',h:s*1.15}];
+ const ph=filas.reduce((a,f)=>a+f.h,0)+pad*2,py=H-ph-pad;x.fillStyle='rgba(0,0,0,0.58)';x.fillRect(pad,py,pw,ph);x.fillStyle='#4fc3f7';x.fillRect(pad,py,Math.max(4,Math.round(s*0.25)),ph);
+ let y=py+pad;x.textBaseline='top';filas.forEach(f=>{x.font=f.f;x.fillStyle=f.c;x.fillText(f.t,pad*2.2,y,pw-pad*2.8);y+=f.h});return inCanvasBlob(c,0.82)}
+
+/* --- pantalla --- */
+function renderAgua(){if(!agF)agF=hoy();const C=agCfg(),L=agLista(agF);$('agFT').textContent=fechaLarga(agF);
+ const sum=k=>L.reduce((a,x)=>a+(pnum(x[k])||0),0);
+ $('agRes').innerHTML=`<div><b>${L.length}</b><span>${L.length===1?'dosificación':'dosificaciones'}</span></div><div><b>${f1(sum('cl'))}</b><span>${esc(C.cl.u)} de ${esc(C.cl.n.toLowerCase())}</span></div><div><b>${f1(sum('ac'))}</b><span>${esc(C.ac.u)} de ${esc(C.ac.n.toLowerCase())}</span></div>`;
+ $('agLista').innerHTML=L.map(x=>`<button class="tbit agua" data-id="${x.id}"><span class="tbmi" data-mid="${(x.media[0]||{}).mid||''}">💧</span><span class="tbtx"><b>${x.h} · ${esc(x.tq||C.tanque)}</b><span>${esc(C.cl.n)} <b>${f1(x.cl)} ${esc(x.clu||C.cl.u)}</b> · ${esc(C.ac.n)} <b>${f1(x.ac)} ${esc(x.acu||C.ac.u)}</b></span><small>${esc(x.n||'')}${x.L&&x.L.la?' · 📍 '+(x.L.d!=null?x.L.d+' m del tanque':'ubicación guardada'):' · sin ubicación'}</small></span></button>`).join('')||'<div class="card hint" style="text-align:center;font-size:17px">Sin dosificaciones este día.</div>';
+ $('agLista').querySelectorAll('.tbit').forEach(b=>b.onclick=()=>agVer(b.dataset.id));
+ $('agLista').querySelectorAll('.tbmi[data-mid]').forEach(async s=>{if(!s.dataset.mid)return;const o=await tbMedGet(s.dataset.mid);if(o&&o.blob)s.innerHTML=`<img src="${URL.createObjectURL(o.blob)}" alt="">`});
+ $('agCfgBtn').classList.toggle('hidden',!isAdmin());agPintaAlertas();lzEstado()}
+$('agAnt').onclick=()=>{agF=lzMas(agF,-1);renderAgua()};$('agSig').onclick=()=>{agF=lzMas(agF,1);renderAgua()};
+
+/* --- registrar: 1) foto  2) confirmar cantidades  3) guardar --- */
+$('agBtn').onclick=async()=>{const foto=await inPedirFoto();if(!foto)return;const C=agCfg(),u=agUlt();
+ agN={foto,L:null,h:lzAhora()};$('agNImg').src=URL.createObjectURL(foto);$('agNH').textContent=agN.h;
+ $('agNClL').textContent=C.cl.n+' ('+C.cl.u+')';$('agNAcL').textContent=C.ac.n+' ('+C.ac.u+')';
+ $('agNCl').value=C.cl.d!==''&&C.cl.d!=null?C.cl.d:(u?u.cl:'');$('agNAc').value=C.ac.d!==''&&C.ac.d!=null?C.ac.d:(u?u.ac:'');
+ $('agNClD').textContent=C.cl.d?'Dosis indicada: '+C.cl.d+' '+C.cl.u:'';$('agNAcD').textContent=C.ac.d?'Dosis indicada: '+C.ac.d+' '+C.ac.u:'';
+ $('agNErr').textContent='';$('agNGps').textContent='📍 Buscando ubicación…';$('agNuevo').classList.remove('hidden');
+ const p=await lzGPS();if(!agN)return;if(p.la){if(C.ref&&C.ref.la)p.d=lzDist(p,C.ref);agN.L=p;$('agNGps').textContent='📍 Ubicación guardada'+(p.d!=null?' · a '+p.d+' m del tanque':'')+' (±'+p.ac+' m)'}else{agN.L={e:p.e};$('agNGps').textContent='📍 Sin ubicación ('+p.e+'). Se guardará igual.'}};
+document.querySelectorAll('#agNuevo [data-st]').forEach(b=>b.onclick=()=>{const i=$(b.dataset.st),v=pnum(i.value)||0,st=+b.dataset.v;i.value=Math.max(0,+(v+st).toFixed(2))});
+$('agNX').onclick=()=>{$('agNuevo').classList.add('hidden');agN=null};
+$('agNOk').onclick=async()=>{const C=agCfg(),cl=pnum($('agNCl').value),ac=pnum($('agNAc').value),E=$('agNErr');
+ if(cl==null&&ac==null)return E.textContent='Indica la cantidad de '+C.cl.n.toLowerCase()+' y de '+C.ac.n.toLowerCase();
+ $('agNOk').disabled=true;$('agNOk').textContent='Guardando…';
+ try{const f=hoy(),id=tbId(),mid=tbId();
+  const m=await wmMarcar(agN.foto,'GRANJA SANTA CLARITA · TRATAMIENTO DE AGUA','💧 '+C.tanque.toUpperCase(),fmtF(f)+'  ·  '+agN.h,[`${C.cl.n}: ${cl==null?'—':cl+' '+C.cl.u}`,`${C.ac.n}: ${ac==null?'—':ac+' '+C.ac.u}`],'Registró: '+cur.nombre+(agN.L&&agN.L.la?'  ·  '+agN.L.la.toFixed(5)+', '+agN.L.lo.toFixed(5):''));
+  await IDB.set('tm|'+mid,{tipo:'foto',mime:'image/jpeg',blob:m});const media=[{mid,tipo:'foto',mime:'image/jpeg'}];
+  const x={id,f,h:agN.h,tq:C.tanque,cl,clu:C.cl.u,ac,acu:C.ac.u,cln:C.cl.n,acn:C.ac.n,L:agN.L,media,u:cur.u,n:cur.nombre,ts:new Date().toISOString(),upd:new Date().toISOString()};
+  agua[f]=agua[f]||{};agua[f][id]=x;saveAgua();lzEncolar({op:'agua',k:'w|'+id,x});tbEncolarMedia(media,id);
+  $('agNuevo').classList.add('hidden');agN=null;agF=f;exito('Dosificación registrada');renderAgua()}
+ catch(e){E.textContent='No se pudo guardar: '+e.message}finally{$('agNOk').disabled=false;$('agNOk').textContent='✔ Guardar'}};
+
+function agVer(id){const x=(agua[agF]||{})[id];if(!x)return;const C=agCfg();$('agVT').textContent='💧 '+x.h+' · '+(x.tq||C.tanque);$('agVS').textContent=fmtF(x.f)+' · '+(x.n||'');
+ $('agVB').innerHTML=`<div class="card"><div class="tbdesc">${esc(x.cln||C.cl.n)}: ${f1(x.cl)} ${esc(x.clu)}<br>${esc(x.acn||C.ac.n)}: ${f1(x.ac)} ${esc(x.acu)}</div><div class="hint">${x.L&&x.L.la?`<a href="https://maps.google.com/?q=${x.L.la},${x.L.lo}" target="_blank" rel="noopener">📍 Ver ubicación${x.L.d!=null?' ('+x.L.d+' m del tanque)':''}</a>`:'Sin ubicación'}</div><div id="agVM"></div></div>`;
+ tbMediaHtml(x.media,$('agVM'));
+ $('agVF').innerHTML=`<div class="row"><button class="btn" id="agVSh">📤 Compartir foto</button>${isAdmin()?'<button class="btn sm danger" id="agVDel">🗑 Eliminar</button>':''}</div>`;
+ $('agVSh').onclick=async()=>{const o=await tbMedGet(x.media[0].mid);if(o)inCompartir([new File([o.blob],`Agua_${x.f}_${x.h.replace(':','')}.jpg`,{type:'image/jpeg'})],`Tratamiento de agua · ${fmtF(x.f)} ${x.h}`)};
+ if(isAdmin())$('agVDel').onclick=()=>confirmarBorrado('Eliminar dosificación','Se eliminará la dosificación de las <b>'+x.h+'</b> del '+fmtF(x.f)+'.',()=>{x.del=1;x.upd=new Date().toISOString();saveAgua();lzEncolar({op:'agua',k:'w|'+x.id,x});$('agVer').classList.add('hidden');toast('Registro eliminado');renderAgua()});
+ $('agVer').classList.remove('hidden')}
+$('agVX').onclick=()=>$('agVer').classList.add('hidden');
+
+/* --- ajustes (administrador): nombres, unidades, dosis indicada y ubicación del tanque --- */
+$('agCfgBtn').onclick=()=>{const C=agCfg(),U=['ml','L','g','kg','cc'];const sel=(id,v)=>`<select id="${id}">${U.map(u=>`<option ${u===v?'selected':''}>${u}</option>`).join('')}</select>`;
+ modal('Ajustes · Tratamiento de agua',`<label>Nombre del tanque</label><input id="agCT" value="${esc(C.tanque)}">
+  <label>Producto 1</label><div class="row"><input id="agC1n" value="${esc(C.cl.n)}">${sel('agC1u',C.cl.u)}</div><label>Dosis indicada (se llena sola)</label><input id="agC1d" inputmode="decimal" value="${C.cl.d??''}">
+  <label>Producto 2</label><div class="row"><input id="agC2n" value="${esc(C.ac.n)}">${sel('agC2u',C.ac.u)}</div><label>Dosis indicada (se llena sola)</label><input id="agC2d" inputmode="decimal" value="${C.ac.d??''}">
+  <label>Horas fijas de dosificación (opcional, ej.: 07:00, 15:00)</label><input id="agCH" value="${esc(C.horas||'')}" placeholder="Vacío = la app las calcula de los registros">
+  <div class="row"><label>Avisar minutos antes<input id="agCA" inputmode="numeric" value="${C.aviso||10}"></label></div>
+  <label>Otros correos Gmail para la alarma (además de los usuarios con alerta de agua)</label><input id="agCM" value="${esc(C.correos||'')}" placeholder="ejemplo@gmail.com, otro@gmail.com">
+  <button class="btn sm w" id="agCRef" style="margin-top:10px">📍 Estoy junto al tanque: guardar su ubicación</button><div class="hint" id="agCRefM">${C.ref?'Ubicación del tanque guardada (±'+C.ref.ac+' m)':'Sin ubicación del tanque'}</div>`,()=>{
+  C.tanque=$('agCT').value.trim()||'Tanque principal';C.cl={n:$('agC1n').value.trim()||'Cloro',u:$('agC1u').value,d:$('agC1d').value.trim()};C.ac={n:$('agC2n').value.trim()||'Acidificante',u:$('agC2u').value,d:$('agC2d').value.trim()};
+  C.horas=$('agCH').value.trim();C.aviso=+$('agCA').value||10;C.correos=$('agCM').value.trim();
+  C.upd=new Date().toISOString();saveCfg();lzEncolar({op:'aguacfg',k:'aguacfg',c:C});renderAgua()});
+ $('agCRef').onclick=async()=>{$('agCRefM').textContent='📍 Ubicando…';const p=await lzGPS();if(!p.la){$('agCRefM').textContent='No se pudo ubicar: '+p.e;return}C.ref={la:p.la,lo:p.lo,ac:p.ac};$('agCRefM').textContent='✔ Ubicación del tanque guardada (±'+p.ac+' m). Toca Aceptar.'}};
+
+/* --- Excel del mes y fotos del día --- */
+$('agXlsx').onclick=()=>{const C=agCfg(),mes=agF.slice(0,7),dias=Object.keys(agua).filter(f=>f.startsWith(mes)).sort();
+ const r=[{c:['GRANJA SANTA CLARITA · Registro de tratamiento de agua · '+mes.slice(5)+'/'+mes.slice(0,4)],s:3},{c:['Fecha','Hora','Tanque',C.cl.n,'Unidad',C.ac.n,'Unidad','Latitud','Longitud','Distancia al tanque (m)','Mapa','Registrado por'],s:1}];
+ dias.forEach(f=>agLista(f).forEach(x=>r.push({c:[fmtF(f),x.h,x.tq||C.tanque,x.cl??'',x.clu||'',x.ac??'',x.acu||'',x.L&&x.L.la||'',x.L&&x.L.lo||'',x.L&&x.L.d!=null?x.L.d:'',x.L&&x.L.la?'https://maps.google.com/?q='+x.L.la+','+x.L.lo:'',x.n||'']})));
+ r.push({c:['']});const tot=dias.flatMap(agLista);r.push({c:['TOTAL MES','',tot.length+' dosificaciones',tot.reduce((a,x)=>a+(pnum(x.cl)||0),0),C.cl.u,tot.reduce((a,x)=>a+(pnum(x.ac)||0),0),C.ac.u],s:2});
+ descargarXlsx('Tratamiento_Agua_'+mes+'.xlsx',[['Registro',sheetXml(r,[11,7,18,10,7,12,7,11,11,12,36,18])]])};
+$('agWa').onclick=async()=>{const L=agLista(agF),fs=[];for(const x of L){const o=await tbMedGet(x.media[0].mid);if(o)fs.push(new File([o.blob],`Agua_${x.f}_${x.h.replace(':','')}.jpg`,{type:'image/jpeg'}))}
+ if(!fs.length)return toast('No hay fotos este día');const C=agCfg();inCompartir(fs,`💧 Tratamiento de agua · ${fmtF(agF)}\n`+L.map(x=>`• ${x.h} – ${C.cl.n} ${f1(x.cl)} ${x.clu} · ${C.ac.n} ${f1(x.ac)} ${x.acu}`).join('\n'))};
+
+/* --- horas estimadas de dosificación y alertas --- */
+function agMinH(h){const[a,b]=String(h).split(':').map(Number);return a*60+b}
+function agHM(m){m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+// agrupa las horas registradas en los últimos 14 días; una hora "habitual" se repite en al menos 40 % de los días
+function agEstimar(){const C=agCfg();const fijas=String(C.horas||'').split(/[^\d:]+/).filter(h=>/^\d{1,2}:\d{2}$/.test(h)).map(h=>agHM(agMinH(h)));
+ if(fijas.length)return{horas:[...new Set(fijas)].sort(),dias:0,manual:true};
+ const hoyF=hoy(),dias=[];for(let i=1;i<=14;i++){const f=lzMas(hoyF,-i);const L=agLista(f);if(L.length)dias.push({f,m:L.map(x=>agMinH(x.h))})}
+ if(dias.length<3)return{horas:[],dias:dias.length,manual:false};
+ const pts=dias.flatMap(d=>d.m.map(m=>({m,f:d.f}))).sort((a,b)=>a.m-b.m),gr=[];
+ pts.forEach(p=>{const g=gr[gr.length-1];if(g&&p.m-g[g.length-1].m<=60)g.push(p);else gr.push([p])});
+ const min=Math.max(2,Math.ceil(dias.length*0.4));
+ const horas=gr.filter(g=>new Set(g.map(p=>p.f)).size>=min).map(g=>{const ms=g.map(p=>p.m).sort((a,b)=>a-b);return agHM(Math.round(ms[Math.floor(ms.length/2)]/5)*5)});
+ return{horas,dias:dias.length,manual:false}}
+function agEstadoHoy(E){const L=agLista(hoy()),ah=agMinH(lzAhora());
+ return E.horas.map(h=>{const m=agMinH(h),r=L.find(x=>{const d=agMinH(x.h)-m;return d>=-90&&d<=120});return{h,m,hecho:r||null,falta:m-ah}})}
+function alertaU(t){return!!(cur&&cur.al&&cur.al[t])}
+function calCorreos(t,extra){return[...new Set(String(extra||'').split(/[\s,;]+/).concat((cfg.usuarios||[]).filter(u=>u.activo!==false&&u.al&&u.al[t]&&u.mail).map(u=>u.mail)).map(x=>x.trim().toLowerCase()).filter(x=>/@/.test(x)))].join(',')}
+function agAlertasOn(){const v=load('agAvisos',null);return alertaU('agua')&&(v==null?true:!!v)}
+function agPintaAlertas(){const C=agCfg(),E=agEstimar(),S=agEstadoHoy(E);
+ let h=`<h2>⏰ Horas de dosificar</h2>`;
+ if(!E.horas.length)h+=`<div class="hint" style="font-size:16px">${E.dias<3?`La app aprende las horas con los registros: lleva ${E.dias} de 3 días necesarios.`:'Todavía no hay una hora que se repita. Sigue registrando.'}${isAdmin()?' También puedes poner horas fijas en ⚙️ Ajustes.':''}</div>`;
+ else{h+=`<div class="agh">${S.map(x=>`<div class="${x.hecho?'ok':x.falta<0?'tarde':''}"><b>${x.h}</b><span>${x.hecho?'✅ '+x.hecho.h:x.falta<0?'⚠️ pendiente':'en '+(x.falta>=60?Math.floor(x.falta/60)+' h '+(x.falta%60)+' min':x.falta+' min')}</span></div>`).join('')}</div>
+  <div class="hint">${E.manual?'Horas fijas puestas por el administrador':'Estimado con '+E.dias+' días de registros'} · aviso ${C.aviso||10} min antes</div>`}
+ const perm=typeof Notification==='undefined'?'no':Notification.permission;
+ h+=`<div class="row" style="margin-top:8px"><button class="btn sm" id="agAvBtn" ${alertaU('agua')?'':'disabled'}>${!alertaU('agua')?'🔕 Sin alertas (las activa el administrador)':agAlertasOn()?'🔔 Alertas: sí':'🔕 Alertas: no'}</button>${perm!=='granted'&&perm!=='no'?'<button class="btn sm ok" id="agPerm">Permitir notificaciones</button>':''}</div>`;
+ if(cfg.gsUrl&&E.horas.length)h+=`<div class="hint" style="margin-top:6px">📅 ${C.calOk===E.horas.join(',')?'Alarma diaria en Google Calendar: '+E.horas.join(' · ')+' ✔ (suena aunque la app esté cerrada)':'La alarma de Google Calendar se actualiza cuando el administrador abre este módulo con internet.'}</div>`;
+ $('agAl').innerHTML=h;
+ $('agAvBtn').onclick=()=>{store('agAvisos',!(load('agAvisos',null)??true));agPintaAlertas()};
+ if($('agPerm'))$('agPerm').onclick=async()=>{try{await Notification.requestPermission()}catch(e){}agPintaAlertas()};
+ if(isAdmin()&&E.horas.length)agCalendario(E)}
+// el administrador deja las horas en Google Calendar (la hoja ignora el envío si no cambiaron)
+function agCalendario(E,forzar){const C=agCfg(),mails=calCorreos('agua',C.correos),hash=[E.horas.join(','),C.aviso||10,mails,C.tanque].join('|');if(!cfg.gsUrl||(!forzar&&C.calHash===hash))return;
+ C.calHash=hash;saveCfg();
+ calEnviar('agua',E.horas.map(h=>({h,titulo:'💧 Dosificar agua · '+C.tanque,desc:'Hora estimada de dosificación de cloro y acidificante. Registra la foto en la app Granja Santa Clarita.',dur:15})),+(C.aviso||10),mails,hash,()=>{C.calOk=E.horas.join(',');saveCfg();if(!$('t-agua').classList.contains('hidden'))agPintaAlertas()})}
+// alarmas diarias en Google Calendar (las crea el código de la hoja con la cuenta del administrador)
+function calEnviar(tipo,eventos,aviso,correos,hash,ok){lzEncolar({op:'calal',k:'cal|'+tipo,tipo,eventos,aviso,correos:String(correos||'').split(/[\s,;]+/).filter(x=>/@/.test(x)),hash,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Lima'});
+ setTimeout(async()=>{await lzSinc();if(!colaL.some(o=>o.k==='cal|'+tipo)&&ok)ok()},1200)}
+let agAvis={};
+async function appNotificar(titulo,cuerpo,tag){tag=tag||'agua';if(document.visibilityState==='visible'){lzBeep();toast(titulo);try{const x=cfg.tts;cfg.tts=true;hablar(titulo+'. '+cuerpo);cfg.tts=x}catch(e){}}
+ try{if(typeof Notification!=='undefined'&&Notification.permission==='granted'&&navigator.serviceWorker){const r=await navigator.serviceWorker.getRegistration();if(r){await r.showNotification(titulo,{body:cuerpo,tag,renotify:true,requireInteraction:true,vibrate:[400,150,400,150,800],icon:'icon-192.png',badge:'icon-192.png'});return}}
+  if(typeof Notification!=='undefined'&&Notification.permission==='granted')new Notification(titulo,{body:cuerpo,tag})}catch(e){}}
+function agTick(){if(!cur||!acceso('agua')||!agAlertasOn())return;const C=agCfg(),E=agEstimar();if(!E.horas.length)return;const av=+(C.aviso||10),now=Date.now();
+ agEstadoHoy(E).forEach(x=>{if(x.hecho)return;const k=hoy()+x.h;
+  if(x.falta>0&&x.falta<=av&&!agAvis[k]){agAvis[k]=now;appNotificar('💧 En '+x.falta+' min toca dosificar el agua',C.tanque+' · hora estimada '+x.h)}
+  else if(x.falta<=0&&x.falta>-90&&now-(agAvis[k+'t']||0)>=10*60000){agAvis[k+'t']=now;appNotificar(x.falta===0?'💧 Hora de dosificar el agua':'💧 Atrasado '+(-x.falta)+' min: dosificar el agua',C.tanque+' · hora estimada '+x.h+'. Registra la foto al dosificar.')}});
+ if(!$('t-agua').classList.contains('hidden'))agPintaAlertas()}
+setInterval(agTick,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)agTick()});
+
+/* --- traer de otros celulares --- */
+async function agBajar(aviso){if(!cfg.gsUrl||navigator.onLine===false)return;
+ try{await lzSinc();const j=await gsPost({action:'listAgua',desde:lzMas(hoy(),-62)});if(!Array.isArray(j.agua))return;let n=0;
+  j.agua.forEach(x=>{if(!x||!x.id||!x.f)return;const a=(agua[x.f]||{})[x.id];if(!a||(x.upd||'')>(a.upd||'')){agua[x.f]=agua[x.f]||{};agua[x.f][x.id]=x;n++}});
+  if(j.cfg&&(j.cfg.upd||'')>(agCfg().upd||'')){cfg.agua=j.cfg;saveCfg();n++}
+  if(n){saveAgua();if(!$('t-agua').classList.contains('hidden'))renderAgua()}if(aviso)toast(n?'Actualizado: '+n:'Sin novedades')}catch(e){if(aviso)toast('No se pudo actualizar: '+e.message)}}
+$('agAct').onclick=()=>agBajar(true);
+
 /* ---------- usuarios y accesos ---------- */
 let cur=null;
 function isAdmin(){return !!cur&&cur.rol==='admin'}
@@ -2679,17 +2983,23 @@ function userModal(x){const nuevo=!x;
  `<label>Nombre completo</label><input id="m2" value="${esc(x?x.nombre:'')}">`+
  (nuevo?'<label>Contraseña</label><input type="password" id="m3">':'')+
  `<label>Tipo de usuario</label><select id="m4" ${x&&x.u===cur.u?'disabled':''}><option value="reg">Registrador</option><option value="admin" ${x&&x.rol==='admin'?'selected':''}>Administrador</option></select>`+
- `<div class="zlbl" style="margin-top:14px;text-align:left">Módulos a los que tiene acceso</div>`+MODS.map(m=>`<div class="switch"><input type="checkbox" id="mm_${m.k}" ${(x?accesoU(x,m.k):m.k==='mort')?'checked':''}> <span>${m.i} ${m.n}</span></div>`).join('')+`<div class="hint">El administrador siempre tiene acceso a todo.</div><label style="margin-top:12px">Galpones asignados (para galponeros)</label><input id="mGal" value="${esc(x&&x.galps?x.galps.join(', '):'')}" placeholder="Vacío = todos los galpones · Ej.: 19, 23"><div class="hint">Si escribes galpones, este usuario solo verá y llenará esos galpones.</div>`,
- async()=>{const nombre=$('m2').value.trim(),rol=$('m4').value,mods=Object.fromEntries(MODS.map(m=>[m.k,$('mm_'+m.k).checked])),galps=($('mGal').value.match(/\d+/g)||[]).map(Number);
+ `<div class="zlbl" style="margin-top:14px;text-align:left">Módulos a los que tiene acceso</div>`+MODS.map(m=>`<div class="switch"><input type="checkbox" id="mm_${m.k}" ${(x?accesoU(x,m.k):m.k==='mort')?'checked':''}> <span>${m.i} ${m.n}</span></div>`).join('')+`<div class="hint">El administrador siempre tiene acceso a todo.</div><label style="margin-top:12px">Galpones asignados (para galponeros)</label><input id="mGal" value="${esc(x&&x.galps?x.galps.join(', '):'')}" placeholder="Vacío = todos los galpones · Ej.: 19, 23"><div class="hint">Si escribes galpones, este usuario solo verá y llenará esos galpones.</div>
+ <div class="zlbl" style="margin-top:14px;text-align:left">🔔 Alertas que recibe</div>
+ <div class="switch"><input type="checkbox" id="mAlL" ${x&&x.al&&x.al.luz?'checked':''}> <span>💡 Luces de galpones (prender y apagar)</span></div>
+ <div class="switch"><input type="checkbox" id="mAlA" ${x&&x.al&&x.al.agua?'checked':''}> <span>💧 Tratamiento de agua (hora de dosificar)</span></div>
+ <label>Correo Gmail del usuario (para que la alarma suene con la app cerrada)</label><input id="mMail" type="email" value="${esc(x&&x.mail||'')}" placeholder="usuario@gmail.com">
+ <div class="hint">Con correo, recibe las alarmas en su Google Calendar. Sin correo, solo le avisa la app mientras está abierta o en segundo plano.</div>`,
+ async()=>{const nombre=$('m2').value.trim(),rol=$('m4').value,mods=Object.fromEntries(MODS.map(m=>[m.k,$('mm_'+m.k).checked])),galps=($('mGal').value.match(/\d+/g)||[]).map(Number),al={luz:$('mAlL').checked,agua:$('mAlA').checked},mail=$('mMail').value.trim().toLowerCase();
+  if(mail&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail))return'Correo no válido';
   if(nuevo){const u=$('m1').value.trim().toLowerCase(),p=$('m3').value;
    if(!/^[a-z0-9._-]{3,20}$/.test(u))return'Usuario: 3 a 20 letras o números, sin espacios';
    if(findU(u))return'Ese usuario ya existe';if(p.length<4)return'La contraseña debe tener al menos 4 caracteres';
-   cfg.usuarios.push({u,nombre:nombre||u,rol,mods,galps,activo:true,h:await hashPw(u,p)});toast('Usuario '+u+' creado')}
+   cfg.usuarios.push({u,nombre:nombre||u,rol,mods,galps,al,mail,activo:true,h:await hashPw(u,p)});toast('Usuario '+u+' creado')}
   else{if(x.rol==='admin'&&rol!=='admin'&&adminsActivos().length<=1)return'Debe quedar al menos un administrador activo';
-   x.nombre=nombre||x.u;if(x.u!==cur.u)x.rol=rol;x.mods=mods;x.galps=galps;if(x.u===cur.u)aplicarPermisos();toast('Usuario actualizado')}
-  saveCfg();renderUsers()})}
+   x.nombre=nombre||x.u;if(x.u!==cur.u)x.rol=rol;x.mods=mods;x.galps=galps;x.al=al;x.mail=mail;if(x.u===cur.u)aplicarPermisos();toast('Usuario actualizado')}
+  saveCfg();renderUsers();try{lzCfg().calHash='';agCfg().calHash='';saveCfg()}catch(e){}})}
 function renderUsers(){
- $('uList').innerHTML=cfg.usuarios.map((x,i)=>`<div class="ent"><div class="h"><span>${esc(x.nombre)} <span style="color:var(--mu);font-weight:400">(${esc(x.u)})</span></span><span class="tag">${x.rol==='admin'?'Administrador':'Registrador'}</span></div><div class="d">${x.activo?'Activo':'<b style="color:#a11">Desactivado</b>'} · ${x.rol==='admin'?'Acceso a todos los módulos':(MODS.filter(m=>accesoU(x,m.k)).map(m=>m.i+' '+m.n).join(', ')||'Sin módulos')}${x.galps&&x.galps.length&&x.rol!=='admin'?' · 🏠 Galpones: '+x.galps.join(', '):''}${x.u===cur.u?' · (tú)':''}</div><div class="a" style="flex-wrap:wrap"><button class="btn sm" data-a="ed" data-i="${i}">Editar</button><button class="btn sm" data-a="pw" data-i="${i}">Cambiar clave</button>${x.u!==cur.u?`<button class="btn sm" data-a="ac" data-i="${i}">${x.activo?'Desactivar':'Activar'}</button><button class="btn sm danger" data-a="del" data-i="${i}">Eliminar</button>`:''}</div></div>`).join('');
+ $('uList').innerHTML=cfg.usuarios.map((x,i)=>`<div class="ent"><div class="h"><span>${esc(x.nombre)} <span style="color:var(--mu);font-weight:400">(${esc(x.u)})</span></span><span class="tag">${x.rol==='admin'?'Administrador':'Registrador'}</span></div><div class="d">${x.activo?'Activo':'<b style="color:#a11">Desactivado</b>'}${x.al&&(x.al.luz||x.al.agua)?' · 🔔 '+[x.al.luz?'luces':'',x.al.agua?'agua':''].filter(Boolean).join(' y ')+(x.mail?' 📅':''):''} · ${x.rol==='admin'?'Acceso a todos los módulos':(MODS.filter(m=>accesoU(x,m.k)).map(m=>m.i+' '+m.n).join(', ')||'Sin módulos')}${x.galps&&x.galps.length&&x.rol!=='admin'?' · 🏠 Galpones: '+x.galps.join(', '):''}${x.u===cur.u?' · (tú)':''}</div><div class="a" style="flex-wrap:wrap"><button class="btn sm" data-a="ed" data-i="${i}">Editar</button><button class="btn sm" data-a="pw" data-i="${i}">Cambiar clave</button>${x.u!==cur.u?`<button class="btn sm" data-a="ac" data-i="${i}">${x.activo?'Desactivar':'Activar'}</button><button class="btn sm danger" data-a="del" data-i="${i}">Eliminar</button>`:''}</div></div>`).join('');
  $('uList').querySelectorAll('button').forEach(b=>{const x=cfg.usuarios[+b.dataset.i];b.onclick=()=>{
   if(b.dataset.a==='ed')userModal(x);
   if(b.dataset.a==='pw')modal('Nueva contraseña para '+x.u,'<label>Nueva contraseña</label><input type="password" id="m1"><label>Repetir</label><input type="password" id="m2">',async()=>{if($('m1').value.length<4)return'Mínimo 4 caracteres';if($('m1').value!==$('m2').value)return'No coinciden';x.h=await hashPw(x.u,$('m1').value);saveCfg();toast('Clave de '+x.u+' cambiada')});
