@@ -759,7 +759,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Granja Santa Clarita v5.7 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Granja Santa Clarita v5.8 · Kevin Mendoza Astocaza</div>
 </section>
 
 </main>
@@ -1931,7 +1931,7 @@ function irA(t){
  renderNav(t);admVis();
  const G=granja&&t!=='ini'&&t!=='aju'?GRANJAS[granja]:null;
  $('hdrSub').textContent=G?G.i+' '+G.n:'';$('hdrSub').style.display=G?'block':'none';
- ({ini:renderIni,gra:renderGra,reg:renderReg,prd:renderPrd,ali:renderAli,ruta:renderRuta,lev:renderLev,luz:()=>{renderLuz();lzBotones();lzBajar(false);lzCalendario()},asi:()=>{renderAsi();asBajar(false)},insp:()=>{renderInsp();inBajar(false)},agua:()=>{renderAgua();agBajar(false)},trab:()=>{renderTrab();tbBajar(true)},pes:renderPes,his:renderHis,rep:renderRep,aju:renderAju}[t]||(()=>{}))();
+ ({ini:renderIni,gra:renderGra,reg:renderReg,prd:renderPrd,ali:renderAli,ruta:renderRuta,lev:renderLev,luz:()=>{lzAbrirV7()},asi:()=>{renderAsi();asBajar(false)},insp:()=>{renderInsp();inBajar(false)},agua:()=>{renderAgua();agBajar(false)},trab:()=>{renderTrab();tbBajar(true)},pes:renderPes,his:renderHis,rep:renderRep,aju:renderAju}[t]||(()=>{}))();
  window.scrollTo(0,0);
 }
 function renderNav(t){
@@ -2456,9 +2456,16 @@ async function lzRegistrar(g,a,hora,manual,btn){const n=lzNoc,L=lzCfg(),E=$('lzH
  try{const t=cfg.tts;cfg.tts=true;hablar(`Galpón ${g}, ${a==='on'?'prendido':'apagado'} a las ${h}.`);cfg.tts=t}catch(e){}
  lzAvis={};renderLuz()}
 
+/* --- la pantalla de luces es la app "Luces Galpones" v7 (carpeta luces/), igual que la original --- */
+function lzAbrirV7(){try{lzDesdeV7();lzCalendario()}catch(e){}setTimeout(()=>{location.href='luces/index.html?granja=1&n='+encodeURIComponent(cur?cur.nombre:'')},isAdmin()&&cfg.gsUrl?700:0)}
+// toma horarios, grupos y ruta de la app de luces para las alarmas de Google Calendar
+function lzDesdeV7(){let S=null;try{S=JSON.parse(localStorage.getItem('luces_galpones_v1')||'null')}catch(e){}if(!S||!S.groups)return;const L=lzCfg();
+ ['A','B','C','D'].forEach(x=>{if(S.groups[x])L.groups[x]={on:S.groups[x].on||'',off:S.groups[x].off||'',gap:+S.groups[x].gap||0}});
+ if(S.sheds)LZ_G.forEach(g=>{const v=S.sheds[g];if(v)L.sheds[g]=Object.assign(L.sheds[g]||{},{g:v.g||'',on:v.on||'',off:v.off||''})});
+ if(Array.isArray(S.route)&&S.route.length)L.route=S.route.map(Number);if(S.inicio)L.inicio=S.inicio;if(S.alert&&S.alert.before)L.alert.before=+S.alert.before;saveCfg()}
 /* --- avisos y pantalla encendida --- */
 function lzAvisosOn(){const v=load('lzAvisos',null);return alertaU('luz')&&(v==null?true:!!v)}
-function lzTick(){if(!cur||!acceso('luz'))return;const L=lzCfg();if(!L.alert||!L.alert.on||!lzAvisosOn())return;
+function lzTick(){return;if(!cur||!acceso('luz'))return;const L=lzCfg();if(!L.alert||!L.alert.on||!lzAvisosOn())return;
  const n=lzNoche(),ahora=lzRel(lzAhora());const ev=lzEventos().filter(e=>!lzRec(n,e.g,e.a));if(!ev.length)return;const e=ev[0],m=e.rel-ahora,k=n+e.g+e.a,now=Date.now();
  const avisa=t=>appNotificar('💡 '+t,'Luces de galpones · registra en la app al hacerlo','luz');
  if(m>=0&&m<=(+L.alert.before||10)&&!lzAvis[k]){lzAvis[k]=now;avisa(m?`En ${m} minutos: ${LZ_A[e.a].v.toLowerCase()} galpón ${e.g}`:`Es hora de ${LZ_A[e.a].v.toLowerCase()} galpón ${e.g}`)}
@@ -3078,7 +3085,9 @@ async function hashPw(u,p){const s='mg|'+String(u).toLowerCase()+'|'+p;try{const
 function adminsActivos(){return cfg.usuarios.filter(x=>x.rol==='admin'&&x.activo)}
 function showLogin(){const setup=!cfg.usuarios.length;$('login').classList.remove('hidden');$('lgSetup').classList.toggle('hidden',!setup);$('lgNormal').classList.toggle('hidden',setup);$('lgErr').textContent='';$('uBox').classList.add('hidden');setTimeout(()=>{try{(setup?$('suP'):$('lgU')).focus()}catch(e){}},100)}
 function iniciarSesion(){const u=findU(load('ses',''));if(u&&u.activo)entrar(u,true);else showLogin()}
-function entrar(u,silencioso){cur=u;store('ses',u.u);$('login').classList.add('hidden');$('lgP').value='';$('lgU').value='';aplicarPermisos();if(!silencioso)toast('Bienvenido, '+u.nombre)}
+function entrar(u,silencioso){cur=u;store('ses',u.u);$('login').classList.add('hidden');$('lgP').value='';$('lgU').value='';aplicarPermisos();if(!silencioso)toast('Bienvenido, '+u.nombre);
+ if(location.hash==='#prod'){history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>{try{elegirGranja('prod');irA('gra')}catch(e){}},50)}
+ setTimeout(()=>{try{if(isAdmin()&&cfg.gsUrl){lzDesdeV7();lzCalendario()}}catch(e){}},4000)}
 function salir(){cerrarConf();if(nec)necCerrar(false);if(pv)pvCerrar(false);cur=null;store('ses','');form={galpon:null,counts:{},editId:null};pendientes=[];renderPend();TABS.forEach(t=>$('t-'+t).classList.add('hidden'));['pEd','lEd','zEd','zRes'].forEach(i=>$(i).classList.add('hidden'));document.querySelector('nav').innerHTML='';document.querySelector('nav').style.display='none';$('hdrSub').style.display='none';showLogin()}
 function aplicarPermisos(){
  $('uBox').classList.remove('hidden');$('uChip').textContent=cur.nombre.split(' ')[0]+(isAdmin()?' · Admin':'');ajNav();$('fUser').value=cur.nombre;
