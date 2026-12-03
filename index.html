@@ -314,6 +314,12 @@ tr.tot td{font-weight:900;background:#faf1ec}
 .zpeso{font-size:52px;font-weight:900;line-height:1.1;margin-top:4px;border:3px solid var(--pri);border-radius:14px;padding:4px;background:#fffdf7;min-height:68px}
 .zpesos{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
 .zpesos button{border:2px solid var(--ok);background:#f3fbf5;border-radius:10px;padding:4px 10px;font-size:18px;font-weight:800;min-height:44px}
+.peguia{position:relative;height:34vh;min-height:170px;overflow:hidden;background:#263238;touch-action:none;flex:0 0 auto;transition:height .2s}.peguia.mini{height:52px;min-height:52px}
+#peGuiaImg{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;width:auto;height:auto;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.gband{position:absolute;left:0;right:0;top:50%;height:40px;margin-top:-20px;border-top:3px solid #ff1744;border-bottom:3px solid #ff1744;background:rgba(255,23,68,.07);pointer-events:none}.peguia.mini .gband{top:0;margin-top:0;height:52px}
+.gband span{position:absolute;left:6px;top:-25px;background:#ff1744;color:#fff;font-weight:800;font-size:13px;padding:2px 8px;border-radius:8px;white-space:nowrap}.peguia.mini .gband span{top:4px}
+.gbtns{position:absolute;right:6px;bottom:6px;display:flex;gap:6px}.gbtns button{min-width:42px;height:42px;border-radius:10px;border:0;background:rgba(0,0,0,.62);color:#fff;font-size:18px;font-weight:800;padding:0 8px}
+.gutot{width:100%;border-collapse:collapse;margin-top:8px}.gutot th,.gutot td{padding:4px;border-bottom:1px solid var(--line);font-size:15px;text-align:center}.gutot th:first-child{text-align:left}.gutot input{min-height:42px;padding:4px;font-size:17px;text-align:center;width:100%}
 .pauto{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:6px;margin-bottom:10px}.pauto div{background:#eef6f0;border:2px solid #9fd3b0;border-radius:12px;padding:6px 4px;text-align:center}.pauto span{display:block;font-size:12px;font-weight:800;color:#15652f}.pauto b{display:block;font-size:22px;line-height:1.2}.pauto small{display:block;font-size:10.5px;color:var(--mu);line-height:1.15}
 #pEd input.pcod{font-size:18px}
 .zjaula.fija{position:sticky;top:-8px;z-index:3;box-shadow:0 4px 10px rgba(0,0,0,.12)}
@@ -650,7 +656,9 @@ tr.tot td{font-weight:900;background:#faf1ec}
  <div class="card">
   <h2>Parte de producción</h2>
   <div class="pres" id="pResumen"></div>
-  <button class="btn hidden" id="pFotoBtn">📷 Foto del parte</button><button class="btn ok w" id="pXlsx" style="margin-top:12px;min-height:56px">⬇ Excel del día para el Sistema Avícola</button>
+  <button class="btn w" id="pFotoBtn" style="margin-top:12px;min-height:56px">📷 Foto del parte (guía para digitar)</button>
+  <div class="hint" style="text-align:center">Toma la foto del parte; al abrir cada galpón la verás arriba en su fila. Si es grande, toma 2 fotos (arriba y abajo).</div>
+  <div class="row" style="margin-top:10px"><button class="btn" id="pTotal">🧮 Comparar con TOTAL</button><button class="btn ok" id="pXlsx">⬇ Excel para el sistema</button></div>
   <input type="file" id="pFotoIn" accept="image/*" capture="environment" class="hidden">
   <div id="pFotos" class="pfotos"></div>
   <button class="btn danger w adm" id="pDelDia" style="margin-top:12px">🗑 Eliminar el parte de esta fecha</button>
@@ -765,7 +773,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Granja Santa Clarita v6.2 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Granja Santa Clarita v6.3 · Kevin Mendoza Astocaza</div>
 </section>
 
 </main>
@@ -831,6 +839,8 @@ tr.tot td{font-weight:900;background:#faf1ec}
 <input type="file" id="fxGal" accept="image/*" class="hidden">
 <div id="pEd" class="hidden" role="dialog" aria-modal="true">
  <div class="pedh"><button class="btn sm" id="peCerrar">✖ Cerrar</button><div><div class="pedt" id="peTit"></div><div class="peds" id="peSub"></div></div><button class="btn sm hidden" id="peFoto">📷</button><span style="width:60px"></span></div>
+ <div id="peGuia" class="peguia hidden"><img id="peGuiaImg" alt="Foto del parte"><div class="gband"><span id="peGuiaLbl"></span></div>
+  <div class="gbtns"><button id="peGuiaN" class="hidden"></button><button id="peGuiaGir" aria-label="Girar foto">⟳</button><button id="peGuiaMenos" aria-label="Alejar">−</button><button id="peGuiaMas" aria-label="Acercar">+</button><button id="peGuiaOc" aria-label="Achicar foto">▲</button></div></div>
  <div class="pedb">
   <div class="pauto" id="peAuto"></div>
   <button class="btn sm w" id="peMic">🎤 Dictar datos de este galpón</button>
@@ -952,6 +962,7 @@ function fechaLarga(f){if(!f)return'';const[y,m,d]=f.split('-').map(Number);cons
 function abrirManual(v){manual=v;$('formCard').classList.toggle('hidden',!v);$('manualBtn').textContent=v?'✖ Cerrar registro con botones':'✍️ Registrar sin voz (con botones)';if(v)setTimeout(()=>$('formCard').scrollIntoView({behavior:'smooth',block:'start'}),50)}
 $('manualBtn').onclick=()=>abrirManual(!manual);
 function exito(txt){$('exitoTxt').textContent=txt;$('exito').classList.remove('hidden');clearTimeout(exito._t);exito._t=setTimeout(()=>$('exito').classList.add('hidden'),2000)}
+$('exito').addEventListener('pointerdown',()=>{clearTimeout(exito._t);$('exito').classList.add('hidden')});
 $('exito').onclick=()=>$('exito').classList.add('hidden');
 function renderReg(){
  necRevisarPendiente();
@@ -1539,7 +1550,7 @@ function abrirEd(g){if(!misGalpones([g]).length){toast('Este galpón no está as
    const si=$('pEd').querySelector('input[data-k="saldo"]');if(!sinPrev&&!manual)si.value='';si.classList.remove('auto') }
  $('peGuardar').disabled=!puedeProd(f);$('peGuardar').textContent=puedeProd(f)?'✔ Guardar y siguiente galpón':'Solo lectura';
  $('peVoz').textContent='Di por ejemplo: “jabas 22, quiñado 24, blanco 10, sacos 26”';
- $('pEd').classList.remove('hidden');$('pEd').querySelector('.pedb').scrollTop=0;edCalc();
+ $('pEd').classList.remove('hidden');$('pEd').querySelector('.pedb').scrollTop=0;edCalc();guMostrar(f,g);
 }
 function edCalc(){
  const f=$('pFecha').value||hoy();const o=pcalc(f,edG,edVals());
@@ -1561,7 +1572,7 @@ $('pDelDia').onclick=()=>{const f=$('pFecha').value||hoy();const gs=Object.keys(
   if($('ddF').checked){fotosMem[f]=[];try{await IDB.set(f,[])}catch(e){}t.push('fotos')}
   renderPrd();toast(t.length?'Eliminado: '+t.join(', '):'No se eliminó nada')})};
 $('peCerrar').onclick=()=>{$('pEd').classList.add('hidden');renderPrd()};
-$('peGuardar').onclick=()=>{
+$('peGuardar').onclick=()=>{guGuardarPos();
  const f=$('pFecha').value||hoy();if(!puedeProd(f)){toast('No tienes permiso para esta fecha');return}
  const v=edVals();const o=pcalc(f,edG,v);
  if(v.jabas==null&&v.sacos==null){toast('Ingresa al menos jabas o sacos');return}
@@ -3087,6 +3098,60 @@ function rolEditar(i){const L=cfg.roles,r=i>=0?L[i]:{k:'',i:'👤',n:'',m:[],al:
   if(i<0){r.k='t'+Date.now().toString(36);L.push(r)}
   let nu=0;cfg.usuarios.forEach(u=>{if(u.rol===r.k){u.mods=Object.fromEntries(MODS.map(m=>[m.k,r.m.includes(m.k)]));u.al=Object.assign({},r.al);nu++}});
   try{lzCfg().calHash='';agCfg().calHash=''}catch(e){}saveCfg();renderUsers();toast('Tipo guardado'+(nu?' · aplicado a '+nu+' usuario'+(nu>1?'s':''):''));if(cur&&cur.rol===r.k)aplicarPermisos();setTimeout(rolesEditar,50)})}
+/* ---------- PARTE CON FOTO COMO GUÍA: la foto del parte arriba, ubicada en la fila del galpón ---------- */
+let guia=load('guia',{}),gu={f:null,g:null,x:0,y:0,z:1,foto:0,img:null};
+function saveGuia(){store('guia',guia)}
+function guDia(f){guia[f]=guia[f]||{pos:{},foto:0};return guia[f]}
+function guAplicar(){const im=$('peGuiaImg');im.style.transform=`translate(${gu.x}px,${gu.y}px) scale(${gu.z})`}
+// predice dónde está la fila: posición guardada, o la del galpón anterior + la distancia aprendida entre filas
+function guPredecir(f,g){const D=guDia(f),gs=pGalpones(),i=gs.indexOf(g);if(D.pos[g])return D.pos[g];
+ let ant=null,k=0;for(let j=i-1;j>=0;j--){if(D.pos[gs[j]]){ant=D.pos[gs[j]];k=i-j;break}}
+ if(ant)return{x:ant.x,y:ant.y-(D.paso||0)*k,z:ant.z,foto:ant.foto};
+ return D.ult||null}
+function guAprender(f){const D=guDia(f),gs=pGalpones(),d=[];
+ for(let i=1;i<gs.length;i++){const a=D.pos[gs[i-1]],b=D.pos[gs[i]];if(a&&b&&a.foto===b.foto&&Math.abs(a.z-b.z)<0.01){const s=a.y-b.y;if(s>4)d.push(s)}}
+ if(d.length){d.sort((x,y)=>x-y);D.paso=d[Math.floor(d.length/2)]}}
+async function guMostrar(f,g){const l=fotosMem[f]||await IDB.get(f)||[];fotosMem[f]=l;const W=$('peGuia');
+ if(!l.length){W.classList.add('hidden');return}
+ W.classList.remove('hidden');gu.f=f;gu.g=g;const D=guDia(f),p=guPredecir(f,g);
+ gu.foto=p&&p.foto!=null&&p.foto<l.length?p.foto:Math.min(D.foto||0,l.length-1);
+ $('peGuiaN').textContent=l.length>1?'Foto '+(gu.foto+1)+'/'+l.length:'';$('peGuiaN').classList.toggle('hidden',l.length<2);
+ $('peGuiaLbl').textContent='Fila del galpón '+g+(D.pos[g]?' ✔':p?' (estimada)':' · mueve la foto');
+ const im=$('peGuiaImg');im.onload=()=>{if(p){gu.x=p.x;gu.y=p.y;gu.z=p.z}else{const w=W.clientWidth;gu.z=Math.max(1,(w/im.naturalWidth)*2.2);gu.x=0;gu.y=0}guAplicar()};
+ if(im.dataset.src!==l[gu.foto]){im.dataset.src=l[gu.foto];im.src=l[gu.foto]}else im.onload()}
+function guGuardarPos(){if(gu.f==null||gu.g==null||$('peGuia').classList.contains('hidden'))return;const D=guDia(gu.f);
+ D.pos[gu.g]={x:Math.round(gu.x),y:Math.round(gu.y),z:+gu.z.toFixed(3),foto:gu.foto};D.ult=D.pos[gu.g];D.foto=gu.foto;guAprender(gu.f);saveGuia()}
+// mover con un dedo, acercar con dos
+(function(){const W=$('peGuia'),pts=new Map();let base=null;
+ W.addEventListener('pointerdown',e=>{W.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});base={x:gu.x,y:gu.y,z:gu.z,p:[...pts.values()].map(o=>({...o}))}});
+ W.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId)||!base)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const P=[...pts.values()];
+  if(P.length===1&&base.p.length===1){gu.x=base.x+(P[0].x-base.p[0].x);gu.y=base.y+(P[0].y-base.p[0].y)}
+  else if(P.length>=2&&base.p.length>=2){const d0=Math.hypot(base.p[0].x-base.p[1].x,base.p[0].y-base.p[1].y),d1=Math.hypot(P[0].x-P[1].x,P[0].y-P[1].y);
+   const r=W.getBoundingClientRect(),cx=(base.p[0].x+base.p[1].x)/2-r.left,cy=(base.p[0].y+base.p[1].y)/2-r.top,z=Math.max(0.3,Math.min(8,base.z*d1/d0));
+   gu.x=cx-(cx-base.x)*z/base.z;gu.y=cy-(cy-base.y)*z/base.z;gu.z=z}
+  guAplicar();e.preventDefault()},{passive:false});
+ const fin=e=>{pts.delete(e.pointerId);base=pts.size?{x:gu.x,y:gu.y,z:gu.z,p:[...pts.values()].map(o=>({...o}))}:null;if(!pts.size)guGuardarPos()};
+ W.addEventListener('pointerup',fin);W.addEventListener('pointercancel',fin)})();
+$('peGuiaMas').onclick=e=>{e.stopPropagation();const W=$('peGuia'),cx=W.clientWidth/2,cy=W.clientHeight/2,z=Math.min(8,gu.z*1.25);gu.x=cx-(cx-gu.x)*z/gu.z;gu.y=cy-(cy-gu.y)*z/gu.z;gu.z=z;guAplicar();guGuardarPos()};
+$('peGuiaMenos').onclick=e=>{e.stopPropagation();const W=$('peGuia'),cx=W.clientWidth/2,cy=W.clientHeight/2,z=Math.max(0.3,gu.z/1.25);gu.x=cx-(cx-gu.x)*z/gu.z;gu.y=cy-(cy-gu.y)*z/gu.z;gu.z=z;guAplicar();guGuardarPos()};
+$('peGuiaN').onclick=async e=>{e.stopPropagation();const l=fotosMem[gu.f]||[];if(l.length<2)return;gu.foto=(gu.foto+1)%l.length;const D=guDia(gu.f);D.foto=gu.foto;const im=$('peGuiaImg');im.onload=()=>guAplicar();im.dataset.src=l[gu.foto];im.src=l[gu.foto];$('peGuiaN').textContent='Foto '+(gu.foto+1)+'/'+l.length;guGuardarPos()};
+// girar la foto (los partes suelen fotografiarse de costado); se guarda girada
+$('peGuiaGir').onclick=async e=>{e.stopPropagation();const f=gu.f,l=fotosMem[f]||[];if(!l[gu.foto])return;const u=await reducir(l[gu.foto],90,2600,0.82);if(!u)return;l[gu.foto]=u;fotosMem[f]=l;try{await IDB.set(f,l)}catch(er){}
+ const D=guDia(f);Object.keys(D.pos).forEach(k=>{if(D.pos[k].foto===gu.foto)delete D.pos[k]});delete D.paso;delete D.ult;saveGuia();$('peGuiaImg').dataset.src='';guMostrar(f,gu.g);cargarFotos(f)};
+$('peGuiaOc').onclick=e=>{e.stopPropagation();$('peGuia').classList.toggle('mini');$('peGuiaOc').textContent=$('peGuia').classList.contains('mini')?'▼':'▲'};
+
+/* --- comparar mis totales con la fila TOTAL de la hoja --- */
+const GU_TOT=[['muertas','Muertas'],['venta','Venta'],['sacos','Sacos'],['jabas','Jabas'],['js','Saldo (huevos)'],['bl','Blanco'],['gu','Quiñado'],['cr','Cremoso'],['ma','Margarita'],['dy','Doble Y.']];
+function guMisTotales(f){const t={};GU_TOT.forEach(([k])=>t[k]=0);pGalpones().forEach(g=>{const o=pcalc(f,g);if(!o.existe)return;const r=(prod[f]&&prod[f].g&&prod[f].g[g])||{};
+ t.muertas+=o.muertas||0;t.venta+=o.venta||0;['sacos','jabas','js','bl','gu','cr','ma','dy'].forEach(k=>t[k]+=pnum(r[k])||0)});return t}
+$('pTotal').onclick=()=>{const f=$('pFecha').value||hoy(),t=guMisTotales(f),G=(guDia(f).tot)||{};
+ modal('🧮 Comparar con la fila TOTAL',`<div class="hint">Escribe lo que dice la fila <b>TOTAL</b> de la hoja física. La app lo compara con la suma de lo que digitaste.</div>
+  <table class="gutot"><tr><th></th><th>Hoja (TOTAL)</th><th>App</th><th></th></tr>${GU_TOT.map(([k,n])=>`<tr><th>${n}</th><td><input inputmode="decimal" data-gt="${k}" value="${G[k]??''}"></td><td>${f1(t[k],k==='sacos'||k==='jabas'?2:0).replace(/[.,]?0+$/,'')||0}</td><td id="gtr_${k}"></td></tr>`).join('')}</table><div id="gtRes" class="hint" style="font-size:16px;margin-top:8px"></div>`,()=>{saveGuia()});
+ const chk=()=>{let mal=0,n=0;const D=guDia(f);D.tot=D.tot||{};$('mBody').querySelectorAll('[data-gt]').forEach(i=>{const k=i.dataset.gt,v=pnum(i.value);D.tot[k]=i.value;const c=$('gtr_'+k);
+  if(v==null){c.textContent='';return}n++;const d=Math.round((t[k]-v)*100)/100;if(Math.abs(d)<0.01){c.innerHTML='<b style="color:#15652f">✔</b>'}else{mal++;c.innerHTML=`<b style="color:#b3261e">${d>0?'+':''}${d}</b>`}});
+  $('gtRes').innerHTML=!n?'':mal?`<b style="color:#b3261e">⚠️ ${mal} total${mal>1?'es':''} no cuadra${mal>1?'n':''}.</b> Revisa los galpones de esa columna en la foto.`:'<b style="color:#15652f">✔ Todos los totales cuadran.</b>'};
+ $('mBody').querySelectorAll('[data-gt]').forEach(i=>i.oninput=chk);chk()};
+
 /* ---------- usuarios y accesos ---------- */
 $('uTipos').onclick=rolesEditar;
 let cur=null;
