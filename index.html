@@ -187,7 +187,12 @@ tr.tot td{font-weight:900;background:#faf1ec}
 .tbg{display:flex;justify-content:space-between;align-items:baseline;background:#1b5e3a;color:#fff;border-radius:12px;padding:8px 12px;margin:14px 0 6px;font-size:19px;font-weight:900}.tbg small{font-size:14px;font-weight:700;opacity:.9}
 .tbit{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:#fff;border:2px solid #f0c94b;border-left:8px solid #e0a100;border-radius:14px;padding:8px;margin-bottom:8px;font:inherit;color:inherit}.agbtn{min-height:96px;font-size:23px;background:#0277bd;color:#fff;border-color:#0277bd}.agbtn.cl{background:#00897b;border-color:#00897b}.agpaso{text-align:center;margin-top:8px;font-size:16px;line-height:1.4}.tbit.agua.pend{border-color:#ffcc80;border-left-color:#ef6c00;background:#fff8ef}.agmin{font-size:12px;font-weight:900;background:#e3f4e8;color:#15652f;border-radius:8px;padding:1px 6px}.agmin.no{background:#fff3cd;color:#6b4a00}
 .agst{display:flex;gap:8px;align-items:center}.agst input{flex:1;min-height:64px;font-size:32px;font-weight:900;text-align:center}.agst button{width:64px;height:64px;border-radius:50%;border:2px solid #0277bd;background:#fff;color:#0277bd;font-size:32px;font-weight:900}.agh{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.agh div{flex:1 1 30%;border:2px solid #b3e5fc;border-radius:14px;padding:8px;text-align:center;background:#f2fbff}.agh div.ok{border-color:#9fd3b0;background:#f3fbf5}.agh div.tarde{border-color:#e57373;background:#fff5f5}.agh b{display:block;font-size:26px}.agh span{font-size:14px;font-weight:700}
-.tbit.agua{border-color:#b3e5fc;border-left-color:#0277bd}.inhora{margin-top:12px;background:#f4f4f4;border-radius:12px;padding:10px;font-size:17px;text-align:center}.inhora b{font-size:24px;margin-left:4px}.inhora small{display:block;font-size:13px;color:var(--mu);margin-top:2px}.tbit.insp{border-color:var(--line);border-left-color:#7a1f2b}.tbit.ok{border-color:#9fd3b0;border-left-color:#2e7d4f;background:#f3fbf5}
+.tbit.agua{border-color:#b3e5fc;border-left-color:#0277bd}.inhora{margin-top:12px;background:#f4f4f4;border-radius:12px;padding:10px;font-size:17px;text-align:center}.inhora b{font-size:24px;margin-left:4px}.inhora small{display:block;font-size:13px;color:var(--mu);margin-top:2px}.inact{background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px;margin-bottom:10px}.inacth{display:flex;gap:8px;align-items:center}.inacth b{display:block;font-size:19px;color:#7a1f2b}.inacth span{font-size:14px;font-weight:700;color:var(--mu)}
+.infalta{font-size:14px;color:#6b4a00;background:#fff8e1;border-radius:10px;padding:6px 8px;margin:6px 0 8px}.infalta.ok{color:#15652f;background:#e3f4e8}
+.inact .tbit{margin-bottom:6px}.tbit.insp.sel{border-color:#25d366;background:#effbf3}.inck{font-size:26px;color:#1b5e3a;flex:0 0 28px}.insg{font-size:28px;border:0;background:none;color:#1b5e3a;padding:0 4px}
+.insel{margin-top:10px;background:#effbf3;border:2px solid #25d366;border-radius:14px;padding:10px}.inseln{font-weight:800;font-size:16px;text-align:center}
+.inchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.inchips:empty{display:none}.inchips button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:15px;font-weight:700}.inchips button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.tbit.insp{border-color:var(--line);border-left-color:#7a1f2b}.tbit.ok{border-color:#9fd3b0;border-left-color:#2e7d4f;background:#f3fbf5}
 .tbmi{position:relative;flex:0 0 64px;height:64px;border-radius:10px;overflow:hidden;background:#eee;display:flex;align-items:center;justify-content:center;font-size:28px}.tbmi img,.tbmi video{width:100%;height:100%;object-fit:cover}.tbmi i{position:absolute;color:#fff;font-style:normal;font-size:20px;text-shadow:0 0 4px #000}
 .tbtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.tbtx b{font-size:18px}.tbtx span{font-size:16px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.tbtx small{font-size:13px;color:var(--mu);font-weight:700}
 .tbest{text-align:center;font-size:22px;font-weight:900;border-radius:14px;padding:10px;margin-bottom:10px;background:#fff3cd;color:#6b4a00}.tbest.ok{background:#e3f4e8;color:#15652f}
@@ -333,6 +338,18 @@ tr.tot td{font-weight:900;background:#faf1ec}
 .kpad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .kpad button{min-height:58px;border-radius:14px;border:0;background:#fff;font-size:28px;font-weight:800;box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .kpad button.del{background:#fde0e0;color:#a11}
+/* pesaje: todo en una sola pantalla (visor, pesos, teclado y botones) */
+#zEd .pedh{padding-top:6px;padding-bottom:6px}#zEd .pedt{font-size:24px;line-height:1.1}#zEd .peds{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw}#zEd .pedh .btn{min-height:44px;padding:4px 10px;font-size:15px}
+#zEd .zonas{padding:5px 8px;gap:5px}#zEd .zonas button{min-height:42px;padding:3px 6px;font-size:15px}#zEd .zonas button small{font-size:11px}
+#zEd .pedb{padding:6px 10px 10px!important}
+#zEd .zjaula{padding:6px 8px;border-radius:14px}#zEd .zjt{font-size:17px}#zEd #zAveLbl{font-size:13px;margin:0}
+#zEd .zpeso{font-size:38px;min-height:50px;line-height:1.15;padding:2px;margin-top:2px;border-width:3px}
+#zEd .zpesos{margin-top:6px;gap:4px}#zEd .zpesos button{min-height:34px;padding:1px 7px;font-size:15px;border-radius:8px}#zEd .zpesos button small{font-size:10px}
+#zEd .zprom{font-size:14px;margin-top:3px;min-height:18px;line-height:1.2}
+#zEd .kpad{gap:6px;margin-top:6px}#zEd .kpad button{min-height:clamp(42px,6.6vh,60px);font-size:24px;border-radius:12px}
+#zEd #zAnotar{min-height:clamp(46px,6.8vh,60px)!important;font-size:18px!important;margin-top:6px!important}
+#zEd #zAnt,#zEd #zSig{min-height:44px;font-size:16px;padding:4px 6px}#zEd #zAnt{flex:0 0 38%}
+#zEd .row{margin-top:6px!important}
 .zgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:6px}
 .zgrid button{border:2px solid var(--line);background:#fff;border-radius:10px;padding:6px 2px;font-size:12px;font-weight:700;min-height:52px;line-height:1.15}
 .zgrid button b{display:block;font-size:16px}
@@ -414,7 +431,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
  <div class="pedb">
   <label>Galpón</label><div class="chips" id="inNG"></div>
   <div class="inhora">🕒 Hora de registro: <b id="inNH">--:--</b><small>Se guarda sola al momento de registrar; no se puede cambiar.</small></div>
-  <label style="margin-top:10px">Descripción breve</label><textarea id="inND" rows="3" maxlength="160" placeholder="Ej.: limpieza de comederos zona fondo"></textarea>
+  <label style="margin-top:10px">Actividad / descripción breve</label><div class="inchips" id="inNA"></div><textarea id="inND" rows="3" maxlength="160" placeholder="Ej.: limpieza de comederos zona fondo"></textarea>
   <label style="margin-top:10px">Foto del trabajo</label><button class="btn w" id="inNFoto" style="min-height:58px;font-size:19px">📷 Tomar foto</button>
   <div class="tbths" id="inNM"></div><div class="hint">Al guardar, el galpón, la fecha, la hora, la descripción y tu nombre quedan impresos en la foto.</div><div class="err" id="inNErr"></div>
  </div>
@@ -594,7 +611,10 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <div class="row lznoc"><button class="btn sm" id="inAnt">◀</button><div id="inFT"></div><button class="btn sm" id="inSig">▶</button></div>
   <div class="pres" id="inRes" style="margin-top:10px"></div>
   <button class="btn ok w" id="inNuevoBtn" style="margin-top:12px;min-height:62px;font-size:20px">📷 Nueva inspección</button>
-  <button class="btn w" id="inPdf" style="margin-top:8px;min-height:58px;font-size:19px;background:#25d366;color:#fff;border-color:#25d366">📤 Enviar fotos del día por WhatsApp</button><div class="hint" id="inEnvM" style="text-align:center"></div>
+  <button class="btn w" id="inPdf" style="margin-top:8px;min-height:58px;font-size:19px;background:#25d366;color:#fff;border-color:#25d366">📤 Elegir y enviar por WhatsApp</button>
+  <div id="inSelBar" class="insel hidden"><div class="inseln" id="inSelN"></div>
+   <div class="row" style="margin-top:6px"><button class="btn sm" id="inSelTodo">☑ Todas</button><button class="btn sm" id="inSelX">✖ Cancelar</button></div>
+   <button class="btn w" id="inSelEnv" style="margin-top:8px;min-height:56px;font-size:19px;background:#25d366;color:#fff;border-color:#25d366">📤 Enviar por WhatsApp</button></div><div class="hint" id="inEnvM" style="text-align:center"></div>
  </div>
  <div id="inLista"></div>
  <div class="row" style="margin:10px 0"><button class="btn sm" id="inAct">🔄 Traer de otros celulares</button></div>
@@ -777,7 +797,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Granja Santa Clarita v6.5 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Granja Santa Clarita v6.7 · Kevin Mendoza Astocaza</div>
 </section>
 
 </main>
@@ -794,7 +814,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
   </div>
   <div class="kpad" id="zPad"></div>
   <button class="btn ok w" id="zAnotar" style="margin-top:10px;min-height:64px;font-size:21px">✔ Anotar peso</button>
-  <div class="row" style="margin-top:10px"><button class="btn" id="zAnt">◀ Jaula anterior</button><button class="btn p" id="zSig">Jaula siguiente ▶</button></div>
+  <div class="row" style="margin-top:10px"><button class="btn" id="zAnt">◀ Anterior</button><button class="btn p" id="zSig">Jaula siguiente ▶</button></div>
   <div class="zlbl" style="margin-top:14px">Jaulas de esta zona (toca para ir a una jaula)</div>
   <div class="zgrid" id="zGrid"></div>
   <button class="btn sm" id="zMasJ" style="margin-top:8px">+ Agregar jaula a esta zona</button>
@@ -2035,7 +2055,7 @@ function renderZ(){
  $('zZonas').innerHTML=zs.map((z,i)=>{const a=zCur.zonas[z];const d=a.filter(x=>pesosJ(x).length).length;return`<button data-i="${i}" class="${i===zZ?'on':''} ${d===a.length?'ok':''}">${zCur.tipo==='prod'?z:'Zona '+z}<small>${d}/${a.length} jaulas</small></button>`}).join('');
  $('zZonas').querySelectorAll('button').forEach(b=>b.onclick=()=>{zZ=+b.dataset.i;const k=zJaulas().findIndex(x=>!pesosJ(x).length);zJ=k<0?0:k;zBuf='';zConf=false;renderZ()});
  $('zJTit').textContent=(zCur.tipo==='prod'?'Zona ':'Zona ')+zs[zZ]+' · Jaula '+(zJ+1)+' de '+js.length;
- $('zAveLbl').textContent=ave+' '+(j.pesos.length+1)+(zCur.maxAves?' de '+zCur.maxAves:'')+' — peso en kg';
+ $('zAveLbl').textContent=zCur.maxAves&&j.pesos.length>=zCur.maxAves?'✔ Jaula completa · toca Jaula siguiente ▶':ave+' '+(j.pesos.length+1)+(zCur.maxAves?' de '+zCur.maxAves:'')+' — peso en kg';
  $('zPeso').textContent=zBuf||'0';
  const v=pnum(zBuf);const fuera=v!=null&&v>0&&(v<R[0]||v>R[1]);
  $('zWarn').innerHTML=fuera?`<div class="palert">⚠️ ${v} kg parece raro para una ${ave.toLowerCase()}. ¿Revisaste el punto decimal? Toca “Anotar” otra vez para confirmar.</div>`:'';
@@ -2865,15 +2885,42 @@ async function inMarcar(blob,d){const im=await inImg(blob),c=document.createElem
  return inCanvasBlob(c,0.82)}
 
 /* --- pantalla --- */
-function renderInsp(){if(!inF)inF=hoy();$('inTit').textContent='📋 Inspección de actividades · '+inGrN();$('inFT').textContent=fechaLarga(inF);const L=inLista(inF),gs=[...new Set(L.map(x=>x.g))];
- $('inRes').innerHTML=`<div><b>${L.length}</b><span>inspecciones</span></div><div><b>${gs.length}</b><span>galpones</span></div><div><b>${L.reduce((a,x)=>a+(x.media||[]).length,0)}</b><span>fotos</span></div>`;
- $('inLista').innerHTML=L.map(x=>`<button class="tbit insp" data-id="${x.id}"><span class="tbmi" data-mid="${(x.media[0]||{}).mid||''}">📷</span><span class="tbtx"><b>Galpón ${x.g} · ${x.h}</b><span>${esc(x.d||'')}</span><small>${esc(x.n||'')}${x.media.length>1?' · '+x.media.length+' fotos':''}</small></span></button>`).join('')||'<div class="card hint" style="text-align:center;font-size:17px">Sin inspecciones este día.</div>';
- $('inLista').querySelectorAll('.tbit').forEach(b=>b.onclick=()=>inVer(b.dataset.id));
+/* --- lista agrupada por actividad, con los galpones que faltan (informativo) y selección para WhatsApp --- */
+let inSel=null;// null = modo normal; Set de ids = eligiendo qué enviar
+function inGalTodos(){return misGalpones(inGr()==='lev'?lGalpones():pGalpones())}
+function inAct(d){return norm(String(d||'').trim())||'(sin descripción)'}
+function inGrupos(L){const m=new Map();L.forEach(x=>{const k=inAct(x.d);if(!m.has(k))m.set(k,{k,t:(x.d||'').trim()||'(sin descripción)',l:[]});m.get(k).l.push(x)});
+ const todos=inGalTodos();return[...m.values()].map(G=>{const hechos=new Set(G.l.map(x=>+x.g));G.l.sort((a,b)=>a.g-b.g||a.h.localeCompare(b.h));G.hechos=[...hechos].sort((a,b)=>a-b);G.faltan=todos.filter(g=>!hechos.has(+g)).sort((a,b)=>a-b);return G}).sort((a,b)=>b.l.length-a.l.length||a.t.localeCompare(b.t))}
+function renderInsp(){if(!inF)inF=hoy();$('inTit').textContent='📋 Inspección de actividades · '+inGrN();$('inFT').textContent=fechaLarga(inF);const L=inLista(inF),gs=[...new Set(L.map(x=>x.g))],Gs=inGrupos(L);
+ $('inRes').innerHTML=`<div><b>${Gs.length}</b><span>actividades</span></div><div><b>${gs.length}</b><span>galpones</span></div><div><b>${L.reduce((a,x)=>a+(x.media||[]).length,0)}</b><span>fotos</span></div>`;
+ const sel=inSel;$('inSelBar').classList.toggle('hidden',!sel);$('inPdf').classList.toggle('hidden',!!sel);
+ if(sel){const nf=L.filter(x=>sel.has(x.id)).reduce((a,x)=>a+x.media.length,0);$('inSelN').textContent=sel.size?`${sel.size} ${sel.size>1?'inspecciones':'inspección'} · ${nf} foto${nf!==1?'s':''}`:'Toca las inspecciones que quieres enviar';$('inSelEnv').disabled=!sel.size}
+ $('inLista').innerHTML=Gs.map((G,gi)=>{const todasSel=sel&&G.l.every(x=>sel.has(x.id));
+  return`<div class="inact"><div class="inacth">${sel?`<button class="insg ${todasSel?'on':''}" data-gi="${gi}" aria-label="Elegir toda la actividad">${todasSel?'☑':'☐'}</button>`:''}<div><b>${esc(G.t)}</b><span>${G.hechos.length} ${G.hechos.length!==1?'galpones':'galpón'}: ${G.hechos.join(', ')}</span></div></div>
+  ${G.faltan.length?`<div class="infalta">ℹ️ Faltan ${G.faltan.length}: ${G.faltan.join(', ')}</div>`:'<div class="infalta ok">✔ Todos los galpones</div>'}
+  ${G.l.map(x=>`<button class="tbit insp ${sel&&sel.has(x.id)?'sel':''}" data-id="${x.id}">${sel?`<span class="inck">${sel.has(x.id)?'☑':'☐'}</span>`:''}<span class="tbmi" data-mid="${(x.media[0]||{}).mid||''}">📷</span><span class="tbtx"><b>Galpón ${x.g} · ${x.h}</b><small>${esc(x.n||'')}${x.media.length>1?' · '+x.media.length+' fotos':''}</small></span></button>`).join('')}</div>`}).join('')||'<div class="card hint" style="text-align:center;font-size:17px">Sin inspecciones este día.</div>';
+ $('inLista').querySelectorAll('.tbit').forEach(b=>b.onclick=()=>{if(inSel){const id=b.dataset.id;inSel.has(id)?inSel.delete(id):inSel.add(id);renderInsp()}else inVer(b.dataset.id)});
+ $('inLista').querySelectorAll('.insg').forEach(b=>b.onclick=()=>{const G=Gs[+b.dataset.gi],todas=G.l.every(x=>inSel.has(x.id));G.l.forEach(x=>todas?inSel.delete(x.id):inSel.add(x.id));renderInsp()});
  $('inLista').querySelectorAll('.tbmi[data-mid]').forEach(async s=>{if(!s.dataset.mid)return;const o=await tbMedGet(s.dataset.mid);if(o&&o.blob)s.innerHTML=`<img src="${URL.createObjectURL(o.blob)}" alt="">`});lzEstado()}
-$('inAnt').onclick=()=>{inF=lzMas(inF,-1);renderInsp()};$('inSig').onclick=()=>{inF=lzMas(inF,1);renderInsp()};
+$('inAnt').onclick=()=>{inF=lzMas(inF,-1);inSel=null;renderInsp()};$('inSig').onclick=()=>{inF=lzMas(inF,1);inSel=null;renderInsp()};
+
+/* --- enviar por WhatsApp solo lo elegido (de 30 en 30 fotos) --- */
+let inEnv={f:null,ix:0,k:''};
+async function inFotos(L){const out=[];for(const x of L)for(let k=0;k<x.media.length;k++){const o=await tbMedGet(x.media[k].mid);if(o)out.push(new File([o.blob],`${inGr()==='lev'?'LEV_':''}G${x.g}_${x.f}_${x.h.replace(':','')}${x.media.length>1?'_'+(k+1):''}.jpg`,{type:'image/jpeg'}))}return out}
+function inEnvTxt(L){return`📋 Inspección de actividades · Granja ${inGrN()} · ${fmtF(inF)}\n`+inGrupos(L).map(G=>`\n▶ ${G.t}\nGalpones: ${G.hechos.join(', ')}`).join('\n')}
+$('inPdf').onclick=()=>{if(!inLista(inF).length)return toast('No hay inspecciones este día');inSel=new Set();inEnv={f:null,ix:0,k:''};renderInsp();$('inSelBar').scrollIntoView({behavior:'smooth',block:'center'})};
+$('inSelX').onclick=()=>{inSel=null;$('inEnvM').textContent='';renderInsp()};
+$('inSelTodo').onclick=()=>{const L=inLista(inF);if(inSel.size===L.length)inSel.clear();else L.forEach(x=>inSel.add(x.id));renderInsp()};
+$('inSelEnv').onclick=async()=>{const b=$('inSelEnv'),t=b.textContent;const L=inLista(inF).filter(x=>inSel.has(x.id));if(!L.length)return;b.disabled=true;b.textContent='Preparando fotos…';
+ try{const fs=await inFotos(L);if(!fs.length)throw new Error('No se encontraron las fotos (sin internet o aún no suben)');const k=L.map(x=>x.id).join(',');if(inEnv.k!==k||inEnv.ix>=fs.length)inEnv={f:inF,ix:0,k};
+  const parte=fs.slice(inEnv.ix,inEnv.ix+30),desde=inEnv.ix+1;await inCompartir(parte,inEnv.ix?'':inEnvTxt(L));inEnv.ix+=parte.length;
+  if(fs.length>30&&inEnv.ix<fs.length){$('inEnvM').textContent=`Enviadas ${desde}–${inEnv.ix} de ${fs.length}. Toca "Enviar" otra vez para las siguientes.`}else{$('inEnvM').textContent=`Listo: ${fs.length} foto${fs.length>1?'s':''}.`;inSel=null;renderInsp()}}
+ catch(e){toast(e.message)}finally{b.disabled=false;b.textContent=t}};
 
 function inNueva(){inN={g:null,fotos:[]};const gs=misGalpones(inGr()==='lev'?lGalpones():pGalpones());$('inNT').textContent='NUEVA INSPECCIÓN · '+inGrN().toUpperCase();
  $('inNG').innerHTML=gs.map(g=>`<button data-g="${g}">${g}</button>`).join('');$('inNG').querySelectorAll('button').forEach(b=>b.onclick=()=>{inN.g=+b.dataset.g;$('inNG').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
+ {const vis=new Map();[0,1,2,3,4,5,6].forEach(i=>inLista(lzMas(hoy(),-i)).forEach(x=>{const k=inAct(x.d);if(x.d&&!vis.has(k))vis.set(k,x.d.trim())}));
+  $('inNA').innerHTML=[...vis.values()].slice(0,8).map(t=>`<button type="button">${esc(t)}</button>`).join('');$('inNA').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('inND').value=b.textContent;$('inNA').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))})}
  $('inNH').textContent=lzAhora();clearInterval(inN.tmr);inN.tmr=setInterval(()=>{if($('inNH'))$('inNH').textContent=lzAhora()},15000);$('inND').value='';$('inNM').innerHTML='';$('inNErr').textContent='';$('inNuevo').classList.remove('hidden')}
 function inPintaFotos(){$('inNM').innerHTML=inN.fotos.map((b,i)=>`<div class="tbth"><img src="${URL.createObjectURL(b)}" alt=""><button data-i="${i}" aria-label="Quitar">✖</button></div>`).join('');$('inNM').querySelectorAll('button').forEach(b=>b.onclick=()=>{inN.fotos.splice(+b.dataset.i,1);inPintaFotos()})}
 $('inNFoto').onclick=async()=>{if(inN.fotos.length>=3)return toast('Máximo 3 fotos por inspección');const b=await inPedirFoto();if(b){inN.fotos.push(b);inPintaFotos()}};
@@ -2934,14 +2981,6 @@ async function inPdf(f){const L=inLista(f);if(!L.length)throw new Error('No hay 
  const xref=len;add(`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+offs.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root ${cat} 0 R >>\nstartxref\n${xref}\n%%EOF`);
  return new Blob(parts,{type:'application/pdf'})}
 // Fotos del día (con su marca de agua) como imágenes para WhatsApp; de 30 en 30 porque es lo que acepta un envío
-let inEnv={f:null,ix:0};
-async function inFotosDia(f){const out=[];for(const x of inLista(f))for(let k=0;k<x.media.length;k++){const o=await tbMedGet(x.media[k].mid);if(o)out.push(new File([o.blob],`${inGr()==='lev'?'LEV_':''}G${x.g}_${f}_${x.h.replace(':','')}${x.media.length>1?'_'+(k+1):''}.jpg`,{type:'image/jpeg'}))}return out}
-function inEnvTxt(){const L=inLista(inF),gs=[...new Set(L.map(x=>x.g))].sort((a,b)=>a-b);return`📋 Inspección de actividades · Granja ${inGrN()} · ${fmtF(inF)}\nGalpones supervisados (${gs.length}): ${gs.join(', ')}\n`+L.map(x=>`• G${x.g} ${x.h} – ${x.d}`).join('\n')}
-$('inPdf').onclick=async()=>{const b=$('inPdf'),t=b.textContent;b.disabled=true;b.textContent='Preparando fotos…';
- try{const fs=await inFotosDia(inF);if(!fs.length)throw new Error('No hay fotos de inspección este día');if(inEnv.f!==inF||inEnv.ix>=fs.length)inEnv={f:inF,ix:0};
-  const parte=fs.slice(inEnv.ix,inEnv.ix+30),desde=inEnv.ix+1;await inCompartir(parte,inEnv.ix?'':inEnvTxt());inEnv.ix+=parte.length;
-  $('inEnvM').textContent=fs.length>30?(inEnv.ix<fs.length?`Enviadas ${desde}–${inEnv.ix} de ${fs.length}. Toca otra vez para las siguientes.`:`Listo: ${fs.length} fotos enviadas.`):`${fs.length} foto${fs.length>1?'s':''} del día.`}
- catch(e){toast(e.message)}finally{b.disabled=false;b.textContent=inEnv.f===inF&&inEnv.ix>0&&inEnv.ix<((inLista(inF).reduce((a,x)=>a+x.media.length,0)))?'📤 Enviar las siguientes fotos':t}};
 
 /* --- traer de otros celulares --- */
 async function inBajar(aviso){if(!cfg.gsUrl||navigator.onLine===false)return;
