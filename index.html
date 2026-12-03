@@ -186,7 +186,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
 .tbths{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.tbth{position:relative;width:96px;height:96px;border-radius:12px;overflow:hidden;border:2px solid var(--line);background:#000}.tbth img,.tbth video{width:100%;height:100%;object-fit:cover}.tbth i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-size:28px;pointer-events:none}.tbth button{position:absolute;top:2px;right:2px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:14px}
 .tbg{display:flex;justify-content:space-between;align-items:baseline;background:#1b5e3a;color:#fff;border-radius:12px;padding:8px 12px;margin:14px 0 6px;font-size:19px;font-weight:900}.tbg small{font-size:14px;font-weight:700;opacity:.9}
 .tbit{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:#fff;border:2px solid #f0c94b;border-left:8px solid #e0a100;border-radius:14px;padding:8px;margin-bottom:8px;font:inherit;color:inherit}.agst{display:flex;gap:8px;align-items:center}.agst input{flex:1;min-height:64px;font-size:32px;font-weight:900;text-align:center}.agst button{width:64px;height:64px;border-radius:50%;border:2px solid #0277bd;background:#fff;color:#0277bd;font-size:32px;font-weight:900}.agh{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.agh div{flex:1 1 30%;border:2px solid #b3e5fc;border-radius:14px;padding:8px;text-align:center;background:#f2fbff}.agh div.ok{border-color:#9fd3b0;background:#f3fbf5}.agh div.tarde{border-color:#e57373;background:#fff5f5}.agh b{display:block;font-size:26px}.agh span{font-size:14px;font-weight:700}
-.tbit.agua{border-color:#b3e5fc;border-left-color:#0277bd}.tbit.insp{border-color:var(--line);border-left-color:#7a1f2b}.tbit.ok{border-color:#9fd3b0;border-left-color:#2e7d4f;background:#f3fbf5}
+.tbit.agua{border-color:#b3e5fc;border-left-color:#0277bd}.inhora{margin-top:12px;background:#f4f4f4;border-radius:12px;padding:10px;font-size:17px;text-align:center}.inhora b{font-size:24px;margin-left:4px}.inhora small{display:block;font-size:13px;color:var(--mu);margin-top:2px}.tbit.insp{border-color:var(--line);border-left-color:#7a1f2b}.tbit.ok{border-color:#9fd3b0;border-left-color:#2e7d4f;background:#f3fbf5}
 .tbmi{position:relative;flex:0 0 64px;height:64px;border-radius:10px;overflow:hidden;background:#eee;display:flex;align-items:center;justify-content:center;font-size:28px}.tbmi img,.tbmi video{width:100%;height:100%;object-fit:cover}.tbmi i{position:absolute;color:#fff;font-style:normal;font-size:20px;text-shadow:0 0 4px #000}
 .tbtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.tbtx b{font-size:18px}.tbtx span{font-size:16px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.tbtx small{font-size:13px;color:var(--mu);font-weight:700}
 .tbest{text-align:center;font-size:22px;font-weight:900;border-radius:14px;padding:10px;margin-bottom:10px;background:#fff3cd;color:#6b4a00}.tbest.ok{background:#e3f4e8;color:#15652f}
@@ -314,6 +314,12 @@ tr.tot td{font-weight:900;background:#faf1ec}
 .zpeso{font-size:52px;font-weight:900;line-height:1.1;margin-top:4px;border:3px solid var(--pri);border-radius:14px;padding:4px;background:#fffdf7;min-height:68px}
 .zpesos{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
 .zpesos button{border:2px solid var(--ok);background:#f3fbf5;border-radius:10px;padding:4px 10px;font-size:18px;font-weight:800;min-height:44px}
+.pauto{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:6px;margin-bottom:10px}.pauto div{background:#eef6f0;border:2px solid #9fd3b0;border-radius:12px;padding:6px 4px;text-align:center}.pauto span{display:block;font-size:12px;font-weight:800;color:#15652f}.pauto b{display:block;font-size:22px;line-height:1.2}.pauto small{display:block;font-size:10.5px;color:var(--mu);line-height:1.15}
+#pEd input.pcod{font-size:18px}
+.zjaula.fija{position:sticky;top:-8px;z-index:3;box-shadow:0 4px 10px rgba(0,0,0,.12)}
+#zEd .zpesos{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding-bottom:4px;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+#zEd .zpesos button{flex:0 0 auto}
+#zEd .zpesos:empty{display:none}
 .zpesos button small{display:block;font-size:11px;color:var(--mu);font-weight:700}
 .zprom{font-size:20px;font-weight:800;color:var(--ok);margin-top:6px;min-height:26px}
 .kpad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
@@ -396,10 +402,10 @@ tr.tot td{font-weight:900;background:#faf1ec}
  <div class="pedb" id="lzHB"></div>
 </div>
 <div id="inNuevo" class="hidden" role="dialog" aria-modal="true">
- <div class="pedh" style="background:#7a1f2b"><button class="btn sm" id="inNX">✖ Cerrar</button><div><div class="pedt">NUEVA INSPECCIÓN</div><div class="peds">Trabajo que se está realizando</div></div><span style="width:60px"></span></div>
+ <div class="pedh" style="background:#7a1f2b"><button class="btn sm" id="inNX">✖ Cerrar</button><div><div class="pedt" id="inNT">NUEVA INSPECCIÓN</div><div class="peds">Trabajo que se está realizando</div></div><span style="width:60px"></span></div>
  <div class="pedb">
   <label>Galpón</label><div class="chips" id="inNG"></div>
-  <label style="margin-top:10px">Hora</label><input type="time" id="inNH" style="font-size:26px;font-weight:900;text-align:center">
+  <div class="inhora">🕒 Hora de registro: <b id="inNH">--:--</b><small>Se guarda sola al momento de registrar; no se puede cambiar.</small></div>
   <label style="margin-top:10px">Descripción breve</label><textarea id="inND" rows="3" maxlength="160" placeholder="Ej.: limpieza de comederos zona fondo"></textarea>
   <label style="margin-top:10px">Foto del trabajo</label><button class="btn w" id="inNFoto" style="min-height:58px;font-size:19px">📷 Tomar foto</button>
   <div class="tbths" id="inNM"></div><div class="hint">Al guardar, el galpón, la fecha, la hora, la descripción y tu nombre quedan impresos en la foto.</div><div class="err" id="inNErr"></div>
@@ -576,7 +582,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
 
 <!-- INSPECCIÓN DE ACTIVIDADES -->
 <section id="t-insp" class="hidden">
- <div class="card"><h2>📋 Inspección de actividades</h2>
+ <div class="card"><h2 id="inTit">📋 Inspección de actividades</h2>
   <div class="row lznoc"><button class="btn sm" id="inAnt">◀</button><div id="inFT"></div><button class="btn sm" id="inSig">▶</button></div>
   <div class="pres" id="inRes" style="margin-top:10px"></div>
   <button class="btn ok w" id="inNuevoBtn" style="margin-top:12px;min-height:62px;font-size:20px">📷 Nueva inspección</button>
@@ -640,16 +646,16 @@ tr.tot td{font-weight:900;background:#faf1ec}
 <section id="t-prd" class="hidden">
  <div class="fechabar">📅 <span id="pFechaTxt"></span><input type="date" id="pFecha" aria-label="Fecha del parte"></div>
  <button class="btn w" id="pVoz" style="min-height:80px;font-size:22px;margin-bottom:10px;background:#1b5e3a;color:#fff">🎤 Parte por voz<br><small style="font-size:14px;font-weight:600">dicta galpón por galpón · la app confirma en voz alta</small></button>
- <button class="btn w" id="pFotoParte" style="min-height:56px;font-size:17px;margin-bottom:14px">📷 Cargar parte con fotos</button>
+ <button class="btn w hidden" id="pFotoParte">📷 Cargar parte con fotos</button>
  <div class="card">
   <h2>Parte de producción</h2>
   <div class="pres" id="pResumen"></div>
-  <div class="row" style="margin-top:12px"><button class="btn" id="pFotoBtn">📷 Foto del parte</button><button class="btn ok" id="pXlsx">⬇ Excel del día</button></div>
+  <button class="btn hidden" id="pFotoBtn">📷 Foto del parte</button><button class="btn ok w" id="pXlsx" style="margin-top:12px;min-height:56px">⬇ Excel del día para el Sistema Avícola</button>
   <input type="file" id="pFotoIn" accept="image/*" capture="environment" class="hidden">
   <div id="pFotos" class="pfotos"></div>
   <button class="btn danger w adm" id="pDelDia" style="margin-top:12px">🗑 Eliminar el parte de esta fecha</button>
  </div>
- <div class="hint" style="margin:0 4px 8px;font-size:16px">Toca un galpón para llenar sus datos. Los cálculos se hacen solos.</div>
+ <div class="hint" style="margin:0 4px 8px;font-size:16px">Toca un galpón y digita solo sus datos. El saldo de aves, los kg de alimento y los gramos por ave se calculan solos.</div>
  <div id="pLista"></div>
 </section>
 
@@ -759,7 +765,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Granja Santa Clarita v5.8 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Granja Santa Clarita v6.2 · Kevin Mendoza Astocaza</div>
 </section>
 
 </main>
@@ -767,7 +773,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
  <div class="pedh"><button class="btn sm" id="zSalir">✖ Salir</button><div><div class="pedt" id="zTit"></div><div class="peds" id="zSub"></div></div><button class="btn sm" id="zFin">Terminar</button></div>
  <div class="zonas" id="zZonas"></div>
  <div class="pedb" style="padding-top:8px">
-  <div class="zjaula"><div class="zjt" id="zJTit"></div>
+  <div class="zjaula fija"><div class="zjt" id="zJTit"></div>
    <div class="zlbl" id="zAveLbl"></div>
    <div class="zpeso" id="zPeso">0</div>
    <div id="zWarn"></div>
@@ -824,13 +830,14 @@ tr.tot td{font-weight:900;background:#faf1ec}
 <input type="file" id="fxCam" accept="image/*" capture="environment" class="hidden">
 <input type="file" id="fxGal" accept="image/*" class="hidden">
 <div id="pEd" class="hidden" role="dialog" aria-modal="true">
- <div class="pedh"><button class="btn sm" id="peCerrar">✖ Cerrar</button><div><div class="pedt" id="peTit"></div><div class="peds" id="peSub"></div></div><button class="btn sm" id="peFoto">📷</button></div>
+ <div class="pedh"><button class="btn sm" id="peCerrar">✖ Cerrar</button><div><div class="pedt" id="peTit"></div><div class="peds" id="peSub"></div></div><button class="btn sm hidden" id="peFoto">📷</button><span style="width:60px"></span></div>
  <div class="pedb">
-  <button class="btn w" id="peMic">🎤 Dictar datos de este galpón</button>
+  <div class="pauto" id="peAuto"></div>
+  <button class="btn sm w" id="peMic">🎤 Dictar datos de este galpón</button>
   <div id="peVoz" class="hint" style="text-align:center;font-size:16px"></div>
   <div class="psec">🐔 Aves</div>
   <div class="pgrid">
-   <label style="grid-column:1/-1">Código de galponero<input data-k="cod" inputmode="numeric"></label>
+   <label style="grid-column:1/-1">Código de galponero<input data-k="cod" inputmode="numeric" class="pcod"></label>
    <label>Muertas<input data-k="mman" inputmode="decimal"></label>
    <label>Venta<input data-k="venta" inputmode="decimal"></label>
   </div>
@@ -842,19 +849,16 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <div class="psec">🥚 Huevos</div>
   <div class="pgrid">
    <label>Jabas<input data-k="jabas" inputmode="decimal"></label>
-   <label>Saldo<input data-k="js" inputmode="decimal"></label>
+   <label>Saldo <small>(huevos)</small><input data-k="js" inputmode="decimal"></label>
    <label>Blanco<input data-k="bl" inputmode="decimal"></label>
    <label>Quiñado<input data-k="gu" inputmode="decimal"></label>
    <label>Cremoso<input data-k="cr" inputmode="decimal"></label>
    <label>Margarita<input data-k="ma" inputmode="decimal"></label>
    <label>Doble Y.<input data-k="dy" inputmode="decimal"></label>
   </div>
-  <details class="pdet"><summary>Saldo de aves (solo para los cálculos de la app)</summary>
-   <div class="pgrid" style="margin-top:8px"><label>Saldo de aves<input data-k="saldo" inputmode="decimal"></label></div>
-   <div class="hint">Se arrastra solo del día anterior. Sirve para mostrar el % de postura y los gramos por ave; no se exporta.</div>
-  </details>
-  <div class="psec">🧮 Resultado (automático)</div>
-  <div class="pcalc" id="peCalc"></div>
+  <div id="peSaldoW" class="hidden"><div class="psec">🐔 Saldo inicial de aves</div>
+   <div class="pgrid"><label style="grid-column:1/-1"><span id="peSaldoL">Este galpón no tiene un día anterior: escribe las aves con que empieza</span><input data-k="saldo" inputmode="decimal"></label></div></div>
+  <div class="pcalc hidden" id="peCalc"></div>
   <div id="peAlert"></div>
   <button class="btn danger w adm" id="peDel" style="margin-top:16px">🗑 Eliminar los datos de este galpón (esta fecha)</button>
  </div>
@@ -1530,14 +1534,18 @@ function abrirEd(g){if(!misGalpones([g]).length){toast('Este galpón no está as
   if((v==null||v==='')&&['saldo','dieta','cod'].includes(k)){v=o[k];if(v!=null&&v!=='')i.classList.add('auto')}
   if(k==='mman'&&(v==null||v==='')&&o.mreg>0){v=o.mreg;i.classList.add('voz')}
   i.value=v==null?'':(typeof v==='number'?+v.toFixed(2):v);i.disabled=!puedeProd(f);i.oninput=()=>{i.classList.remove('auto','voz');edCalc()}});
+ { const sinPrev=!prevRow(g,f)&&pnum(row.saldo)==null,manual=pnum(row.saldo)!=null;$('peSaldoW').classList.toggle('hidden',!(sinPrev||manual));
+   $('peSaldoL').textContent=sinPrev?'Este galpón no tiene un día anterior: escribe las aves con que empieza':'Saldo de aves corregido a mano (bórralo para que se calcule solo)';
+   const si=$('pEd').querySelector('input[data-k="saldo"]');if(!sinPrev&&!manual)si.value='';si.classList.remove('auto') }
  $('peGuardar').disabled=!puedeProd(f);$('peGuardar').textContent=puedeProd(f)?'✔ Guardar y siguiente galpón':'Solo lectura';
  $('peVoz').textContent='Di por ejemplo: “jabas 22, quiñado 24, blanco 10, sacos 26”';
  $('pEd').classList.remove('hidden');$('pEd').querySelector('.pedb').scrollTop=0;edCalc();
 }
 function edCalc(){
  const f=$('pFecha').value||hoy();const o=pcalc(f,edG,edVals());
- const c=(l,v,big)=>`<div class="${big?'big':''}"><span>${l}</span><b>${v}</b></div>`;
- $('peCalc').innerHTML=c('% de postura',o.pct!=null?o.pct.toFixed(1)+'%'+'':'—',true)+c('Neto aves',f1(o.neto))+c('Prod. neta (huevos)',f1(o.neta))+c('Prod. huevos (neta + quiñado)',f1(o.huevos))+c('Kg de alimento',f1(o.kg))+c('Gramos por ave',o.gr!=null?o.gr.toFixed(1):'—');
+ // automático: saldo de aves, kg de alimento y gramos por ave (no se digitan)
+ const sal=o.neto!=null?f1(o.neto):'—',det=o.saldo!=null?`${f1(o.saldo)} − ${f1(o.muertas||0)} muertas${o.venta?' − '+f1(o.venta)+' venta':''}`:'falta el saldo inicial';
+ $('peAuto').innerHTML=`<div><span>Saldo de aves</span><b>${sal}</b><small>${det}</small></div><div><span>Kg de alimento</span><b>${o.kg?f1(o.kg):'—'}</b><small>${o.kg?f1(pnum(edVals().sacos)||0)+' sacos × '+(+cfg.kgSaco||40)+' kg':'escribe los sacos'}</small></div><div><span>g / ave</span><b>${o.gr!=null?o.gr.toFixed(1):'—'}</b><small>kg ÷ saldo</small></div>`;
  $('peAlert').innerHTML=o.alertas.map(a=>`<div class="palert">⚠️ ${esc(a)}</div>`).join('');
 }
 $('peDel').onclick=()=>{const f=$('pFecha').value||hoy(),g=edG;const tiene=prod[f]&&prod[f].g&&prod[f].g[g];const rl=regs.filter(r=>r.fecha===f&&+r.galpon===+g);
@@ -1913,8 +1921,8 @@ const GRANJAS={
  prod:{n:'Granja de Producción',i:'🥚',d:'Mortalidad, parte diario, pesaje y reportes',
   mods:[{k:'prod',t:'prd',i:'📝',n:'Parte diario',d:'Producción, alimento y fotos del parte',nav:1},{k:'mort',t:'reg',i:'🎤',n:'Mortalidad',d:'Casuística por voz',nav:1},{k:'pesP',t:'pes',i:'⚖️',n:'Pesaje',d:'Tanque · Medio · Fondo',nav:1},{k:'prod',t:'ruta',i:'🌾',n:'Alimento por cuadro',d:'Cuánto echar en cada cuadro'},{k:'prod',t:'ali',i:'✏️',n:'Aves por cuadro',d:'',hide:1},{k:'luz',t:'luz',i:'💡',n:'Luces de galpones',d:'Recorrido de prender y apagar',nav:1},{k:'asi',t:'asi',i:'👷',n:'Asistencia y labores',d:'Quién llegó y qué hará cada galponero'},{k:'agua',t:'agua',i:'💧',n:'Tratamiento de agua',d:'Foto de la dosificación · registro diario'},{k:'insp',t:'insp',i:'📋',n:'Inspección de actividades',d:'Foto con marca de agua · envío por WhatsApp'},{k:'trabP',t:'trab',i:'🛠',n:'Trabajos en curso',d:'Observaciones pendientes por jaula'},{k:'mort',t:'his',i:'📋',n:'Historial',d:'Mortalidad registrada'},{k:'rep',t:'rep',i:'📊',n:'Reportes',d:'Excel y sistema'}]},
  lev:{n:'Granja de Levante',i:'🐣',d:'Alimento, agua, mortalidad y pesaje de pollitas',
-  mods:[{k:'lev',t:'lev',i:'📝',n:'Registro diario',d:'Alimento, agua y mortalidad',nav:1},{k:'pesL',t:'pes',i:'⚖️',n:'Pesaje',d:'Pollitas · zonas A a H',nav:1},{k:'trab',t:'trab',i:'🛠',n:'Trabajos en curso',d:'Observaciones pendientes por jaula',nav:1},{k:'rep',t:'rep',i:'📊',n:'Reportes',d:'Excel y sistema'}]}};
-const MODS=[{k:'prod',g:'prod',i:'📝',n:'Producción · Parte diario'},{k:'mort',g:'prod',i:'🎤',n:'Producción · Mortalidad'},{k:'pesP',g:'prod',i:'⚖️',n:'Producción · Pesaje'},{k:'luz',g:'prod',i:'💡',n:'Producción · Luces de galpones'},{k:'asi',g:'prod',i:'👷',n:'Producción · Asistencia y recorrido de labores'},{k:'lab',g:'prod',i:'🎙',n:'Producción · Designar labores (encargado)'},{k:'insp',g:'prod',i:'📋',n:'Producción · Inspección de actividades'},{k:'agua',g:'prod',i:'💧',n:'Producción · Tratamiento de agua'},{k:'trabP',g:'prod',i:'🛠',n:'Producción · Trabajos en curso'},{k:'lev',g:'lev',i:'📝',n:'Levante · Registro diario'},{k:'pesL',g:'lev',i:'⚖️',n:'Levante · Pesaje'},{k:'trab',g:'lev',i:'🛠',n:'Levante · Trabajos en curso'},{k:'rep',g:'',i:'📊',n:'Reportes y exportación'}];
+  mods:[{k:'lev',t:'lev',i:'📝',n:'Registro diario',d:'Alimento, agua y mortalidad',nav:1},{k:'pesL',t:'pes',i:'⚖️',n:'Pesaje',d:'Pollitas · zonas A a H',nav:1},{k:'trab',t:'trab',i:'🛠',n:'Trabajos en curso',d:'Observaciones pendientes por jaula',nav:1},{k:'inspL',t:'insp',i:'📋',n:'Inspección de actividades',d:'Foto con marca de agua · envío por WhatsApp'},{k:'rep',t:'rep',i:'📊',n:'Reportes',d:'Excel y sistema'}]}};
+const MODS=[{k:'prod',g:'prod',i:'📝',n:'Producción · Parte diario'},{k:'mort',g:'prod',i:'🎤',n:'Producción · Mortalidad'},{k:'pesP',g:'prod',i:'⚖️',n:'Producción · Pesaje'},{k:'luz',g:'prod',i:'💡',n:'Producción · Luces de galpones'},{k:'asi',g:'prod',i:'👷',n:'Producción · Asistencia y recorrido de labores'},{k:'lab',g:'prod',i:'🎙',n:'Producción · Designar labores (encargado)'},{k:'insp',g:'prod',i:'📋',n:'Producción · Inspección de actividades'},{k:'agua',g:'prod',i:'💧',n:'Producción · Tratamiento de agua'},{k:'trabP',g:'prod',i:'🛠',n:'Producción · Trabajos en curso'},{k:'lev',g:'lev',i:'📝',n:'Levante · Registro diario'},{k:'pesL',g:'lev',i:'⚖️',n:'Levante · Pesaje'},{k:'trab',g:'lev',i:'🛠',n:'Levante · Trabajos en curso'},{k:'inspL',g:'lev',i:'📋',n:'Levante · Inspección de actividades'},{k:'rep',g:'',i:'📊',n:'Reportes y exportación'}];
 let granja=load('granja','');
 function accesoU(u,k){if(!u)return false;if(u.rol==='admin')return true;
  if(k==='pes')return accesoU(u,'pesP')||accesoU(u,'pesL');
@@ -2013,6 +2021,7 @@ function renderZ(){
  const v=pnum(zBuf);const fuera=v!=null&&v>0&&(v<R[0]||v>R[1]);
  $('zWarn').innerHTML=fuera?`<div class="palert">⚠️ ${v} kg parece raro para una ${ave.toLowerCase()}. ¿Revisaste el punto decimal? Toca “Anotar” otra vez para confirmar.</div>`:'';
  $('zPesos').innerHTML=j.pesos.map((x,i)=>`<button data-i="${i}" title="Toca para corregir"><small>${i+1}</small>${(+x).toFixed(3)}</button>`).join('');
+ requestAnimationFrame(()=>{const z=$('zPesos');z.scrollLeft=z.scrollWidth});
  $('zPesos').querySelectorAll('button').forEach(b=>b.onclick=()=>{const x=j.pesos.splice(+b.dataset.i,1)[0];zBuf=String(+(+x).toFixed(3));zConf=false;guardarZ();renderZ();toast('Corrige el peso y toca Anotar')});
  const n=j.pesos.length,pr=n?j.pesos.reduce((a,b)=>a+b,0)/n:null;
  $('zProm').textContent=n?`Jaula ${zJ+1}: ${n} ${n===1?ave.toLowerCase():ave.toLowerCase()+'s'} · promedio ${pr.toFixed(3)} kg`:'';
@@ -2819,7 +2828,8 @@ $('asXlsx').onclick=()=>{const f=asF,P=asPers(),L=asLabs(f);
 /* ---------- INSPECCIÓN DE ACTIVIDADES (Producción): galpón, hora, descripción y foto con marca de agua ---------- */
 let insp=load('insp',{}),inF=null,inN=null;
 function saveInsp(){store('insp',insp)}
-function inLista(f){return Object.values(insp[f]||{}).filter(x=>!x.del).sort((a,b)=>(a.h||'').localeCompare(b.h||'')||a.g-b.g)}
+function inGr(){return granja==='lev'?'lev':'prod'}function inGrN(){return inGr()==='lev'?'Levante':'Producción'}
+function inLista(f){return Object.values(insp[f]||{}).filter(x=>!x.del&&(x.gr||'prod')===inGr()).sort((a,b)=>(a.h||'').localeCompare(b.h||'')||a.g-b.g)}
 function inImg(blob){return new Promise((res,rej)=>{const u=URL.createObjectURL(blob),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);res(i)};i.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('No se pudo leer la foto'))};i.src=u})}
 function inCanvasBlob(c,q){return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('No se pudo crear la foto')),'image/jpeg',q))}
 // foto tal cual (reducida a 1600 px); la marca se pone al guardar, con los datos finales
@@ -2830,31 +2840,33 @@ function inLineas(ctx,t,ancho){const out=[];String(t||'').split(/\n/).forEach(pa
 async function inMarcar(blob,d){const im=await inImg(blob),c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);
  const W=c.width,H=c.height,s=Math.max(14,Math.round(Math.min(W,H)/24)),pad=Math.round(s*0.7),pw=Math.round(Math.min(W*0.62,Math.max(W*0.45,s*17)));
  x.font=`${Math.round(s*0.95)}px sans-serif`;const desc=inLineas(x,d.desc,pw-pad*2).slice(0,4);
- const filas=[{t:'GRANJA SANTA CLARITA · INSPECCIÓN',f:`bold ${Math.round(s*0.72)}px sans-serif`,c:'#ffd54f',h:s*0.95},{t:'GALPÓN '+d.g,f:`bold ${Math.round(s*1.6)}px sans-serif`,c:'#fff',h:s*1.75},{t:d.fecha+'  ·  '+d.h,f:`bold ${Math.round(s*1.05)}px sans-serif`,c:'#fff',h:s*1.35},...desc.map(t=>({t,f:`${Math.round(s*0.95)}px sans-serif`,c:'#fff',h:s*1.2})),{t:'Inspector: '+d.insp,f:`italic ${Math.round(s*0.8)}px sans-serif`,c:'#cfd8dc',h:s*1.15}];
+ const filas=[{t:'GRANJA '+(d.gr==='lev'?'LEVANTE':'PRODUCCIÓN')+' · INSPECCIÓN',f:`bold ${Math.round(s*0.72)}px sans-serif`,c:'#ffd54f',h:s*0.95},{t:'GALPÓN '+d.g,f:`bold ${Math.round(s*1.6)}px sans-serif`,c:'#fff',h:s*1.75},{t:d.fecha+'  ·  '+d.h,f:`bold ${Math.round(s*1.05)}px sans-serif`,c:'#fff',h:s*1.35},...desc.map(t=>({t,f:`${Math.round(s*0.95)}px sans-serif`,c:'#fff',h:s*1.2})),{t:'Inspector: '+d.insp,f:`italic ${Math.round(s*0.8)}px sans-serif`,c:'#cfd8dc',h:s*1.15}];
  const ph=filas.reduce((a,f)=>a+f.h,0)+pad*2,py=H-ph-pad;x.fillStyle='rgba(0,0,0,0.58)';x.fillRect(pad,py,pw,ph);x.fillStyle='#ffd54f';x.fillRect(pad,py,Math.max(4,Math.round(s*0.25)),ph);
  let y=py+pad;x.textBaseline='top';filas.forEach(f=>{x.font=f.f;x.fillStyle=f.c;x.fillText(f.t,pad*2.2,y,pw-pad*2.8);y+=f.h});
  return inCanvasBlob(c,0.82)}
 
 /* --- pantalla --- */
-function renderInsp(){if(!inF)inF=hoy();$('inFT').textContent=fechaLarga(inF);const L=inLista(inF),gs=[...new Set(L.map(x=>x.g))];
+function renderInsp(){if(!inF)inF=hoy();$('inTit').textContent='📋 Inspección de actividades · '+inGrN();$('inFT').textContent=fechaLarga(inF);const L=inLista(inF),gs=[...new Set(L.map(x=>x.g))];
  $('inRes').innerHTML=`<div><b>${L.length}</b><span>inspecciones</span></div><div><b>${gs.length}</b><span>galpones</span></div><div><b>${L.reduce((a,x)=>a+(x.media||[]).length,0)}</b><span>fotos</span></div>`;
  $('inLista').innerHTML=L.map(x=>`<button class="tbit insp" data-id="${x.id}"><span class="tbmi" data-mid="${(x.media[0]||{}).mid||''}">📷</span><span class="tbtx"><b>Galpón ${x.g} · ${x.h}</b><span>${esc(x.d||'')}</span><small>${esc(x.n||'')}${x.media.length>1?' · '+x.media.length+' fotos':''}</small></span></button>`).join('')||'<div class="card hint" style="text-align:center;font-size:17px">Sin inspecciones este día.</div>';
  $('inLista').querySelectorAll('.tbit').forEach(b=>b.onclick=()=>inVer(b.dataset.id));
  $('inLista').querySelectorAll('.tbmi[data-mid]').forEach(async s=>{if(!s.dataset.mid)return;const o=await tbMedGet(s.dataset.mid);if(o&&o.blob)s.innerHTML=`<img src="${URL.createObjectURL(o.blob)}" alt="">`});lzEstado()}
 $('inAnt').onclick=()=>{inF=lzMas(inF,-1);renderInsp()};$('inSig').onclick=()=>{inF=lzMas(inF,1);renderInsp()};
 
-function inNueva(){inN={g:null,fotos:[]};const gs=misGalpones(pGalpones());
+function inNueva(){inN={g:null,fotos:[]};const gs=misGalpones(inGr()==='lev'?lGalpones():pGalpones());$('inNT').textContent='NUEVA INSPECCIÓN · '+inGrN().toUpperCase();
  $('inNG').innerHTML=gs.map(g=>`<button data-g="${g}">${g}</button>`).join('');$('inNG').querySelectorAll('button').forEach(b=>b.onclick=()=>{inN.g=+b.dataset.g;$('inNG').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
- $('inNH').value=lzAhora();$('inND').value='';$('inNM').innerHTML='';$('inNErr').textContent='';$('inNuevo').classList.remove('hidden')}
+ $('inNH').textContent=lzAhora();clearInterval(inN.tmr);inN.tmr=setInterval(()=>{if($('inNH'))$('inNH').textContent=lzAhora()},15000);$('inND').value='';$('inNM').innerHTML='';$('inNErr').textContent='';$('inNuevo').classList.remove('hidden')}
 function inPintaFotos(){$('inNM').innerHTML=inN.fotos.map((b,i)=>`<div class="tbth"><img src="${URL.createObjectURL(b)}" alt=""><button data-i="${i}" aria-label="Quitar">✖</button></div>`).join('');$('inNM').querySelectorAll('button').forEach(b=>b.onclick=()=>{inN.fotos.splice(+b.dataset.i,1);inPintaFotos()})}
 $('inNFoto').onclick=async()=>{if(inN.fotos.length>=3)return toast('Máximo 3 fotos por inspección');const b=await inPedirFoto();if(b){inN.fotos.push(b);inPintaFotos()}};
-$('inNX').onclick=()=>{$('inNuevo').classList.add('hidden');inN=null};
-$('inNOk').onclick=async()=>{const E=$('inNErr'),h=$('inNH').value,d=$('inND').value.trim();
- if(!inN.g)return E.textContent='Elige el galpón';if(!h)return E.textContent='Indica la hora';if(!d)return E.textContent='Escribe una descripción breve del trabajo';if(!inN.fotos.length)return E.textContent='Toma la foto del trabajo';
+$('inNX').onclick=()=>{if(inN)clearInterval(inN.tmr);$('inNuevo').classList.add('hidden');inN=null};
+$('inNOk').onclick=async()=>{const E=$('inNErr'),d=$('inND').value.trim();
+ if(!inN.g)return E.textContent='Elige el galpón';if(!d)return E.textContent='Escribe una descripción breve del trabajo';if(!inN.fotos.length)return E.textContent='Toma la foto del trabajo';
  $('inNOk').disabled=true;$('inNOk').textContent='Poniendo marca de agua…';
- try{const f=inF||hoy(),id=tbId(),media=[];for(const b of inN.fotos){const m=await inMarcar(b,{g:inN.g,fecha:fmtF(f),h,desc:d,insp:cur.nombre});const mid=tbId();await IDB.set('tm|'+mid,{tipo:'foto',mime:'image/jpeg',blob:m});media.push({mid,tipo:'foto',mime:'image/jpeg'})}
-  const x={id,f,g:inN.g,h,d,media,u:cur.u,n:cur.nombre,ts:new Date().toISOString(),upd:new Date().toISOString()};insp[f]=insp[f]||{};insp[f][id]=x;saveInsp();
-  lzEncolar({op:'insp',k:'i|'+id,x});tbEncolarMedia(media,id);$('inNuevo').classList.add('hidden');inN=null;exito('Inspección guardada');renderInsp()}
+ // fecha y hora reales del momento en que se registra (no editables)
+ const f=hoy(),h=lzAhora();clearInterval(inN.tmr);
+ try{const id=tbId(),media=[];for(const b of inN.fotos){const m=await inMarcar(b,{gr:inGr(),g:inN.g,fecha:fmtF(f),h,desc:d,insp:cur.nombre});const mid=tbId();await IDB.set('tm|'+mid,{tipo:'foto',mime:'image/jpeg',blob:m});media.push({mid,tipo:'foto',mime:'image/jpeg'})}
+  const x={id,f,gr:inGr(),g:inN.g,h,d,media,u:cur.u,n:cur.nombre,ts:new Date().toISOString(),upd:new Date().toISOString()};insp[f]=insp[f]||{};insp[f][id]=x;saveInsp();
+  lzEncolar({op:'insp',k:'i|'+id,x});tbEncolarMedia(media,id);$('inNuevo').classList.add('hidden');inN=null;inF=f;exito('Inspección guardada a las '+h);renderInsp()}
  catch(e){E.textContent='No se pudo guardar: '+e.message}finally{$('inNOk').disabled=false;$('inNOk').textContent='✔ Guardar inspección'}};
 $('inNuevoBtn').onclick=inNueva;
 
@@ -2862,7 +2874,7 @@ function inVer(id){const x=(insp[inF]||{})[id];if(!x)return;$('inVT').textConten
  $('inVB').innerHTML=`<div class="card"><div class="tbdesc">${esc(x.d)}</div><div id="inVM"></div></div>`;
  $('inVF').innerHTML=`<div class="row"><button class="btn" id="inVSh">📤 Compartir foto</button>${isAdmin()?'<button class="btn sm danger" id="inVDel">🗑 Eliminar</button>':''}</div>`;
  tbMediaHtml(x.media,$('inVM'));
- $('inVSh').onclick=async()=>{const fs=[];for(const m of x.media){const o=await tbMedGet(m.mid);if(o)fs.push(new File([o.blob],`Galpon${x.g}_${x.f}_${x.h.replace(':','')}.jpg`,{type:'image/jpeg'}))}inCompartir(fs,`Inspección galpón ${x.g} · ${fmtF(x.f)} ${x.h}\n${x.d}`)};
+ $('inVSh').onclick=async()=>{const fs=[];for(const m of x.media){const o=await tbMedGet(m.mid);if(o)fs.push(new File([o.blob],`Galpon${x.g}_${x.f}_${x.h.replace(':','')}.jpg`,{type:'image/jpeg'}))}inCompartir(fs,`Inspección Granja ${(x.gr||'prod')==='lev'?'Levante':'Producción'} · galpón ${x.g} · ${fmtF(x.f)} ${x.h}\n${x.d}`)};
  if(isAdmin())$('inVDel').onclick=()=>confirmarBorrado('Eliminar inspección','Se eliminará la inspección del <b>galpón '+x.g+'</b> de las '+x.h+' con sus fotos.',()=>{x.del=1;x.upd=new Date().toISOString();saveInsp();lzEncolar({op:'insp',k:'i|'+x.id,x});$('inVer').classList.add('hidden');toast('Inspección eliminada');renderInsp()});
  $('inVer').classList.remove('hidden')}
 $('inVX').onclick=()=>$('inVer').classList.add('hidden');
@@ -2904,8 +2916,8 @@ async function inPdf(f){const L=inLista(f);if(!L.length)throw new Error('No hay 
  return new Blob(parts,{type:'application/pdf'})}
 // Fotos del día (con su marca de agua) como imágenes para WhatsApp; de 30 en 30 porque es lo que acepta un envío
 let inEnv={f:null,ix:0};
-async function inFotosDia(f){const out=[];for(const x of inLista(f))for(let k=0;k<x.media.length;k++){const o=await tbMedGet(x.media[k].mid);if(o)out.push(new File([o.blob],`G${x.g}_${f}_${x.h.replace(':','')}${x.media.length>1?'_'+(k+1):''}.jpg`,{type:'image/jpeg'}))}return out}
-function inEnvTxt(){const L=inLista(inF),gs=[...new Set(L.map(x=>x.g))].sort((a,b)=>a-b);return`📋 Inspección de actividades · ${fmtF(inF)}\nGalpones supervisados (${gs.length}): ${gs.join(', ')}\n`+L.map(x=>`• G${x.g} ${x.h} – ${x.d}`).join('\n')}
+async function inFotosDia(f){const out=[];for(const x of inLista(f))for(let k=0;k<x.media.length;k++){const o=await tbMedGet(x.media[k].mid);if(o)out.push(new File([o.blob],`${inGr()==='lev'?'LEV_':''}G${x.g}_${f}_${x.h.replace(':','')}${x.media.length>1?'_'+(k+1):''}.jpg`,{type:'image/jpeg'}))}return out}
+function inEnvTxt(){const L=inLista(inF),gs=[...new Set(L.map(x=>x.g))].sort((a,b)=>a-b);return`📋 Inspección de actividades · Granja ${inGrN()} · ${fmtF(inF)}\nGalpones supervisados (${gs.length}): ${gs.join(', ')}\n`+L.map(x=>`• G${x.g} ${x.h} – ${x.d}`).join('\n')}
 $('inPdf').onclick=async()=>{const b=$('inPdf'),t=b.textContent;b.disabled=true;b.textContent='Preparando fotos…';
  try{const fs=await inFotosDia(inF);if(!fs.length)throw new Error('No hay fotos de inspección este día');if(inEnv.f!==inF||inEnv.ix>=fs.length)inEnv={f:inF,ix:0};
   const parte=fs.slice(inEnv.ix,inEnv.ix+30),desde=inEnv.ix+1;await inCompartir(parte,inEnv.ix?'':inEnvTxt());inEnv.ix+=parte.length;
@@ -2957,7 +2969,7 @@ $('agNOk').onclick=async()=>{const C=agCfg(),cl=pnum($('agNCl').value),ac=pnum($
  if(cl==null&&ac==null)return E.textContent='Indica la cantidad de '+C.cl.n.toLowerCase()+' y de '+C.ac.n.toLowerCase();
  $('agNOk').disabled=true;$('agNOk').textContent='Guardando…';
  try{const f=hoy(),id=tbId(),mid=tbId();
-  const m=await wmMarcar(agN.foto,'GRANJA SANTA CLARITA · TRATAMIENTO DE AGUA','💧 '+C.tanque.toUpperCase(),fmtF(f)+'  ·  '+agN.h,[`${C.cl.n}: ${cl==null?'—':cl+' '+C.cl.u}`,`${C.ac.n}: ${ac==null?'—':ac+' '+C.ac.u}`],'Registró: '+cur.nombre+(agN.L&&agN.L.la?'  ·  '+agN.L.la.toFixed(5)+', '+agN.L.lo.toFixed(5):''));
+  const m=await wmMarcar(agN.foto,'GRANJA PRODUCCIÓN · TRATAMIENTO DE AGUA','💧 '+C.tanque.toUpperCase(),fmtF(f)+'  ·  '+agN.h,[`${C.cl.n}: ${cl==null?'—':cl+' '+C.cl.u}`,`${C.ac.n}: ${ac==null?'—':ac+' '+C.ac.u}`],'Registró: '+cur.nombre+(agN.L&&agN.L.la?'  ·  '+agN.L.la.toFixed(5)+', '+agN.L.lo.toFixed(5):''));
   await IDB.set('tm|'+mid,{tipo:'foto',mime:'image/jpeg',blob:m});const media=[{mid,tipo:'foto',mime:'image/jpeg'}];
   const x={id,f,h:agN.h,tq:C.tanque,cl,clu:C.cl.u,ac,acu:C.ac.u,cln:C.cl.n,acn:C.ac.n,L:agN.L,media,u:cur.u,n:cur.nombre,ts:new Date().toISOString(),upd:new Date().toISOString()};
   agua[f]=agua[f]||{};agua[f][id]=x;saveAgua();lzEncolar({op:'agua',k:'w|'+id,x});tbEncolarMedia(media,id);
