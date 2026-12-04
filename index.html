@@ -800,7 +800,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Aplicativo Granja v7.5 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Aplicativo Granja v7.6 · Kevin Mendoza Astocaza</div>
 </section>
 
 </main>
@@ -2224,7 +2224,7 @@ $('bkDel').onclick=e=>twoTap(e.target,()=>{regs=[];saveRegs();toast('Registros b
 let cola=load('cola',[]),sincronizando=false,syncErr='';
 function encolar(op){if(op.op==='up'&&op.r){cola=cola.filter(o=>!(o.op==='up'&&o.r&&o.r.id===op.r.id))}if(op.op==='pes'){cola=cola.filter(o=>!(o.op==='pes'&&o.p&&o.p.id===op.p.id))}if(op.op==='prod'||op.op==='lev'){cola=cola.filter(o=>!(o.op===op.op&&o.fila&&o.fila.clave===op.fila.clave))}cola.push(op);store('cola',cola);sincronizar()}
 async function gsPost(body,modo){const txt=JSON.stringify(Object.assign({key:cfg.gsKey||''},body));let r,e1;const U=limpiarUrl(cfg.gsUrl);
- if(modo!=='get'){try{r=await fetch(U,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:txt,redirect:'follow',credentials:'omit',cache:'no-store'})}catch(e){e1=e}}
+ if(modo!=='get'){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),90000);try{r=await fetch(U,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:txt,redirect:'follow',credentials:'omit',cache:'no-store',signal:ac.signal})}catch(e){if(e.name==='AbortError')throw new Error('La hoja tardó demasiado en responder; se reintentará');e1=e}finally{clearTimeout(tm)}}
  if(!r){if(modo==='post')throw e1||new Error('Failed to fetch');if(txt.length>6000)throw new Error('Failed to fetch (envío por POST)');try{r=await fetch(U+'?d='+encodeURIComponent(txt),{redirect:'follow',credentials:'omit',cache:'no-store'})}catch(e2){throw new Error('Failed to fetch (POST y GET)')}}
  const t=await r.text();let j;try{j=JSON.parse(t)}catch(e){throw new Error(/<title>([^<]*)/i.test(t)?'Google respondió: '+t.match(/<title>([^<]*)/i)[1]:'Respuesta no válida del servidor')}
  if(!j.ok)throw new Error(j.error||'Error del servidor');return j}
