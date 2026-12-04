@@ -798,7 +798,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Granja Santa Clarita v6.8 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Granja Santa Clarita v6.9 · Kevin Mendoza Astocaza</div>
 </section>
 
 </main>
@@ -2251,11 +2251,12 @@ $('gsDiag').onclick=async()=>{const R=$('gsDiagRes');const linea=(ok,t,ayuda)=>`
   if(d.clave&&d.lectura)h+='<div class="palert" style="background:#e3f4e8;border-color:#9fd3b0;color:#15652f">✔ Todo listo. Si aún no lee una foto, toma otra con buena luz y la hoja completa.</div>';
  }catch(e){h+=linea(false,'No se pudo conectar: '+esc(e.message),e.message==='Clave incorrecta'?'La clave escrita aquí no es igual a la de la línea <b>const CLAVE</b> del código.':'Revisa que la URL termine en <b>/exec</b>, que la implementación tenga acceso para <b>Cualquier usuario</b> y que haya internet.')}
  R.innerHTML=h};
-$('gsProbar').onclick=async()=>{cfg.gsUrl=$('gsUrl').value.trim();cfg.gsKey=$('gsKey').value.trim();saveCfg();
+function limpiarUrl(u){u=String(u||'').trim().replace(/\s+/g,'');u=u.replace(/(\/macros\/s)\/+/,'$1/').replace(/([^:])\/{2,}/g,'$1/');const m=u.match(/^(https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec)/);return m?m[1]:u}
+$('gsProbar').onclick=async()=>{const lu=limpiarUrl($('gsUrl').value);$('gsUrl').value=lu;cfg.gsUrl=lu;cfg.gsKey=$('gsKey').value.trim();saveCfg();
  if(!cfg.gsUrl){updSync();$('gsEstado').textContent='Conexión con Drive desactivada';return}
  $('gsEstado').textContent='Probando…';
  try{const j=await gsPost({action:'ping'});$('gsEstado').textContent='✔ Conectado a la hoja “'+j.hoja+'”'+(!j.version||j.version<VERSION_HOJA?' · ⚠️ su código está desactualizado: pega el último Codigo_AppsScript.gs y publica una Nueva versión':'');if(j.url){const l=document.createElement('a');l.href=j.url;l.target='_blank';l.rel='noopener';l.textContent=' · Abrir la hoja';$('gsEstado').appendChild(l)}sincronizar()}
- catch(e){$('gsEstado').textContent='✖ No se pudo conectar: '+e.message}};
+ catch(e){const ff=/fetch|network|load failed/i.test(e.message);$('gsEstado').innerHTML='✖ No se pudo conectar: '+esc(e.message)+(ff?`<div class="hint" style="margin-top:6px;text-align:left">Revisa en este orden:<br>1) La URL termina en <b>/exec</b> y tiene una sola barra en <b>…/macros/s/AKfy…/exec</b>.<br>2) En Apps Script, ejecuta una vez la función <b>autorizar</b> y acepta los permisos.<br>3) La implementación es <b>Aplicación web</b>, ejecutar como <b>Yo</b>, acceso <b>Cualquier usuario</b>, y publicaste una <b>Nueva versión</b>.<br>4) El celular tiene internet.</div>`:'')}};
 $('gsSubir').onclick=e=>twoTap(e.target,()=>{const ids=new Set(cola.filter(o=>o.op==='up').map(o=>o.r.id));regs.forEach(r=>{if(!ids.has(r.id))cola.push({op:'up',r})});Object.keys(prod).forEach(f=>Object.keys(prod[f].g||{}).forEach(g=>cola.push({op:'prod',fila:filaBD(f,+g)})));Object.keys(lev).forEach(f=>Object.keys(lev[f].g||{}).forEach(g=>cola.push({op:'lev',fila:filaLev(f,+g)})));pes.forEach(p=>cola.push({op:'pes',p}));store('cola',cola);toast('Subiendo todo a Drive…');sincronizar()},'¿Subir todos?');
 $('gsBajar').onclick=async()=>{if(!cfg.gsUrl){toast('Primero configura la URL');return}$('gsEstado').textContent='Descargando…';
  try{await sincronizar();const j=await gsPost({action:'list'});const loc=new Map(regs.map(r=>[r.id,r]));let n=0,u=0;
@@ -3313,7 +3314,7 @@ $('lgBtn').onclick=async()=>{let u=findU($('lgU').value);const p=$('lgP').value;
  entrar(u)};
 $('lgP').onkeydown=e=>{if(e.key==='Enter')$('lgBtn').click()};
 $('lgU').onkeydown=e=>{if(e.key==='Enter')$('lgP').focus()};
-$('cnBtn').onclick=async()=>{const u=$('cnUrl').value.trim(),k=$('cnKey').value.trim();if(!/^https:\/\/script\.google\.com\/.+\/exec/.test(u)){$('cnErr').textContent='La URL debe terminar en /exec';return}
+$('cnBtn').onclick=async()=>{const u=limpiarUrl($('cnUrl').value),k=$('cnKey').value.trim();if(!/^https:\/\/script\.google\.com\/.+\/exec/.test(u)){$('cnErr').textContent='La URL debe terminar en /exec';return}
  cfg.gsUrl=u;cfg.gsKey=k;store('cfg',cfg);$('cnErr').textContent='Conectando…';try{const j=await gsPost({action:'getCompartida'});if(!compAplicar(j)||!cfg.usuarios.length){$('cnErr').textContent='Conectado, pero la hoja aún no tiene usuarios. El administrador debe abrir la app con la versión nueva.';return}$('cnErr').textContent='';toast('✔ Conectado: ingresa con tu usuario');showLogin()}catch(e){$('cnErr').textContent='No se pudo conectar: '+e.message}};
 $('suBtn').onclick=async()=>{const u=$('suU').value.trim().toLowerCase(),n=$('suN').value.trim(),p=$('suP').value;
  if(!/^[a-z0-9._-]{3,20}$/.test(u)){$('suErr').textContent='Usuario: 3 a 20 letras o números, sin espacios';return}
