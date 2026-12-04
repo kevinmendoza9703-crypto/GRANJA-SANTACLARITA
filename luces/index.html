@@ -705,11 +705,29 @@ function denied(what){
   const ov=modal(`<h2>🔒 Solo administrador</h2><div class="note" style="margin-bottom:12px">${what}</div><button class="btn full" id="dl">Ingresar como administrador</button><button class="btn alt full" style="margin-top:8px" id="dc">Cerrar</button>`);
   ov.querySelector('#dc').onclick=()=>ov.remove();ov.querySelector('#dl').onclick=()=>{ov.remove();loginModal();};
 }
+// administrador de la app principal (Aplicativo Granja) abierto en este mismo celular
+function granjaAdmin(){try{const u=JSON.parse(localStorage.getItem('mortgalpon_ses')||'""'),c=JSON.parse(localStorage.getItem('mortgalpon_cfg')||'null');if(!u||!c||!Array.isArray(c.usuarios))return null;const x=c.usuarios.find(y=>y.u===u);return x&&x.activo!==false&&x.rol==='admin'?x:null}catch(e){return null}}
+function resetModal(){const g=granjaAdmin();if(!g)return;
+  const ov=modal(`<h2>🔑 Nueva contraseña</h2><div class="note" style="margin-bottom:8px">Como eres administrador en <b>Aplicativo Granja</b> (${esc(g.nombre||g.u)}), puedes poner una contraseña nueva para el administrador de luces <b>${esc(getAdmin().user)}</b>.</div>
+    <label class="f">Nueva contraseña (mínimo 6 caracteres)</label><input type="password" id="r1" autocomplete="new-password">
+    <label class="f">Repetir nueva contraseña</label><input type="password" id="r2" autocomplete="new-password">
+    <div id="rm" class="note" style="color:var(--bad);min-height:18px;margin-top:6px"></div>
+    <div class="row2" style="margin-top:8px"><button class="btn ok" id="rsv">Guardar</button><button class="btn alt" id="rcn">Cancelar</button></div>`);
+  ov.querySelector('#rcn').onclick=()=>ov.remove();
+  ov.querySelector('#rsv').onclick=()=>{const a=getAdmin(),p1=ov.querySelector('#r1').value,p2=ov.querySelector('#r2').value,m=ov.querySelector('#rm');
+    if(p1.length<6){m.textContent='La contraseña debe tener al menos 6 caracteres.';return;}
+    if(p1!==p2){m.textContent='Las contraseñas no coinciden.';return;}
+    const salt=Math.random().toString(36).slice(2,10);
+    try{localStorage.setItem(AKEY,JSON.stringify({user:a.user,salt,hash:C.hashPw(a.user,p1,salt)}));localStorage.removeItem(LKEY);}catch(e){m.textContent='No se pudo guardar.';return;}
+    setAdmin(true);ov.remove();toast('Contraseña cambiada · sesión de administrador iniciada');render(true);};
+  setTimeout(()=>ov.querySelector('#r1').focus(),50);
+}
 function loginModal(){
   const ov=modal(`<h2>🔒 Ingreso de administrador</h2><label class="f">Usuario</label><input type="text" id="lu" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
     <label class="f">Contraseña</label><input type="password" id="lp" autocomplete="current-password">
     <div id="lm" class="note" style="color:var(--bad);min-height:18px;margin-top:6px"></div>
-    <div class="row2" style="margin-top:8px"><button class="btn ok" id="lgo">Ingresar</button><button class="btn alt" id="lcan">Cancelar</button></div>`);
+    <div class="row2" style="margin-top:8px"><button class="btn ok" id="lgo">Ingresar</button><button class="btn alt" id="lcan">Cancelar</button></div>${granjaAdmin()?'<button class="btn alt full" style="margin-top:10px" id="lrst">🔑 Olvidé mi contraseña</button>':''}`);
+  {const b=ov.querySelector('#lrst');if(b)b.onclick=()=>{ov.remove();resetModal();};}
   const go=()=>{const r=tryLogin(ov.querySelector('#lu').value,ov.querySelector('#lp').value);
     if(r.ok){ov.remove();toast('Sesión de administrador iniciada');render(true);}else{ov.querySelector('#lm').textContent=r.msg;ov.querySelector('#lp').value='';}};
   ov.querySelector('#lgo').onclick=go;ov.querySelector('#lcan').onclick=()=>ov.remove();
