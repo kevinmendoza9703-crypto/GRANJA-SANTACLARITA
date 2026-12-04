@@ -798,7 +798,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Granja Santa Clarita v7.0 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Granja Santa Clarita v7.1 · Kevin Mendoza Astocaza</div>
 </section>
 
 </main>
@@ -2177,7 +2177,7 @@ $('lXlsx').onclick=()=>{const f=$('lFecha').value||hoy();const gs=lGalpones().fi
 /* ---------- ajustes ---------- */
 function renderAju(){
  renderUsers();
- $('gsUrl').value=cfg.gsUrl||'';$('gsKey').value=cfg.gsKey||'';updSync();
+ if(document.activeElement!==$('gsUrl'))$('gsUrl').value=cfg.gsUrl||'';if(document.activeElement!==$('gsKey'))$('gsKey').value=cfg.gsKey||'';updSync();
  $('cGal').value=cfg.galpones;$('cTts').checked=!!cfg.tts;$('cAuto').checked=!!cfg.auto;$('cVel').value=String(cfg.vel||0.95);
  $('cAves').innerHTML=galList().map(g=>`<div>G-${g}<input inputmode="numeric" data-g="${g}" value="${cfg.aves[g]||''}" placeholder="aves"></div>`).join('');
  $('cAves').querySelectorAll('input').forEach(i=>i.onchange=()=>{const v=parseInt(i.value)||0;if(v)cfg.aves[i.dataset.g]=v;else delete cfg.aves[i.dataset.g];saveCfg()});
@@ -2219,8 +2219,8 @@ $('bkDel').onclick=e=>twoTap(e.target,()=>{regs=[];saveRegs();toast('Registros b
 let cola=load('cola',[]),sincronizando=false,syncErr='';
 function encolar(op){if(op.op==='up'&&op.r){cola=cola.filter(o=>!(o.op==='up'&&o.r&&o.r.id===op.r.id))}if(op.op==='pes'){cola=cola.filter(o=>!(o.op==='pes'&&o.p&&o.p.id===op.p.id))}if(op.op==='prod'||op.op==='lev'){cola=cola.filter(o=>!(o.op===op.op&&o.fila&&o.fila.clave===op.fila.clave))}cola.push(op);store('cola',cola);sincronizar()}
 async function gsPost(body){const txt=JSON.stringify(Object.assign({key:cfg.gsKey||''},body));let r,e1;
- try{r=await fetch(cfg.gsUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:txt,redirect:'follow',credentials:'omit',cache:'no-store'})}catch(e){e1=e}
- if(!r){if(txt.length>6000)throw e1;try{r=await fetch(cfg.gsUrl+'?d='+encodeURIComponent(txt),{redirect:'follow',credentials:'omit',cache:'no-store'})}catch(e2){throw new Error('Failed to fetch (POST y GET)')}}
+ const U=limpiarUrl(cfg.gsUrl);try{r=await fetch(U,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:txt,redirect:'follow',credentials:'omit',cache:'no-store'})}catch(e){e1=e}
+ if(!r){if(txt.length>6000)throw e1;try{r=await fetch(U+'?d='+encodeURIComponent(txt),{redirect:'follow',credentials:'omit',cache:'no-store'})}catch(e2){throw new Error('Failed to fetch (POST y GET)')}}
  const t=await r.text();let j;try{j=JSON.parse(t)}catch(e){throw new Error(/<title>([^<]*)/i.test(t)?'Google respondió: '+t.match(/<title>([^<]*)/i)[1]:'Respuesta no válida del servidor')}
  if(!j.ok)throw new Error(j.error||'Error del servidor');return j}
 async function sincronizar(){
@@ -2243,7 +2243,7 @@ window.addEventListener('online',sincronizar);setInterval(sincronizar,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sincronizar()});
 const VERSION_HOJA='5.0';
 $('gsDiag').onclick=async()=>{const R=$('gsDiagRes');const linea=(ok,t,ayuda)=>`<div class="ftot ${ok?'':'bad'}"><span>${ok?'✅':'❌'} ${t}</span></div>${!ok&&ayuda?`<div class="hint" style="font-size:15px;margin:4px 0 8px">${ayuda}</div>`:''}`;
- cfg.gsUrl=$('gsUrl').value.trim();cfg.gsKey=$('gsKey').value.trim();saveCfg();
+ cfg.gsUrl=limpiarUrl($('gsUrl').value);$('gsUrl').value=cfg.gsUrl;cfg.gsKey=$('gsKey').value.trim();saveCfg();
  if(!cfg.gsUrl){R.innerHTML=linea(false,'Falta la URL de la hoja','Pega la URL que termina en /exec (Apps Script → Implementar).');return}
  R.innerHTML='<div class="hint">Probando… puede tardar unos segundos.</div>';let h='';
  try{const j=await gsPost({action:'ping'});h+=linea(true,'Conexión con la hoja “'+esc(j.hoja)+'”');
@@ -2256,6 +2256,8 @@ $('gsDiag').onclick=async()=>{const R=$('gsDiagRes');const linea=(ok,t,ayuda)=>`
  }catch(e){h+=linea(false,'No se pudo conectar: '+esc(e.message),e.message==='Clave incorrecta'?'La clave escrita aquí no es igual a la de la línea <b>const CLAVE</b> del código.':'Revisa que la URL termine en <b>/exec</b>, que la implementación tenga acceso para <b>Cualquier usuario</b> y que haya internet.')}
  R.innerHTML=h};
 function limpiarUrl(u){u=String(u||'').trim().replace(/\s+/g,'');u=u.replace(/(\/macros\/s)\/+/,'$1/').replace(/([^:])\/{2,}/g,'$1/');const m=u.match(/^(https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec)/);return m?m[1]:u}
+$('gsUrl').addEventListener('change',()=>{const v=limpiarUrl($('gsUrl').value);$('gsUrl').value=v;cfg.gsUrl=v;saveCfg()});$('gsKey').addEventListener('change',()=>{cfg.gsKey=$('gsKey').value.trim();saveCfg()});
+if(cfg.gsUrl&&limpiarUrl(cfg.gsUrl)!==cfg.gsUrl){cfg.gsUrl=limpiarUrl(cfg.gsUrl);store('cfg',cfg)}
 $('gsProbar').onclick=async()=>{const lu=limpiarUrl($('gsUrl').value);$('gsUrl').value=lu;cfg.gsUrl=lu;cfg.gsKey=$('gsKey').value.trim();saveCfg();
  if(!cfg.gsUrl){updSync();$('gsEstado').textContent='Conexión con Drive desactivada';return}
  $('gsEstado').textContent='Probando…';
