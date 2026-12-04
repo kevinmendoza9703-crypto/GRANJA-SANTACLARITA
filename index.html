@@ -800,7 +800,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Aplicativo Granja v7.6 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Aplicativo Granja v7.7 · Kevin Mendoza Astocaza</div>
 </section>
 
 </main>
@@ -934,7 +934,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
 /* ---------- almacenamiento ---------- */
 const LS='mortgalpon_';const mem={};
 function load(k,d){try{const v=localStorage.getItem(LS+k);return v?JSON.parse(v):(k in mem?mem[k]:d)}catch(e){return k in mem?mem[k]:d}}
-function store(k,v){mem[k]=v;try{localStorage.setItem(LS+k,JSON.stringify(v))}catch(e){}if(k==='cola'||k==='colaT'||k==='colaL'){try{autoSubir()}catch(e){}}}
+function store(k,v){mem[k]=v;try{localStorage.setItem(LS+k,JSON.stringify(v))}catch(e){}if(k==='cola'||k==='colaT'||k==='colaL'){try{setTimeout(pintaSync,0)}catch(e){}}}
 
 const DEF_CAUSAS=[
  {c:'PCJ',n:'Picaje',s:'picaje, picoteo, picada, picadas, canibalismo'},
@@ -2232,7 +2232,7 @@ async function sincronizar(){
  if(!cfg.gsUrl||sincronizando||!cola.length){updSync();return}
  if(navigator.onLine===false){syncErr='';updSync();return}
  sincronizando=true;updSync();let seguir=false;
- try{const lote=cola.slice(0,40);await gsPost({ops:lote});cola.splice(0,lote.length);store('cola',cola);syncErr='';seguir=cola.length>0}
+ try{const lote=cola.slice(0,20);await gsPost({ops:lote});cola.splice(0,lote.length);store('cola',cola);syncErr='';seguir=cola.length>0}
  catch(e){syncErr=(e.message||'sin conexión')+' ('+new Date().toTimeString().slice(0,5)+')'}
  sincronizando=false;updSync();if(seguir)sincronizar();
 }
@@ -2242,6 +2242,7 @@ function updSync(){
  if(cola.length&&syncErr){c.className='sync err';c.textContent='☁️ '+cola.length+' registro(s) por subir a Drive · se reintentará'}
  else if(cola.length){c.className='sync pen';c.textContent=sincronizando?'☁️ Subiendo a Drive…':'☁️ '+cola.length+' registro(s) esperando internet'}
  else{c.className='sync ok';c.textContent='☁️ Todo guardado en Drive'}
+try{if(!sincronizando&&!syncErr&&!cola.length)auto.ok=new Date().toTimeString().slice(0,5);auto.err=syncErr||'';pintaSync()}catch(e){}
  const g=$('gsEstado');if(g&&syncErr&&!/Prueba \d/.test(g.textContent))g.textContent='Último error: '+syncErr;
 }
 window.addEventListener('online',sincronizar);setInterval(sincronizar,60000);
@@ -2289,7 +2290,7 @@ $('gsBajar').onclick=async()=>{if(!cfg.gsUrl){toast('Primero configura la URL');
 let auto={on:false,t:null,ult:'',ok:'',err:'',vueltas:0};
 function autoPend(){return(cola?cola.length:0)+(typeof colaT!=='undefined'?colaT.length:0)+(typeof colaL!=='undefined'?colaL.length:0)}
 function pintaSync(){const e=$('hdrSync');if(!e)return;if(!cfg.gsUrl||!cur){e.classList.add('hidden');return}e.classList.remove('hidden');const n=autoPend();
- e.textContent=navigator.onLine===false?'⚪ Sin internet'+(n?' · '+n+' por subir':''):auto.on?'🔄 Sincronizando…':auto.err&&n?'🟠 '+n+' por subir · reintentando':n?'🟡 '+n+' por subir':auto.ok?'🟢 Sincronizado '+auto.ok:'🟡 Conectando…'}
+ e.textContent=navigator.onLine===false?'⚪ Sin internet'+(n?' · '+n+' por subir':''):auto.on||sincronizando?'🔄 Sincronizando…':auto.err&&n?'🟠 '+n+' por subir · reintentando':n?'🟡 '+n+' por subir':auto.ok?'🟢 Sincronizado '+auto.ok:'🟡 Conectando…'}
 function autoSubir(){clearTimeout(auto.t);auto.t=setTimeout(()=>syncTodo(false),1500);setTimeout(pintaSync,0)}
 async function syncTodo(forzar){if(!cfg.gsUrl||!cur||navigator.onLine===false){pintaSync();return}if(auto.on)return;auto.on=true;pintaSync();
  try{await sincronizar();await sincTrab();await lzSinc();
@@ -2300,9 +2301,7 @@ async function syncTodo(forzar){if(!cfg.gsUrl||!cur||navigator.onLine===false){p
   auto.vueltas++;auto.err=syncErr||tbErr||lzErr||'';if(!auto.err||!autoPend())auto.ok=new Date().toTimeString().slice(0,5)}
  catch(e){auto.err=e.message||'error'}finally{auto.on=false;pintaSync()}}
 $('hdrSync').onclick=()=>{toast('Sincronizando…');syncTodo(true)};
-setInterval(()=>{if(!document.hidden)syncTodo(false)},15000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncTodo(false)});
-window.addEventListener('online',()=>syncTodo(true));window.addEventListener('offline',pintaSync);
+window.addEventListener('online',pintaSync);window.addEventListener('offline',pintaSync);setInterval(pintaSync,30000);
 
 /* ---------- TRABAJOS EN CURSO (Levante): observaciones por galpón, zona y jaula ---------- */
 const TB_ZL=['A','B','C','D','E','F','G','H'],TB_ZP=['Tanque','Medio','Fondo'],TB_MAXV=5,TB_MAXA=60;
@@ -3336,7 +3335,7 @@ async function iniciarSesion(){if(await compConectarDesdeEnlace())return;
 function entrar(u,silencioso){cur=u;store('ses',u.u);$('login').classList.add('hidden');$('lgP').value='';$('lgU').value='';aplicarPermisos();if(!silencioso)toast('Bienvenido, '+u.nombre);
  if(location.hash==='#prod'){history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>{try{elegirGranja('prod');irA('gra')}catch(e){}},50)}
  setTimeout(()=>{try{if(isAdmin()&&cfg.gsUrl){lzDesdeV7();lzCalendario()}}catch(e){}},4000);
- setTimeout(()=>{try{compRevisar()}catch(e){}},2500);setTimeout(()=>{try{syncTodo(true)}catch(e){}},800)}
+ setTimeout(()=>{try{compRevisar()}catch(e){}},2500);setTimeout(()=>{try{pintaSync()}catch(e){}},800)}
 function salir(){cerrarConf();if(nec)necCerrar(false);if(pv)pvCerrar(false);cur=null;store('ses','');try{pintaSync()}catch(e){}form={galpon:null,counts:{},editId:null};pendientes=[];renderPend();TABS.forEach(t=>$('t-'+t).classList.add('hidden'));['pEd','lEd','zEd','zRes'].forEach(i=>$(i).classList.add('hidden'));document.querySelector('nav').innerHTML='';document.querySelector('nav').style.display='none';$('hdrSub').style.display='none';showLogin()}
 function aplicarPermisos(){
  $('uBox').classList.remove('hidden');$('uChip').textContent=cur.nombre.split(' ')[0]+(isAdmin()?' · Admin':'');ajNav();$('fUser').value=cur.nombre;
