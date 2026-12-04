@@ -326,6 +326,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
 .gband span{position:absolute;left:6px;top:-25px;background:#ff1744;color:#fff;font-weight:800;font-size:13px;padding:2px 8px;border-radius:8px;white-space:nowrap}.peguia.mini .gband span{top:4px}
 .gbtns{position:absolute;right:6px;bottom:6px;display:flex;gap:6px}.gbtns button{min-width:42px;height:42px;border-radius:10px;border:0;background:rgba(0,0,0,.62);color:#fff;font-size:18px;font-weight:800;padding:0 8px}
 .gutot{width:100%;border-collapse:collapse;margin-top:8px}.gutot th,.gutot td{padding:4px;border-bottom:1px solid var(--line);font-size:15px;text-align:center}.gutot th:first-child{text-align:left}.gutot input{min-height:42px;padding:4px;font-size:17px;text-align:center;width:100%}
+.sunuevo{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.sunuevo summary{font-weight:800;color:var(--mu);font-size:15px}
 .lgcon{background:#eef6f0;border:2px solid #9fd3b0;border-radius:14px;padding:12px;margin-bottom:6px}.lgcon>b{font-size:17px}
 .pauto{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:6px;margin-bottom:10px}.pauto div{background:#eef6f0;border:2px solid #9fd3b0;border-radius:12px;padding:6px 4px;text-align:center}.pauto span{display:block;font-size:12px;font-weight:800;color:#15652f}.pauto b{display:block;font-size:22px;line-height:1.2}.pauto small{display:block;font-size:10.5px;color:var(--mu);line-height:1.15}
 #pEd input.pcod{font-size:18px}
@@ -748,7 +749,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <div class="row" style="margin-top:10px"><button class="btn sm" id="gsProbar">Guardar y probar</button><button class="btn sm" id="gsSubir">Subir todo</button></div>
   <button class="btn sm w" id="gsBajar" style="margin-top:8px">⬇ Traer registros de todos los celulares</button>
   <button class="btn w adm" id="gsEnlace" style="margin-top:8px;background:#25d366;color:#fff;border-color:#25d366">🔗 Enlace para conectar otros celulares</button>
-  <button class="btn sm w" id="gsUsr" style="margin-top:8px">👥 Traer usuarios y configuración</button>
+  <div class="row" style="margin-top:8px"><button class="btn sm" id="gsUsr">👥 Traer usuarios</button><button class="btn sm adm" id="gsUsrUp">⬆ Subir usuarios a la hoja</button></div>
   <button class="btn sm w" id="gsDiag" style="margin-top:8px">🔍 Probar lectura de fotos</button>
   <div id="gsDiagRes"></div>
  </div>
@@ -797,7 +798,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Granja Santa Clarita v6.7 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Granja Santa Clarita v6.8 · Kevin Mendoza Astocaza</div>
 </section>
 
 </main>
@@ -913,13 +914,14 @@ tr.tot td{font-weight:900;background:#faf1ec}
    <label>URL de la hoja (termina en /exec)</label><input id="cnUrl" autocapitalize="none" placeholder="https://script.google.com/macros/s/.../exec">
    <label>Clave</label><input id="cnKey" autocapitalize="none"><div class="err" id="cnErr"></div>
    <button class="btn ok w" id="cnBtn">🔗 Conectar y traer usuarios</button></div>
-  <h2 style="margin-top:16px">Primera vez: crea la cuenta de administrador</h2>
+  <details class="sunuevo" id="suDet"><summary>Es la primera vez que se instala en la granja (crear administrador)</summary>
+  <div class="hint" style="margin:6px 0">⚠️ Solo para el primer celular. Si la app ya se usa en la granja, usa el enlace de conexión: si creas aquí un administrador, este celular no verá a los demás usuarios.</div>
   <label>Usuario administrador</label><input id="suU" value="kevin" autocapitalize="none">
   <label>Nombre</label><input id="suN" value="Kevin Mendoza">
   <label>Contraseña</label><input id="suP" type="password">
   <label>Repetir contraseña</label><input id="suP2" type="password">
   <div class="err" id="suErr"></div>
-  <button class="btn p w" id="suBtn">Crear y entrar</button>
+  <button class="btn p w" id="suBtn">Crear y entrar</button></details>
  </div>
 </div></div>
 <div id="modal" class="overlay hidden"><div class="card mbox lbox"><h2 id="mTit"></h2><div id="mBody"></div><div class="err" id="mErr"></div><div class="row"><button class="btn" id="mNo">Cancelar</button><button class="btn p" id="mSi">Aceptar</button></div></div></div>
@@ -3163,9 +3165,8 @@ function compDatos(){const o={};COMP.forEach(k=>{if(cfg[k]!==undefined)o[k]=cfg[
 function compFirma(){try{return JSON.stringify(compDatos())}catch(e){return''}}
 let compT=null;
 // cada vez que el administrador guarda algo compartido, se sube a la hoja
-function compRevisar(){if(!cur||!isAdmin()||!cfg.gsUrl)return;clearTimeout(compT);compT=setTimeout(()=>{const s=compFirma();if(s===cfg.compSig)return;
- cfg.compSig=s;cfg.compUpd=new Date().toISOString();store('cfg',cfg);lzEncolar({op:'compartida',k:'compartida',d:compDatos(),upd:cfg.compUpd})},800)}
-function compAplicar(j){if(!j||!j.d||!j.upd||(j.upd<=(cfg.compUpd||'')&&cfg.usuarios&&cfg.usuarios.length))return false;
+function compRevisar(){if(!cur||!isAdmin()||!cfg.gsUrl)return;clearTimeout(compT);compT=setTimeout(()=>{if(compFirma()===cfg.compSig)return;compSubir(false)},800)}
+function compAplicar(j){if(!j||!j.d||!j.upd)return false;if(cfg.compBase&&j.upd<=(cfg.compUpd||'')&&cfg.usuarios&&cfg.usuarios.length)return false;cfg.compBase=1;
  COMP.forEach(k=>{if(j.d[k]!==undefined)cfg[k]=j.d[k]});cfg.compUpd=j.upd;cfg.compSig=compFirma();store('cfg',cfg);
  if(cur){const u=findU(cur.u);if(!u||!u.activo){toast(u?'Tu usuario fue desactivado':'Tu usuario fue eliminado');salir();return true}cur=u;
   // refresca permisos sin sacar al usuario de la pantalla en la que está
@@ -3173,9 +3174,23 @@ function compAplicar(j){if(!j||!j.d||!j.upd||(j.upd<=(cfg.compUpd||'')&&cfg.usua
   $('uChip').textContent=cur.nombre.split(' ')[0]+(isAdmin()?' · Admin':'');if(m&&!acceso(m.k))aplicarPermisos();else{try{renderNav(t)}catch(e){}}}
  else if(!$('login').classList.contains('hidden'))showLogin();
  return true}
-async function compBajar(aviso){if(!cfg.gsUrl||navigator.onLine===false)return false;
- try{const j=await gsPost({action:'getCompartida'});const ok=compAplicar(j);if(aviso)toast(ok?'Usuarios y configuración actualizados':'Ya está al día');return ok}
- catch(e){if(aviso)toast('No se pudo traer: '+e.message);return false}}
+async function compBajar(aviso){
+ if(!cfg.gsUrl){if(aviso)compAviso('Este celular no está conectado a la hoja de Drive. Ábrelo con el <b>enlace de conexión</b> que envía el administrador, o escribe la URL y la clave en <b>Ajustes → Google Drive</b>.');return false}
+ if(navigator.onLine===false){if(aviso)toast('Sin internet');return false}
+ try{const j=await gsPost({action:'getCompartida'});
+  if(!j.d){if(aviso){let v='';try{v=(await gsPost({action:'ping'})).version||''}catch(e){}
+    compAviso(!v||v<'5.0'?`El código de la hoja está desactualizado (${v?'v'+v:'versión antigua'}). Pega el nuevo <b>Codigo_AppsScript.gs</b> y publica una <b>Nueva versión</b>.`:'La hoja todavía no tiene la lista de usuarios. En el celular del administrador principal entra a <b>Ajustes → Google Drive</b> y toca <b>⬆ Subir usuarios a la hoja</b>.')}return false}
+  const ok=compAplicar(j);if(aviso)toast(ok?`✔ ${cfg.usuarios.length} usuarios y la configuración actualizados`:`Ya está al día (${cfg.usuarios.length} usuarios)`);return ok}
+ catch(e){if(aviso)compAviso('No se pudo conectar con la hoja: '+esc(e.message));return false}}
+function compAviso(h){modal('👥 Usuarios',`<div style="font-size:17px;line-height:1.4">${h}</div>`,()=>{})}
+// el administrador sube la lista a la hoja (directo; si falla, queda en cola)
+async function compSubir(aviso){if(!cur||!isAdmin())return;if(!cfg.gsUrl){if(aviso)compAviso('Primero conecta la hoja en <b>Ajustes → Google Drive</b>.');return}
+ try{// un celular que nunca se sincronizó primero trae la lista de la hoja (no la pisa con la suya)
+  if(!cfg.compBase){const j=await gsPost({action:'getCompartida'});if(j.d&&j.upd){compAplicar(j);if(aviso)compAviso(`Este celular aún no tenía la lista de la hoja: se trajeron <b>${cfg.usuarios.length} usuarios</b>. Si quieres subir cambios, hazlos y toca otra vez “Subir”.`);return}cfg.compBase=1;store('cfg',cfg)}}catch(e){}
+ const upd=new Date().toISOString(),d=compDatos();
+ try{const p=await gsPost({action:'ping'});if(!p.version||p.version<'5.0')throw new Error('el código de la hoja está desactualizado (v'+(p.version||'?')+'): pega el nuevo Codigo_AppsScript.gs y publica una Nueva versión');
+  await gsPost({ops:[{op:'compartida',d,upd}]});cfg.compSig=compFirma();cfg.compUpd=upd;store('cfg',cfg);if(aviso)toast(`✔ ${d.usuarios.length} usuarios subidos a la hoja`)}
+ catch(e){lzEncolar({op:'compartida',k:'compartida',d,upd});cfg.compSig=compFirma();cfg.compUpd=upd;store('cfg',cfg);if(aviso)compAviso('No se pudo subir ahora: '+esc(e.message)+'<br><br>Se intentará de nuevo solo cuando haya conexión.')}}
 setInterval(()=>{if(!document.hidden)compBajar(false)},180000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)compBajar(false)});
 
@@ -3264,7 +3279,7 @@ $('pTotal').onclick=()=>{const f=$('pFecha').value||hoy(),t=guMisTotales(f),G=(g
 
 /* ---------- usuarios y accesos ---------- */
 $('uTipos').onclick=rolesEditar;
-$('gsUsr').onclick=()=>compBajar(true);
+$('gsUsr').onclick=()=>compBajar(true);$('gsUsrUp').onclick=()=>compSubir(true);
 $('gsEnlace').onclick=async()=>{if(!cfg.gsUrl)return toast('Primero conecta la hoja de Drive');cfg.compSig='';compRevisar();const url=compEnlace(),txt='🐔 Granja Santa Clarita: abre este enlace en tu celular para conectar la app e ingresa con tu usuario.\n'+url;
  try{if(navigator.share){await navigator.share({title:'Granja Santa Clarita',text:txt});return}}catch(e){if(e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(url);toast('Enlace copiado')}catch(e){}const a=document.createElement('a');a.href='https://wa.me/?text='+encodeURIComponent(txt);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()};
@@ -3274,7 +3289,7 @@ function puede(r){return isAdmin()||(!!cur&&r.usuario===cur.u&&r.fecha===hoy())}
 function findU(u){u=String(u||'').trim().toLowerCase();return cfg.usuarios.find(x=>x.u===u)}
 async function hashPw(u,p){const s='mg|'+String(u).toLowerCase()+'|'+p;try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=5381,h2=52711;for(const c of s){h=((h<<5)+h+c.charCodeAt(0))>>>0;h2=((h2<<5)+h2^c.charCodeAt(0))>>>0}return'f'+h.toString(16)+h2.toString(16)}}
 function adminsActivos(){return cfg.usuarios.filter(x=>x.rol==='admin'&&x.activo)}
-function showLogin(){const setup=!cfg.usuarios.length;$('login').classList.remove('hidden');$('lgSetup').classList.toggle('hidden',!setup);$('lgNormal').classList.toggle('hidden',setup);$('lgErr').textContent='';$('uBox').classList.add('hidden');setTimeout(()=>{try{(setup?$('suP'):$('lgU')).focus()}catch(e){}},100)}
+function showLogin(){const setup=!cfg.usuarios.length;$('login').classList.remove('hidden');$('lgSetup').classList.toggle('hidden',!setup);$('lgNormal').classList.toggle('hidden',setup);$('lgErr').textContent='';$('uBox').classList.add('hidden');if(setup&&cfg.gsUrl){$('cnUrl').value=cfg.gsUrl;$('cnKey').value=cfg.gsKey||''}setTimeout(()=>{try{if(!setup)$('lgU').focus()}catch(e){}},100)}
 async function iniciarSesion(){if(await compConectarDesdeEnlace())return;
  if(!cfg.usuarios.length&&cfg.gsUrl)await compBajar(false);
  const u=findU(load('ses',''));if(u&&u.activo)entrar(u,true);else showLogin();
