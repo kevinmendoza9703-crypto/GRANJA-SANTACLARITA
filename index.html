@@ -798,7 +798,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Granja Santa Clarita v6.9 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Granja Santa Clarita v7.0 · Kevin Mendoza Astocaza</div>
 </section>
 
 </main>
@@ -2218,7 +2218,11 @@ $('bkDel').onclick=e=>twoTap(e.target,()=>{regs=[];saveRegs();toast('Registros b
 /* ---------- sincronización con Google Sheets ---------- */
 let cola=load('cola',[]),sincronizando=false,syncErr='';
 function encolar(op){if(op.op==='up'&&op.r){cola=cola.filter(o=>!(o.op==='up'&&o.r&&o.r.id===op.r.id))}if(op.op==='pes'){cola=cola.filter(o=>!(o.op==='pes'&&o.p&&o.p.id===op.p.id))}if(op.op==='prod'||op.op==='lev'){cola=cola.filter(o=>!(o.op===op.op&&o.fila&&o.fila.clave===op.fila.clave))}cola.push(op);store('cola',cola);sincronizar()}
-async function gsPost(body){const r=await fetch(cfg.gsUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({key:cfg.gsKey||''},body)),redirect:'follow'});const j=await r.json();if(!j.ok)throw new Error(j.error||'Error del servidor');return j}
+async function gsPost(body){const txt=JSON.stringify(Object.assign({key:cfg.gsKey||''},body));let r,e1;
+ try{r=await fetch(cfg.gsUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:txt,redirect:'follow',credentials:'omit',cache:'no-store'})}catch(e){e1=e}
+ if(!r){if(txt.length>6000)throw e1;try{r=await fetch(cfg.gsUrl+'?d='+encodeURIComponent(txt),{redirect:'follow',credentials:'omit',cache:'no-store'})}catch(e2){throw new Error('Failed to fetch (POST y GET)')}}
+ const t=await r.text();let j;try{j=JSON.parse(t)}catch(e){throw new Error(/<title>([^<]*)/i.test(t)?'Google respondió: '+t.match(/<title>([^<]*)/i)[1]:'Respuesta no válida del servidor')}
+ if(!j.ok)throw new Error(j.error||'Error del servidor');return j}
 async function sincronizar(){
  if(!cfg.gsUrl||sincronizando||!cola.length){updSync();return}
  if(navigator.onLine===false){syncErr='';updSync();return}
