@@ -789,6 +789,20 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <button class="btn sm w" id="gsDiag" style="margin-top:8px">🔍 Probar lectura de fotos</button>
   <div id="gsDiagRes"></div>
  </div>
+ <div class="card" id="pushCard">
+  <h2>🔔 Avisos con la app cerrada</h2>
+  <div class="hint" style="margin:0 0 10px">Notificaciones en el celular aunque la app esté cerrada (luces, agua y sanidad). Llegan solo a los usuarios con la alerta marcada por el administrador.</div>
+  <div id="pushEst" class="hint" style="font-weight:700"></div>
+  <button class="btn ok w" id="pushAct" style="margin-top:8px;min-height:54px">🔔 Activar avisos en este celular</button>
+  <button class="btn sm w" id="pushTest" style="margin-top:8px">📨 Enviarme un aviso de prueba</button>
+  <details class="adm" style="margin-top:12px"><summary style="font-weight:800;cursor:pointer">⚙️ Configuración de Firebase (administrador)</summary>
+   <label style="margin-top:8px">Pega aquí el bloque <b>firebaseConfig</b></label><textarea id="pushCfg" rows="5" placeholder="const firebaseConfig = { apiKey: ..., projectId: ..., messagingSenderId: ..., appId: ... };" style="width:100%;font-size:13px"></textarea>
+   <label style="margin-top:8px">Clave pública de Web Push (VAPID)</label><input id="pushVapid" autocapitalize="none" placeholder="B...">
+   <button class="btn sm w" id="pushGuardar" style="margin-top:8px">💾 Guardar configuración</button>
+   <button class="btn sm w" id="pushHorarios" style="margin-top:8px">⏰ Reenviar horarios de luces y agua a la hoja</button>
+   <button class="btn sm w" id="pushVer" style="margin-top:8px">🔍 Revisar estado en la hoja</button><div id="pushVerRes" class="hint"></div>
+  </details>
+ </div>
  <div class="card">
   <h2>🥚 Producción: galpones y lotes</h2>
   <div class="hint" style="margin:0 0 8px">El orden es el del parte. La edad sube sola cada semana.</div>
@@ -834,7 +848,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Aplicativo Granja v8.6 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Aplicativo Granja v8.7 · Kevin Mendoza Astocaza</div>
 </section>
 
 </main>
@@ -2290,7 +2304,7 @@ $('lXlsx').onclick=()=>{const f=$('lFecha').value||hoy();const gs=lGalpones().fi
 /* ---------- ajustes ---------- */
 function renderAju(){
  renderUsers();
- if(document.activeElement!==$('gsUrl'))$('gsUrl').value=cfg.gsUrl||'';if(document.activeElement!==$('gsKey'))$('gsKey').value=cfg.gsKey||'';updSync();
+ try{pushPinta()}catch(e){}if(document.activeElement!==$('gsUrl'))$('gsUrl').value=cfg.gsUrl||'';if(document.activeElement!==$('gsKey'))$('gsKey').value=cfg.gsKey||'';updSync();
  $('cGal').value=cfg.galpones;$('cTts').checked=!!cfg.tts;$('cAuto').checked=!!cfg.auto;$('cVel').value=String(cfg.vel||0.95);
  $('cAves').innerHTML=galList().map(g=>`<div>G-${g}<input inputmode="numeric" data-g="${g}" value="${cfg.aves[g]||''}" placeholder="aves"></div>`).join('');
  $('cAves').querySelectorAll('input').forEach(i=>i.onchange=()=>{const v=parseInt(i.value)||0;if(v)cfg.aves[i.dataset.g]=v;else delete cfg.aves[i.dataset.g];saveCfg()});
@@ -2391,6 +2405,29 @@ async function bajarRegs(){const j=await gsPost({action:'list'});const loc=new M
 $('gsBajar').onclick=async()=>{if(!cfg.gsUrl){toast('Primero configura la URL');return}$('gsEstado').textContent='Descargando…';
  try{await sincronizar();const r=await bajarRegs();$('gsEstado').textContent='✔ Mortalidad: '+r.n+' nuevos y '+r.u+' actualizados · Producción/levante/pesaje: '+r.np;toast('Registros de Drive descargados')}
  catch(e){$('gsEstado').textContent='✖ '+e.message}};
+
+/* ---------- AVISOS CON LA APP CERRADA (Firebase Cloud Messaging) ---------- */
+function pushCfgParse(t){const o={};['apiKey','authDomain','projectId','storageBucket','messagingSenderId','appId'].forEach(k=>{const m=String(t||'').match(new RegExp(k+'\\s*:\\s*["\']([^"\']+)["\']'));if(m)o[k]=m[1]});return o}
+async function pushCargarSdk(){if(window.firebase&&firebase.messaging)return;const add=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('se necesita internet'));document.head.appendChild(s)});
+ await add('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');await add('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js')}
+async function pushActivar(silencio){const F=cfg.fcm;if(!F||!F.apiKey||!F.vapid){if(!silencio)toast('Falta la configuración de Firebase (la pone el administrador)');return false}
+ if(!('Notification' in window)||!('serviceWorker' in navigator)){if(!silencio)toast('Este navegador no admite avisos');return false}
+ let perm=Notification.permission;if(perm!=='granted'){if(silencio)return false;perm=await Notification.requestPermission()}if(perm!=='granted'){toast('Debes permitir las notificaciones');pushPinta();return false}
+ try{await pushCargarSdk();if(!firebase.apps.length)firebase.initializeApp({apiKey:F.apiKey,authDomain:F.authDomain,projectId:F.projectId,messagingSenderId:F.messagingSenderId,appId:F.appId});
+  const reg=await navigator.serviceWorker.ready;const tok=await firebase.messaging().getToken({vapidKey:F.vapid,serviceWorkerRegistration:reg});if(!tok)throw new Error('sin token');
+  const ant=load('pushTok',null);if(!ant||ant.tok!==tok||ant.u!==cur.u){lzEncolar({op:'pushtok',k:'pt|'+tok.slice(-20),u:cur.u,tok});store('pushTok',{tok,u:cur.u,ts:new Date().toISOString()})}
+  if(!silencio)exito('Avisos activados en este celular');pushPinta();return true}
+ catch(e){if(!silencio)toast('No se pudo activar: '+e.message);pushPinta();return false}}
+function pushPinta(){const e=$('pushEst');if(!e)return;const t=load('pushTok',null),p=('Notification' in window)?Notification.permission:'no';
+ e.innerHTML=!cfg.fcm||!cfg.fcm.apiKey?'⚪ Falta configurar Firebase (administrador).':p==='denied'?'⛔ Las notificaciones están bloqueadas: actívalas en Ajustes del celular → Apps → Chrome/Aplicativo → Notificaciones.':t&&t.u===(cur&&cur.u)&&p==='granted'?'🟢 Avisos activos en este celular':'🟡 Avisos no activados en este celular';
+ if($('pushCfg')&&cfg.fcm&&!$('pushCfg').value)$('pushCfg').value=cfg.fcm.apiKey?JSON.stringify(Object.fromEntries(Object.entries(cfg.fcm).filter(([k])=>k!=='vapid')),null,1):'';if($('pushVapid')&&cfg.fcm&&!$('pushVapid').value)$('pushVapid').value=cfg.fcm.vapid||''}
+$('pushAct').onclick=()=>pushActivar(false);
+$('pushTest').onclick=async()=>{if(!load('pushTok',null)){toast('Primero activa los avisos en este celular');return}toast('Enviando…');await lzSinc();try{const j=await gsPost({action:'pushPrueba',u:cur.u});toast(j.n?'Aviso enviado: cierra la app y espera unos segundos':'Sin respuesta')}catch(e){toast('✖ '+e.message)}};
+$('pushGuardar').onclick=()=>{const o=pushCfgParse($('pushCfg').value);let j=null;try{j=JSON.parse($('pushCfg').value)}catch(e){}if(j&&j.apiKey)Object.assign(o,j);o.vapid=$('pushVapid').value.trim();
+ if(!o.apiKey||!o.projectId||!o.messagingSenderId||!o.appId){toast('No encontré apiKey, projectId, messagingSenderId y appId en el texto pegado');return}if(!o.vapid){toast('Falta la clave VAPID');return}
+ cfg.fcm=o;saveCfg();try{compRevisar()}catch(e){}pushPinta();exito('Configuración guardada');pushActivar(false)};
+$('pushHorarios').onclick=()=>{try{lzCalendario(true)}catch(e){}try{const E=agEstimar();if(E&&E.horas&&E.horas.length)agCalendario(E,true)}catch(e){}Object.values(saReg).filter(x=>x&&!x.del&&saPend(x).some(f=>f>=hoy())).forEach(saCal);lzSinc();toast('Horarios enviados a la hoja')};
+$('pushVer').onclick=async()=>{$('pushVerRes').textContent='Consultando…';try{const j=await gsPost({action:'pushEstado'});$('pushVerRes').innerHTML=`Cuenta de servicio (FCM_SA): <b>${j.sa?'✔':'✖ falta'}</b> · Revisión cada minuto: <b>${j.activador?'✔':'✖ ejecuta instalarAvisos'}</b><br>Horarios: luces ${j.luz?'✔':'✖'} · agua ${j.agua?'✔':'✖'}<br>Celulares activados: ${Object.entries(j.usuarios||{}).map(([u,n])=>esc(u)+' ('+n+')').join(', ')||'ninguno'}`}catch(e){$('pushVerRes').textContent='✖ '+e.message+' (¿publicaste el script 6.0?)'}};
 
 /* ---------- SINCRONIZACIÓN AUTOMÁTICA ----------
  Sube al instante lo que se registra (poco después de guardar) y cada 15 s pregunta a la hoja si hubo cambios;
@@ -3537,7 +3574,7 @@ $('agAct').onclick=()=>agBajar(true);
 
 /* ---------- USUARIOS Y CONFIGURACIÓN COMPARTIDA ENTRE TODOS LOS CELULARES (vía la hoja de Drive) ---------- */
 // lo que el administrador configura y todos los celulares deben tener igual
-const COMP=['sanProd','sanArea','sanTC','sanTqG','sanTqP','usuarios','roles','pgal','lgal','causas','causasVer','galpones','kgSaco','aves','maxAvesP','maxAvesL','hxj','jxz','jxzL','hidU','aliGr','aliBalde','aliG','sisGalp','sisCod'];
+const COMP=['fcm','sanProd','sanArea','sanTC','sanTqG','sanTqP','usuarios','roles','pgal','lgal','causas','causasVer','galpones','kgSaco','aves','maxAvesP','maxAvesL','hxj','jxz','jxzL','hidU','aliGr','aliBalde','aliG','sisGalp','sisCod'];
 function compDatos(){const o={};COMP.forEach(k=>{if(cfg[k]!==undefined)o[k]=cfg[k]});return o}
 function compFirma(){try{return JSON.stringify(compDatos())}catch(e){return''}}
 let compT=null;
@@ -3674,7 +3711,7 @@ async function iniciarSesion(){if(await compConectarDesdeEnlace())return;
 function entrar(u,silencioso){cur=u;store('ses',u.u);$('login').classList.add('hidden');$('lgP').value='';$('lgU').value='';aplicarPermisos();if(!silencioso)toast('Bienvenido, '+u.nombre);
  if(location.hash==='#prod'){history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>{try{elegirGranja('prod');irA('gra')}catch(e){}},50)}
  setTimeout(()=>{try{if(isAdmin()&&cfg.gsUrl){lzDesdeV7();lzCalendario()}}catch(e){}},4000);
- setTimeout(()=>{try{compRevisar()}catch(e){}},2500);setTimeout(()=>{try{pintaSync()}catch(e){}},800)}
+ setTimeout(()=>{try{compRevisar()}catch(e){}},2500);setTimeout(()=>{try{pintaSync()}catch(e){}},800);setTimeout(()=>{try{pushActivar(true)}catch(e){}},4000)}
 function salir(){cerrarConf();if(nec)necCerrar(false);if(pv)pvCerrar(false);cur=null;store('ses','');try{pintaSync()}catch(e){}form={galpon:null,counts:{},editId:null};pendientes=[];renderPend();TABS.forEach(t=>$('t-'+t).classList.add('hidden'));['pEd','lEd','zEd','zRes'].forEach(i=>$(i).classList.add('hidden'));document.querySelector('nav').innerHTML='';document.querySelector('nav').style.display='none';$('hdrSub').style.display='none';showLogin()}
 function aplicarPermisos(){
  $('uBox').classList.remove('hidden');$('uChip').textContent=cur.nombre.split(' ')[0]+(isAdmin()?' · Admin':'');ajNav();$('fUser').value=cur.nombre;
