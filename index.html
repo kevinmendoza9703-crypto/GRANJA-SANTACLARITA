@@ -15,6 +15,18 @@
 html,body{margin:0;padding:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:18px;line-height:1.4}
 header{background:var(--pri);color:#fff;padding:10px 14px;position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:8px}
 header h1{margin:0;font-size:19px}
+#afBox{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(150,0,0,.92);animation:afP 1s ease-in-out infinite}#afBox.hidden{display:none}
+@keyframes afP{0%,100%{background:rgba(150,0,0,.92)}50%{background:rgba(245,158,11,.95)}}
+.afIn{background:#fff;border-radius:22px;padding:24px 20px;text-align:center;max-width:420px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.5)}.afIc{font-size:64px;animation:afS .5s ease-in-out infinite alternate}@keyframes afS{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
+.afT{font-size:26px;font-weight:900;color:#991b1b;margin-top:6px;line-height:1.15}.afX{font-size:18px;font-weight:600;margin-top:10px;color:var(--tx)}
+.sanTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.sanTabs button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 1px;font-weight:800;font-size:12.5px;color:var(--tx);overflow:hidden}.sanTabs button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.saIt{display:block;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px;margin-top:8px;color:var(--tx);font-size:15px}.saIt b{font-size:17px}.saIt .t{display:inline-block;background:#efe9e2;border-radius:8px;padding:1px 7px;font-size:12px;font-weight:800;margin-right:4px}
+.saIt .r{display:flex;justify-content:space-between;gap:8px;margin-top:4px;color:var(--mu);font-weight:600;font-size:14px}.saIt .r b{color:var(--tx);font-size:15px}
+.saRes{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;border-radius:16px;padding:14px;margin-top:12px}.saRes .big{font-size:34px;font-weight:900;line-height:1.1}.saRes .k{font-size:13px;font-weight:700;opacity:.85}
+.saRes .g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.saRes .g div{background:rgba(255,255,255,.14);border-radius:10px;padding:8px}.saRes .g b{display:block;font-size:19px}
+.saTb{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}.saTb th,.saTb td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}.saTb th:first-child,.saTb td:first-child{text-align:left}.saTb th{color:var(--mu);font-size:12px}
+.saDet{background:#fff;border:2px dashed var(--ok);border-radius:12px;padding:10px;margin-top:8px}.saDet button{display:block;width:100%;text-align:left;border:2px solid var(--line);background:#f7fbf8;border-radius:10px;padding:8px;margin-top:6px;font-size:14px;color:var(--tx)}.saDet button b{font-size:16px;color:var(--ok)}
+.saBar{height:12px;border-radius:6px;background:var(--pri);margin-top:3px}
 header .autor{font-size:11px;font-weight:600;opacity:.75;margin-top:-1px;letter-spacing:.3px}
 header .sub{display:none;font-size:13px;font-weight:700;opacity:.9}
 .hsync{display:inline-block;margin-top:3px;font-size:13px;font-weight:700;background:rgba(255,255,255,.16);border-radius:10px;padding:2px 9px;cursor:pointer;white-space:nowrap}.hsync.hidden{display:none}
@@ -624,6 +636,13 @@ tr.tot td{font-weight:900;background:#faf1ec}
 </section>
 
 <!-- INSPECCIÓN DE ACTIVIDADES -->
+<section id="t-san" class="hidden">
+ <div class="card"><h2 style="margin-top:0">💉 Sanidad</h2>
+  <div class="sanTabs" id="saTabs"><button data-v="reg" class="on">💉 Registros</button><button data-v="calc">🧮 Calculadora</button><button data-v="prod">📦 Productos</button><button data-v="cost">📊 Costos</button></div>
+ </div>
+ <div id="saVista"></div>
+ <div class="row" style="margin:10px 0"><button class="btn sm" id="saAct">🔄 Traer de otros celulares</button></div>
+</section>
 <section id="t-insp" class="hidden">
  <div class="card"><h2 id="inTit">📋 Inspección de actividades</h2>
   <div class="row lznoc"><button class="btn sm" id="inAnt">◀</button><div id="inFT"></div><button class="btn sm" id="inSig">▶</button></div>
@@ -815,7 +834,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Aplicativo Granja v8.0 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Aplicativo Granja v8.2 · Kevin Mendoza Astocaza</div>
 </section>
 
 </main>
@@ -1979,13 +1998,13 @@ function borrarLev(f,g){if(lev[f]&&lev[f].g&&lev[f].g[g]){delete lev[f].g[g];sav
 function admVis(){document.querySelectorAll('.adm').forEach(b=>b.classList.toggle('hidden',!isAdmin()))}
 
 /* ---------- GRANJAS, MÓDULOS, ACCESOS E INICIO ---------- */
-const TABS=['ini','gra','reg','prd','ali','ruta','luz','asi','insp','agua','lev','trab','pes','his','rep','aju'];
+const TABS=['ini','gra','reg','prd','ali','ruta','luz','asi','insp','agua','san','lev','trab','pes','his','rep','aju'];
 const GRANJAS={
  prod:{n:'Granja de Producción',i:'🥚',d:'Mortalidad, parte diario, pesaje y reportes',
-  mods:[{k:'prod',t:'prd',i:'📝',n:'Parte diario',d:'Producción, alimento y fotos del parte',nav:1},{k:'mort',t:'reg',i:'🎤',n:'Mortalidad',d:'Casuística por voz',nav:1},{k:'pesP',t:'pes',i:'⚖️',n:'Pesaje',d:'Tanque · Medio · Fondo',nav:1},{k:'prod',t:'ruta',i:'🌾',n:'Alimento por cuadro',d:'Cuánto echar en cada cuadro'},{k:'prod',t:'ali',i:'✏️',n:'Aves por cuadro',d:'',hide:1},{k:'luz',t:'luz',i:'💡',n:'Luces de galpones',d:'Recorrido de prender y apagar',nav:1},{k:'asi',t:'asi',i:'👷',n:'Asistencia y labores',d:'Quién llegó y qué hará cada galponero'},{k:'agua',t:'agua',i:'💧',n:'Tratamiento de agua',d:'Foto de la dosificación · registro diario'},{k:'insp',t:'insp',i:'📋',n:'Inspección de actividades',d:'Foto con marca de agua · envío por WhatsApp'},{k:'trabP',t:'trab',i:'🛠',n:'Trabajos en curso',d:'Observaciones pendientes por jaula'},{k:'mort',t:'his',i:'📋',n:'Historial',d:'Mortalidad registrada'},{k:'rep',t:'rep',i:'📊',n:'Reportes',d:'Excel y sistema'}]},
+  mods:[{k:'prod',t:'prd',i:'📝',n:'Parte diario',d:'Producción, alimento y fotos del parte',nav:1},{k:'mort',t:'reg',i:'🎤',n:'Mortalidad',d:'Casuística por voz',nav:1},{k:'pesP',t:'pes',i:'⚖️',n:'Pesaje',d:'Tanque · Medio · Fondo',nav:1},{k:'prod',t:'ruta',i:'🌾',n:'Alimento por cuadro',d:'Cuánto echar en cada cuadro'},{k:'prod',t:'ali',i:'✏️',n:'Aves por cuadro',d:'',hide:1},{k:'luz',t:'luz',i:'💡',n:'Luces de galpones',d:'Recorrido de prender y apagar',nav:1},{k:'asi',t:'asi',i:'👷',n:'Asistencia y labores',d:'Quién llegó y qué hará cada galponero'},{k:'agua',t:'agua',i:'💧',n:'Tratamiento de agua',d:'Foto de la dosificación · registro diario'},{k:'san',t:'san',i:'💉',n:'Sanidad',d:'Aplicaciones, dosis y costos'},{k:'insp',t:'insp',i:'📋',n:'Inspección de actividades',d:'Foto con marca de agua · envío por WhatsApp'},{k:'trabP',t:'trab',i:'🛠',n:'Trabajos en curso',d:'Observaciones pendientes por jaula'},{k:'mort',t:'his',i:'📋',n:'Historial',d:'Mortalidad registrada'},{k:'rep',t:'rep',i:'📊',n:'Reportes',d:'Excel y sistema'}]},
  lev:{n:'Granja de Levante',i:'🐣',d:'Alimento, agua, mortalidad y pesaje de pollitas',
-  mods:[{k:'lev',t:'lev',i:'📝',n:'Registro diario',d:'Alimento, agua y mortalidad',nav:1},{k:'pesL',t:'pes',i:'⚖️',n:'Pesaje',d:'Pollitas · zonas A a H',nav:1},{k:'trab',t:'trab',i:'🛠',n:'Trabajos en curso',d:'Observaciones pendientes por jaula',nav:1},{k:'inspL',t:'insp',i:'📋',n:'Inspección de actividades',d:'Foto con marca de agua · envío por WhatsApp'},{k:'rep',t:'rep',i:'📊',n:'Reportes',d:'Excel y sistema'}]}};
-const MODS=[{k:'prod',g:'prod',i:'📝',n:'Producción · Parte diario'},{k:'mort',g:'prod',i:'🎤',n:'Producción · Mortalidad'},{k:'pesP',g:'prod',i:'⚖️',n:'Producción · Pesaje'},{k:'luz',g:'prod',i:'💡',n:'Producción · Luces de galpones'},{k:'asi',g:'prod',i:'👷',n:'Producción · Asistencia y recorrido de labores'},{k:'lab',g:'prod',i:'🎙',n:'Producción · Designar labores (encargado)'},{k:'insp',g:'prod',i:'📋',n:'Producción · Inspección de actividades'},{k:'agua',g:'prod',i:'💧',n:'Producción · Tratamiento de agua'},{k:'trabP',g:'prod',i:'🛠',n:'Producción · Trabajos en curso'},{k:'lev',g:'lev',i:'📝',n:'Levante · Registro diario'},{k:'pesL',g:'lev',i:'⚖️',n:'Levante · Pesaje'},{k:'trab',g:'lev',i:'🛠',n:'Levante · Trabajos en curso'},{k:'inspL',g:'lev',i:'📋',n:'Levante · Inspección de actividades'},{k:'rep',g:'',i:'📊',n:'Reportes y exportación'}];
+  mods:[{k:'lev',t:'lev',i:'📝',n:'Registro diario',d:'Alimento, agua y mortalidad',nav:1},{k:'pesL',t:'pes',i:'⚖️',n:'Pesaje',d:'Pollitas · zonas A a H',nav:1},{k:'trab',t:'trab',i:'🛠',n:'Trabajos en curso',d:'Observaciones pendientes por jaula',nav:1},{k:'inspL',t:'insp',i:'📋',n:'Inspección de actividades',d:'Foto con marca de agua · envío por WhatsApp'},{k:'sanL',t:'san',i:'💉',n:'Sanidad',d:'Aplicaciones, dosis y costos'},{k:'rep',t:'rep',i:'📊',n:'Reportes',d:'Excel y sistema'}]}};
+const MODS=[{k:'prod',g:'prod',i:'📝',n:'Producción · Parte diario'},{k:'mort',g:'prod',i:'🎤',n:'Producción · Mortalidad'},{k:'pesP',g:'prod',i:'⚖️',n:'Producción · Pesaje'},{k:'luz',g:'prod',i:'💡',n:'Producción · Luces de galpones'},{k:'asi',g:'prod',i:'👷',n:'Producción · Asistencia y recorrido de labores'},{k:'lab',g:'prod',i:'🎙',n:'Producción · Designar labores (encargado)'},{k:'insp',g:'prod',i:'📋',n:'Producción · Inspección de actividades'},{k:'agua',g:'prod',i:'💧',n:'Producción · Tratamiento de agua'},{k:'san',g:'prod',i:'💉',n:'Producción · Sanidad'},{k:'trabP',g:'prod',i:'🛠',n:'Producción · Trabajos en curso'},{k:'lev',g:'lev',i:'📝',n:'Levante · Registro diario'},{k:'pesL',g:'lev',i:'⚖️',n:'Levante · Pesaje'},{k:'trab',g:'lev',i:'🛠',n:'Levante · Trabajos en curso'},{k:'inspL',g:'lev',i:'📋',n:'Levante · Inspección de actividades'},{k:'sanL',g:'lev',i:'💉',n:'Levante · Sanidad'},{k:'rep',g:'',i:'📊',n:'Reportes y exportación'}];
 let granja=load('granja','');
 function accesoU(u,k){if(!u)return false;if(u.rol==='admin')return true;
  if(k==='pes')return accesoU(u,'pesP')||accesoU(u,'pesL');
@@ -2002,7 +2021,7 @@ function irA(t){
  renderNav(t);admVis();
  const G=granja&&t!=='ini'&&t!=='aju'?GRANJAS[granja]:null;
  $('hdrSub').textContent=G?G.i+' '+G.n:'';$('hdrSub').style.display=G?'block':'none';
- ({ini:renderIni,gra:renderGra,reg:renderReg,prd:renderPrd,ali:renderAli,ruta:renderRuta,lev:renderLev,luz:()=>{lzAbrirV7()},asi:()=>{renderAsi();asBajar(false)},insp:()=>{renderInsp();inBajar(false)},agua:()=>{renderAgua();agBajar(false)},trab:()=>{renderTrab();tbBajar(true)},pes:renderPes,his:renderHis,rep:renderRep,aju:renderAju}[t]||(()=>{}))();
+ ({ini:renderIni,gra:renderGra,reg:renderReg,prd:renderPrd,ali:renderAli,ruta:renderRuta,lev:renderLev,luz:()=>{lzAbrirV7()},asi:()=>{renderAsi();asBajar(false)},insp:()=>{renderInsp();inBajar(false)},agua:()=>{renderAgua();agBajar(false)},san:()=>{saC=null;renderSan();saBajar(false)},trab:()=>{renderTrab();tbBajar(true)},pes:renderPes,his:renderHis,rep:renderRep,aju:renderAju}[t]||(()=>{}))();
  window.scrollTo(0,0);
 }
 function renderNav(t){
@@ -2641,7 +2660,7 @@ function lzDesdeV7(){let S=null;try{S=JSON.parse(localStorage.getItem('luces_gal
  if(S.sheds)LZ_G.forEach(g=>{const v=S.sheds[g];if(v)L.sheds[g]=Object.assign(L.sheds[g]||{},{g:v.g||'',on:v.on||'',off:v.off||''})});
  if(Array.isArray(S.route)&&S.route.length)L.route=S.route.map(Number);if(S.inicio)L.inicio=S.inicio;if(S.alert&&S.alert.before)L.alert.before=+S.alert.before;saveCfg()}
 /* --- avisos y pantalla encendida --- */
-function lzAvisosOn(){const v=load('lzAvisos',null);return alertaU('luz')&&(v==null?true:!!v)}
+function lzAvisosOn(){const v=load('lzAvisos',null);return alertaU('luz')&&(!isAdmin()||v==null?true:!!v)}
 function lzTick(){return;if(!cur||!acceso('luz'))return;const L=lzCfg();if(!L.alert||!L.alert.on||!lzAvisosOn())return;
  const n=lzNoche(),ahora=lzRel(lzAhora());const ev=lzEventos().filter(e=>!lzRec(n,e.g,e.a));if(!ev.length)return;const e=ev[0],m=e.rel-ahora,k=n+e.g+e.a,now=Date.now();
  const avisa=t=>appNotificar('💡 '+t,'Luces de galpones · registra en la app al hacerlo','luz');
@@ -2655,12 +2674,12 @@ function lzCalEventos(){const L=lzCfg(),ev=[];L.route.forEach((g,ri)=>['on','off
 function lzCalendario(forzar){if(!isAdmin()||!cfg.gsUrl)return;const L=lzCfg(),evs=lzCalEventos(),av=L.alert&&L.alert.on?(+L.alert.before||10):10,mails=calCorreos('luz',L.correos),hash=JSON.stringify([evs.map(e=>e.h+e.titulo),av,mails]);
  if(!forzar&&L.calHash===hash)return;L.calHash=hash;saveCfg();calEnviar('luz',evs,av,mails,hash,()=>{L.calOk=hash;saveCfg();if(!$('t-luz').classList.contains('hidden'))lzBotones()})}
 setInterval(lzTick,20000);
-$('lzAv').onclick=()=>{store('lzAvisos',!(load('lzAvisos',null)??true));lzBotones()};
+$('lzAv').onclick=()=>{if(!isAdmin())return;store('lzAvisos',!(load('lzAvisos',null)??true));lzBotones()};
 $('lzWake').onclick=async()=>{if(lzWl&&!lzWl.released){lzWl.release();lzWl=null}else{try{lzWl=await navigator.wakeLock.request('screen')}catch(e){toast('Este celular no permite mantener la pantalla encendida')}}lzBotones()};
 function lzBotones(){const L=lzCfg(),perm=typeof Notification==='undefined'?'no':Notification.permission;
  $('lzCalM').innerHTML=(perm!=='granted'&&perm!=='no'?'<button class="btn sm ok w" id="lzPerm" style="margin-top:6px">Permitir notificaciones en este celular</button>':'')+(cfg.gsUrl?`<div class="hint" style="margin-top:6px">📅 ${L.calOk&&L.calOk===L.calHash?'Alarmas diarias en Google Calendar ✔ (suenan aunque la app esté cerrada)':'Las alarmas de Google Calendar se actualizan cuando el administrador abre este módulo con internet.'}</div>`:'');
  if($('lzPerm'))$('lzPerm').onclick=async()=>{try{await Notification.requestPermission()}catch(e){}lzBotones()};
- $('lzAv').disabled=!alertaU('luz');$('lzAv').textContent=!alertaU('luz')?'🔕 Sin alertas (las activa el administrador)':lzAvisosOn()?'🔔 Avisos: sí':'🔕 Avisos: no';$('lzWake').textContent=lzWl&&!lzWl.released?'🔆 Pantalla: siempre':'🔅 Pantalla: normal'}
+ $('lzAv').disabled=!isAdmin()||!alertaU('luz');$('lzAv').textContent=!alertaU('luz')?'🔕 Sin alertas (las activa el administrador)':!isAdmin()?'🔔 Alertas activadas por el administrador':lzAvisosOn()?'🔔 Avisos: sí':'🔕 Avisos: no';$('lzWake').textContent=lzWl&&!lzWl.released?'🔆 Pantalla: siempre':'🔅 Pantalla: normal'}
 
 /* --- ajustes (administrador) --- */
 function lzPintaCfg(){if(!isAdmin()){$('lzVcfg').innerHTML='';return}const L=lzCfg(),gr=['A','B','C','D'];
@@ -3119,6 +3138,180 @@ async function inBajar(aviso){if(!cfg.gsUrl||navigator.onLine===false)return;
   if(n){saveInsp();if(!$('t-insp').classList.contains('hidden'))renderInsp()}if(aviso)toast(n?'Inspecciones actualizadas: '+n:'Sin novedades')}catch(e){if(aviso)toast('No se pudo actualizar: '+e.message)}}
 $('inAct').onclick=()=>inBajar(true);
 
+/* ---------- SANIDAD: productos, calculadora de dosis, registro de aplicaciones y costos ---------- */
+const SA_TIPOS=['Respiratorio','Ácaros','Alphitobius','Larvas y moscas','Desparasitante','Vitaminas y minerales','Antibiótico','Vacuna','Desinfección','Otro'];
+const SA_VIAS=['Agua de bebida','Alimento','Aspersión / nebulización','Ambiente / cama','Individual'];
+// unidades de dosis: qué base usa cada una para calcular la cantidad total
+const SA_U={'ml/L agua':{b:'agua',m:'ml'},'g/L agua':{b:'agua',m:'g'},'ml/1000 aves':{b:'aves1000',m:'ml'},'g/1000 aves':{b:'aves1000',m:'g'},'ml/ave':{b:'ave',m:'ml'},'g/ave':{b:'ave',m:'g'},'ml/kg PV':{b:'pv',m:'ml'},'mg/kg PV':{b:'pv',m:'mg'},'ml/m²':{b:'m2',m:'ml'},'g/m²':{b:'m2',m:'g'},'ml/L mezcla':{b:'mezcla',m:'ml'},'g/L mezcla':{b:'mezcla',m:'g'},'g/ton alimento':{b:'ton',m:'g'},'kg/ton alimento':{b:'ton',m:'kg'}};
+const SA_PRES=['ml','L','g','kg'];
+let saReg=load('san',{}),saVista='reg',saC=null,saFil='';
+function saveSan(){store('san',saReg)}
+function saProds(){return cfg.sanProd=cfg.sanProd||[]}
+function saGr(){return granja==='lev'?'lev':'prod'}
+function saGalps(){return saGr()==='lev'?lGalpones():pGalpones()}
+function saAves(g){const f=hoy();try{const o=saGr()==='lev'?lcalc(f,g):pcalc(f,g);if(o&&o.neto!=null)return Math.max(0,Math.round(o.neto));if(o&&o.saldo!=null)return Math.round(o.saldo)}catch(e){}
+ const pc=(saGr()==='lev'?cfg.lgal:cfg.pgal||[]).find(x=>+x.g===+g);return pc&&pc.aves?+pc.aves:0}
+function saPeso(){if(saGr()==='lev'){const g=saGalps()[0];try{const o=lcalc(hoy(),g);if(o.peso)return +o.peso.toFixed(2);const s=stdLev(o.edad);if(s)return +((s.p[0]+s.p[1])/2000).toFixed(2)}catch(e){}return 1}return 1.9}
+function saAguaDef(){if(saGr()==='lev'){try{const o=lcalc(hoy(),saGalps()[0]);const s=stdLev(o.edad);if(s)return +(s.w[2]/1000).toFixed(3)}catch(e){}return 0.15}return 0.25}
+function saAliDef(){return saGr()==='lev'?85:110}
+function saAMl(x,u){return u==='L'||u==='kg'?x*1000:x} // a ml o g
+function saFmtCant(v,m){if(v==null||!isFinite(v))return'—';if(m==='mg')return v>=1000?f1(v/1000,2)+' g':f1(v,0)+' mg';if(m==='kg')return f1(v,2)+' kg';const U=m==='ml'?['ml','L']:['g','kg'];return v>=1000?f1(v/1000,2)+' '+U[1]:f1(v,v<10?2:0)+' '+U[0]}
+// cálculo principal: devuelve cantidad total en la unidad de medida (ml, g, mg o kg) y por galpón/día
+function saCalcular(c){const U=SA_U[c.u]||SA_U['ml/L agua'],d=+c.d||0,dias=Math.max(1,+c.dias||1);const por=[];let totDia=0;
+ (c.gs||[]).forEach(g=>{const a=+(c.aves[g]||0);let x=0;
+  if(U.b==='agua')x=d*a*(+c.agua||0);else if(U.b==='aves1000')x=d*a/1000;else if(U.b==='ave')x=d*a;else if(U.b==='pv')x=d*a*(+c.peso||0);
+  else if(U.b==='m2')x=d*(+(c.m2[g]||0));else if(U.b==='mezcla')x=d*(+(c.mez[g]||0));else if(U.b==='ton')x=d*a*(+c.ali||0)/1e6;
+  por.push({g,aves:a,dia:x,agua:U.b==='agua'?a*(+c.agua||0):null});totDia+=x});
+ let tot=totDia*dias;const p=saProds().find(z=>z.id===c.pid);let costo=null,envases=null,uso=null;
+ if(p&&p.pc&&p.pp){let t=tot;if(U.m==='mg')t=tot/1000;if(U.m==='kg')t=tot*1000;const presB=saAMl(+p.pc,p.pu);const usoF=t/presB;uso=usoF;envases=Math.ceil(usoF-1e-9);costo=usoF*(+p.pp)}
+ const aves=(c.gs||[]).reduce((s,g)=>s+(+(c.aves[g]||0)),0);
+ return{U,por,totDia,tot,dias,aves,costo,envases,uso,cMil:costo!=null&&aves?costo/aves*1000:null,compra:envases!=null&&p?envases*(+p.pp):null}}
+function saNuevoCalc(pid,base){const p=saProds().find(z=>z.id===pid)||saProds()[0]||null;const gs=base&&base.gs?base.gs.slice():saGalps();const aves={},m2={},mez={};
+ gs.forEach(g=>{aves[g]=base&&base.aves&&base.aves[g]!=null?base.aves[g]:saAves(g);m2[g]=base&&base.m2&&base.m2[g]!=null?base.m2[g]:((cfg.sanArea||{})[g]||'');mez[g]=base&&base.mez&&base.mez[g]!=null?base.mez[g]:''});
+ return Object.assign({pid:p?p.id:'',u:p?p.u:'ml/L agua',d:p?p.d:'',dias:p?p.dias||1:1,gs,aves,m2,mez,agua:saAguaDef(),peso:saPeso(),ali:saAliDef(),f:hoy(),obs:''},base||{},{gs,aves,m2,mez})}
+function renderSan(){$('saTabs').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.v===saVista);b.onclick=()=>{saVista=b.dataset.v;renderSan()}});
+ ({reg:saPintaReg,calc:saPintaCalc,prod:saPintaProd,cost:saPintaCost}[saVista]||saPintaReg)()}
+/* ---- registros ---- */
+function saLista(){return Object.values(saReg).filter(x=>x&&!x.del&&(x.gr||'prod')===saGr()).sort((a,b)=>(b.f||'').localeCompare(a.f||'')||(b.upd||'').localeCompare(a.upd||''))}
+function saPintaReg(){const L=saLista().filter(x=>!saFil||x.tipo===saFil);const tipos=[...new Set(saLista().map(x=>x.tipo))];
+ let h=`<div class="card"><button class="btn ok w" id="saNew" style="min-height:60px;font-size:19px">➕ Registrar aplicación</button>
+  ${tipos.length>1?`<div class="chips" style="margin-top:10px"><button data-t="" class="${saFil?'':'on'}">Todos</button>${tipos.map(t=>`<button data-t="${esc(t)}" class="${saFil===t?'on':''}">${esc(t)}</button>`).join('')}</div>`:''}</div>`;
+ if(!L.length)h+=`<div class="card hint" style="font-size:16px">Aún no hay aplicaciones registradas${saFil?' de '+esc(saFil):''}. ${saProds().length?'':'Primero agrega tus productos en <b>📦 Productos</b>.'}</div>`;
+ let mes='';L.forEach(x=>{const m=(x.f||'').slice(0,7);if(m!==mes){mes=m;const tm=L.filter(y=>(y.f||'').slice(0,7)===m).reduce((s,y)=>s+(+y.costo||0),0);h+=`<div class="psec" style="margin:14px 4px 0">📅 ${saMes(m)}<span style="float:right">${tm?'S/ '+f1(tm,2):''}</span></div>`}
+  const fin=lzMas(x.f,(+x.dias||1)-1),act=hoy()>=x.f&&hoy()<=fin;
+  h+=`<button class="saIt" data-id="${x.id}"><span class="t">${esc(x.tipo||'')}</span>${act?'<span class="t" style="background:#d7f2de">en curso</span>':''}<br><b>${esc(x.prod)}</b> · ${esc(String(x.d))} ${esc(x.u)}
+   <div class="r"><span>${fmtF(x.f)}${+x.dias>1?' → '+fmtF(fin):''} · ${x.dias} día(s)</span><span>Galp. <b>${(x.gs||[]).join(', ')}</b></span></div>
+   <div class="r"><span>${f1(x.aves)} aves · total <b>${saFmtCant(x.tot,x.m)}</b></span><span>${x.costo!=null?'<b>S/ '+f1(x.costo,2)+'</b>':''}</span></div></button>`});
+ $('saVista').innerHTML=h;$('saNew').onclick=()=>{if(!saProds().length){saVista='prod';renderSan();toast('Primero agrega un producto');return}saC=saNuevoCalc();saC.reg=1;saVista='calc';renderSan()};
+ $('saVista').querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{saFil=b.dataset.t;saPintaReg()});
+ $('saVista').querySelectorAll('.saIt').forEach(b=>b.onclick=()=>saVer(b.dataset.id))}
+function saMes(m){const [y,mm]=m.split('-');return['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][+mm-1]+' '+y}
+function saVer(id){const x=saReg[id];if(!x)return;const r=x.calc?saCalcular(x.calc):null;
+ modal('💉 '+x.prod,`<div style="font-size:16px;line-height:1.6"><b>${esc(x.tipo)}</b> · ${esc(x.via||'')}<br>Dosis: <b>${esc(String(x.d))} ${esc(x.u)}</b> · ${x.dias} día(s) desde ${fmtF(x.f)}<br>Galpones: <b>${(x.gs||[]).join(', ')}</b> · ${f1(x.aves)} aves<br>Total producto: <b>${saFmtCant(x.tot,x.m)}</b>${x.costo!=null?'<br>Costo: <b>S/ '+f1(x.costo,2)+'</b> · S/ '+f1(x.cMil,2)+' por 1000 aves':''}${x.obs?'<br>📝 '+esc(x.obs):''}<br><span class="hint">Registrado por ${esc(x.n||x.u||'')}</span></div>
+  ${r?`<table class="saTb"><tr><th>Galpón</th><th>Aves</th><th>Por día</th>${r.U.b==='agua'?'<th>Agua/día</th>':''}</tr>${r.por.map(p=>`<tr><td>${p.g}</td><td>${f1(p.aves)}</td><td>${saFmtCant(p.dia,r.U.m)}</td>${p.agua!=null?'<td>'+f1(p.agua)+' L</td>':''}</tr>`).join('')}</table>`:''}
+  <div class="row" style="margin-top:12px"><button class="btn sm" id="saEdit">✏️ Modificar dosis o datos</button>${isAdmin()?'<button class="btn sm danger" id="saDel">🗑 Eliminar</button>':''}</div>`,()=>{});
+ $('mNo').textContent='Cerrar';$('mSi').classList.add('hidden');const fin=()=>{$('mSi').classList.remove('hidden');$('mNo').textContent='Cancelar'};$('mNo').addEventListener('click',fin,{once:true});
+ $('saEdit').onclick=()=>{fin();$('modal').classList.add('hidden');saC=saNuevoCalc(x.calc?x.calc.pid:'',Object.assign({},x.calc||{},{f:x.f,obs:x.obs||'',d:x.d,u:x.u,dias:x.dias}));saC.reg=1;saC.edit=x.id;saVista='calc';renderSan()};
+ if($('saDel'))$('saDel').onclick=()=>{fin();$('modal').classList.add('hidden');confirmarBorrado('Eliminar aplicación','Se eliminará el registro de <b>'+esc(x.prod)+'</b> del '+fmtF(x.f)+'.',()=>{x.del=1;x.upd=new Date().toISOString();saveSan();lzEncolar({op:'san',k:'s|'+x.id,x});saPintaReg()})}}
+/* ---- calculadora ---- */
+function saPintaCalc(){if(!saC)saC=saNuevoCalc();const c=saC,P=saProds(),p=P.find(z=>z.id===c.pid),U=SA_U[c.u]||SA_U['ml/L agua'],gal=saGalps();
+ const inp=(id,v,l,ext)=>`<label>${l}<input id="${id}" inputmode="decimal" value="${v==null?'':esc(String(v))}" ${ext||''}></label>`;
+ let h=`<div class="card">${c.reg?`<h2 style="margin-top:0">${c.edit?'✏️ Modificar aplicación':'➕ Registrar aplicación'}</h2>`:'<h2 style="margin-top:0">🧮 Calculadora de dosis</h2><div class="hint" style="margin-top:-6px">Calcula cuánto producto usar y cuánto comprar.</div>'}
+  <label>Producto</label><select id="saP">${P.length?'':'<option value="">— agrega productos en 📦 Productos —</option>'}${P.map(z=>`<option value="${z.id}" ${z.id===c.pid?'selected':''}>${esc(z.nombre)} · ${esc(z.tipo)}</option>`).join('')}</select>
+  ${p&&p.dets&&p.dets.length?`<div class="hint" style="margin-top:4px">📄 Dosis de la ficha técnica: ${p.dets.slice(0,4).map((d,i)=>`<button class="btn sm" data-fd="${i}" style="margin:3px 3px 0 0">${esc(d.v+' '+d.u)}</button>`).join('')}</div>`:''}
+  <div class="pgrid" style="margin-top:8px">${inp('saD',c.d,'Dosis')}<label>Unidad<select id="saU">${Object.keys(SA_U).map(k=>`<option ${k===c.u?'selected':''}>${k}</option>`).join('')}</select></label>
+   ${inp('saDias',c.dias,U.b==='m2'||U.b==='mezcla'||U.b==='ave'?'N° de aplicaciones':'Días de tratamiento')}${c.reg?`<label>Fecha de inicio<input type="date" id="saF" value="${c.f||hoy()}"></label>`:''}</div>
+  <div class="psec">🏠 Galpones <span style="float:right"><button class="btn sm" id="saTodos">Todos</button></span></div>
+  <div class="chips" id="saGs" style="margin-top:0">${gal.map(g=>`<button data-g="${g}" class="${c.gs.includes(g)?'on':''}">G${g}</button>`).join('')||'<span class="hint">No hay galpones configurados</span>'}</div>
+  <table class="saTb" id="saTbG"><tr><th>Galpón</th><th>Aves</th>${U.b==='m2'?'<th>m²</th>':''}${U.b==='mezcla'?'<th>L mezcla</th>':''}</tr>${c.gs.map(g=>`<tr><td>G${g}</td><td><input data-a="${g}" inputmode="numeric" value="${c.aves[g]??''}" style="width:90px;text-align:right;padding:6px"></td>${U.b==='m2'?`<td><input data-m="${g}" inputmode="decimal" value="${c.m2[g]??''}" style="width:80px;text-align:right;padding:6px"></td>`:''}${U.b==='mezcla'?`<td><input data-z="${g}" inputmode="decimal" value="${c.mez[g]??''}" style="width:80px;text-align:right;padding:6px"></td>`:''}</tr>`).join('')}</table>
+  <div class="pgrid" style="margin-top:8px">${U.b==='agua'?inp('saAg',c.agua,'Agua L/ave/día'):''}${U.b==='pv'?inp('saPe',c.peso,'Peso promedio (kg)'):''}${U.b==='ton'?inp('saAl',c.ali,'Alimento g/ave/día'):''}</div>
+  ${c.reg?`<label style="margin-top:8px">Observaciones</label><input id="saObs" value="${esc(c.obs||'')}" placeholder="motivo, síntomas, quién aplicó…">`:''}
+  <div id="saOut"></div>
+  ${c.reg?`<button class="btn ok w" id="saSave" style="margin-top:12px;min-height:60px;font-size:19px">💾 ${c.edit?'Guardar cambios':'Guardar aplicación'}</button><button class="btn w" id="saCan" style="margin-top:8px">Cancelar</button>`:`<button class="btn ok w" id="saReg" style="margin-top:12px;min-height:56px">💾 Registrar esta aplicación</button>`}</div>`;
+ $('saVista').innerHTML=h;
+ const leer=()=>{c.d=$('saD').value.trim();c.u=$('saU').value;c.dias=$('saDias').value.trim();if($('saF'))c.f=$('saF').value||hoy();if($('saObs'))c.obs=$('saObs').value;
+  if($('saAg'))c.agua=$('saAg').value;if($('saPe'))c.peso=$('saPe').value;if($('saAl'))c.ali=$('saAl').value;
+  $('saTbG').querySelectorAll('[data-a]').forEach(i=>c.aves[i.dataset.a]=pnum(i.value)||0);$('saTbG').querySelectorAll('[data-m]').forEach(i=>c.m2[i.dataset.m]=pnum(i.value)||0);$('saTbG').querySelectorAll('[data-z]').forEach(i=>c.mez[i.dataset.z]=pnum(i.value)||0);saOut()};
+ $('saVista').querySelectorAll('input').forEach(i=>i.oninput=leer);
+ $('saU').onchange=()=>{leer();saPintaCalc()};
+ $('saP').onchange=()=>{const z=P.find(y=>y.id===$('saP').value);c.pid=$('saP').value;if(z){c.d=z.d;c.u=z.u;c.dias=z.dias||1}saPintaCalc()};
+ $('saVista').querySelectorAll('[data-fd]').forEach(b=>b.onclick=()=>{const d=p.dets[+b.dataset.fd];c.d=d.v;c.u=d.u;if(d.dias)c.dias=d.dias;saPintaCalc()});
+ $('saGs').querySelectorAll('button').forEach(b=>b.onclick=()=>{leer();const g=+b.dataset.g;if(c.gs.includes(g))c.gs=c.gs.filter(x=>x!==g);else{c.gs.push(g);c.gs.sort((a,b)=>a-b);if(c.aves[g]==null)c.aves[g]=saAves(g);if(c.m2[g]==null)c.m2[g]=(cfg.sanArea||{})[g]||''}saPintaCalc()});
+ $('saTodos').onclick=()=>{leer();c.gs=gal.slice();gal.forEach(g=>{if(c.aves[g]==null)c.aves[g]=saAves(g)});saPintaCalc()};
+ if($('saReg'))$('saReg').onclick=()=>{leer();c.reg=1;saPintaCalc()};
+ if($('saCan'))$('saCan').onclick=()=>{saC=null;saVista='reg';renderSan()};
+ if($('saSave'))$('saSave').onclick=()=>{leer();saGuardar()};
+ saOut()}
+function saOut(){const c=saC,r=saCalcular(c),p=saProds().find(z=>z.id===c.pid);const m=r.U.m;
+ if(!c.gs.length||!(+c.d)){$('saOut').innerHTML=`<div class="hint" style="margin-top:10px">Elige el producto, la dosis y los galpones.</div>`;return}
+ const presTxt=p&&p.pc?p.pc+' '+p.pu:'';
+ $('saOut').innerHTML=`<div class="saRes"><div class="k">PRODUCTO NECESARIO (${r.dias} ${r.U.b==='m2'||r.U.b==='mezcla'||r.U.b==='ave'?'aplicación(es)':'día(s)'})</div><div class="big">${saFmtCant(r.tot,m)}</div>
+  <div class="g"><div>Por día<b>${saFmtCant(r.totDia,m)}</b></div><div>Aves<b>${f1(r.aves)}</b></div>
+  ${r.envases!=null?`<div>Comprar<b>${r.envases} × ${esc(presTxt)}</b></div><div>Costo del uso<b>S/ ${f1(r.costo,2)}</b></div><div>Costo compra<b>S/ ${f1(r.compra,2)}</b></div><div>Por 1000 aves<b>S/ ${f1(r.cMil,2)}</b></div>`:`<div style="grid-column:1/-1;font-size:13px">Pon la presentación y el precio del producto en 📦 Productos para ver cuánto comprar y el costo.</div>`}</div></div>
+  <table class="saTb"><tr><th>Galpón</th><th>Aves</th><th>Producto/día</th>${r.U.b==='agua'?'<th>Agua/día</th>':''}</tr>${r.por.map(x=>`<tr><td>G${x.g}</td><td>${f1(x.aves)}</td><td><b>${saFmtCant(x.dia,m)}</b></td>${x.agua!=null?'<td>'+f1(x.agua)+' L</td>':''}</tr>`).join('')}</table>
+  ${r.U.b==='agua'?'<div class="hint">El agua por día es estimada con los L/ave/día; si dosificas en el tanque, usa los litros reales del tanque.</div>':''}`}
+function saGuardar(){const c=saC,p=saProds().find(z=>z.id===c.pid);if(!p){toast('Elige un producto');return}if(!c.gs.length){toast('Elige al menos un galpón');return}if(!(+c.d)){toast('Ingresa la dosis');return}
+ const r=saCalcular(c),id=c.edit||tbId(),old=saReg[id]||{};
+ const x=Object.assign({},old,{id,gr:saGr(),f:c.f||hoy(),pid:p.id,prod:p.nombre,tipo:p.tipo,via:p.via,d:+c.d,u:c.u,m:r.U.m,dias:+c.dias||1,gs:c.gs.slice(),aves:r.aves,tot:+r.tot.toFixed(3),costo:r.costo!=null?+r.costo.toFixed(2):null,cMil:r.cMil!=null?+r.cMil.toFixed(2):null,envases:r.envases,obs:c.obs||'',calc:JSON.parse(JSON.stringify(Object.assign({},c,{reg:undefined,edit:undefined}))),u2:old.u2||cur.u,n:old.n||cur.nombre,upd:new Date().toISOString()});
+ if(c.d!=p.d||c.u!==p.u)x.dosisMod=1;
+ saReg[id]=x;saveSan();lzEncolar({op:'san',k:'s|'+id,x});
+ const ar=cfg.sanArea=cfg.sanArea||{};let camb=false;c.gs.forEach(g=>{if(c.m2[g]&&ar[g]!=c.m2[g]){ar[g]=c.m2[g];camb=true}});if(camb){saveCfg();try{compRevisar()}catch(e){}}
+ saC=null;saVista='reg';exito(c.edit?'Aplicación actualizada':'Aplicación registrada');renderSan()}
+/* ---- productos ---- */
+function saPintaProd(){const P=saProds();
+ let h=`<div class="card">${isAdmin()?'<button class="btn ok w" id="saPNew" style="min-height:58px;font-size:18px">➕ Nuevo producto</button>':'<div class="hint">Solo el administrador agrega o modifica productos.</div>'}</div>`;
+ SA_TIPOS.forEach(t=>{const L=P.filter(z=>z.tipo===t);if(!L.length)return;h+=`<div class="psec" style="margin:14px 4px 0">${esc(t)}</div>`+L.map(z=>`<button class="saIt" data-p="${z.id}"><b>${esc(z.nombre)}</b>${z.ficha?' 📄':''}<div class="r"><span>${esc(String(z.d||'—'))} ${esc(z.u)} · ${esc(z.via||'')}</span><span>${z.pc?esc(z.pc+' '+z.pu)+' · S/ '+f1(z.pp,2):'sin precio'}</span></div></button>`).join('')});
+ if(!P.length)h+=`<div class="card hint" style="font-size:16px">Agrega los productos que usas (para respiratorio, ácaros, alphitobius, larvas…) con su dosis, presentación y precio. Puedes subir la ficha técnica en PDF y la app te propone la dosis.</div>`;
+ $('saVista').innerHTML=h;if($('saPNew'))$('saPNew').onclick=()=>saEditProd(null);
+ $('saVista').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>isAdmin()?saEditProd(b.dataset.p):(saC=saNuevoCalc(b.dataset.p),saVista='calc',renderSan()))}
+function saEditProd(id){const P=saProds(),z=id?P.find(y=>y.id===id):{id:tbId(),nombre:'',tipo:'Respiratorio',via:'Agua de bebida',d:'',u:'ml/L agua',dias:3,retiro:'',pc:'',pu:'L',pp:'',dets:[]};let dets=(z.dets||[]).slice(),ficha=z.ficha||null,fichaNueva=null;
+ const sel=(id,L,v)=>`<select id="${id}">${L.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('')}</select>`;
+ modal(id?'✏️ Producto':'➕ Nuevo producto',`<label>Nombre comercial</label><input id="pN" value="${esc(z.nombre)}">
+  <div class="pgrid"><label>Para${sel('pT',SA_TIPOS,z.tipo)}</label><label>Vía${sel('pV',SA_VIAS,z.via)}</label></div>
+  <div class="psec">📄 Ficha técnica</div><div class="hint">Sube el PDF de la ficha: la app busca las dosis en el texto y te las propone. Si es una foto, se guarda como referencia y escribes la dosis.</div>
+  <input type="file" id="pFile" accept=".pdf,.txt,image/*" style="margin-top:6px"><div id="pFicha" class="hint">${ficha?'📄 '+esc(ficha.nombre):''}</div><div id="pDets"></div>
+  <div class="psec">💉 Dosis recomendada</div><div class="pgrid"><label>Dosis<input id="pD" inputmode="decimal" value="${esc(String(z.d??''))}"></label><label>Unidad${sel('pU',Object.keys(SA_U),z.u)}</label>
+  <label>Días / aplicaciones<input id="pDi" inputmode="numeric" value="${esc(String(z.dias??''))}"></label><label>Retiro (días)<input id="pR" inputmode="numeric" value="${esc(String(z.retiro??''))}"></label></div>
+  <div class="psec">💰 Presentación y precio</div><div class="pgrid"><label>Contenido<input id="pPc" inputmode="decimal" value="${esc(String(z.pc??''))}"></label><label>Unidad${sel('pPu',SA_PRES,z.pu)}</label><label style="grid-column:1/-1">Precio por envase (S/)<input id="pPp" inputmode="decimal" value="${esc(String(z.pp??''))}"></label></div>
+  ${id?'<button class="btn sm danger" id="pDel" style="margin-top:10px">🗑 Eliminar producto</button>':''}`,async()=>{
+   const n=$('pN').value.trim();if(!n)return'Escribe el nombre del producto';
+   Object.assign(z,{nombre:n,tipo:$('pT').value,via:$('pV').value,d:pnum($('pD').value)??'',u:$('pU').value,dias:pnum($('pDi').value)||1,retiro:pnum($('pR').value)??'',pc:pnum($('pPc').value)??'',pu:$('pPu').value,pp:pnum($('pPp').value)??'',dets,upd:new Date().toISOString()});
+   if(fichaNueva){const mid=tbId();await tbGuardarMedia([{mid,tipo:'ficha',mime:fichaNueva.type||'application/pdf',blob:fichaNueva}]);z.ficha={mid,nombre:fichaNueva.name,mime:fichaNueva.type||'application/pdf'};tbEncolarMedia([{mid,tipo:'ficha',mime:z.ficha.mime}],z.id)}
+   if(!id)P.push(z);saveCfg();try{compRevisar()}catch(e){}toast('Producto guardado');saPintaProd()});
+ const pintaDets=()=>{$('pDets').innerHTML=dets.length?`<div class="saDet"><b>Dosis encontradas en la ficha</b> — toca una para usarla:${dets.map((d,i)=>`<button data-i="${i}"><b>${esc(d.v+' '+d.u)}</b>${d.dias?' · '+d.dias+' días':''}<br><span class="hint">…${esc(d.ctx)}…</span></button>`).join('')}</div>`:'';
+  $('pDets').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const d=dets[+b.dataset.i];$('pD').value=d.v;$('pU').value=d.u;if(d.dias)$('pDi').value=d.dias;if(d.retiro)$('pR').value=d.retiro;toast('Dosis copiada: '+d.v+' '+d.u)})};
+ pintaDets();
+ $('pFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;fichaNueva=f;$('pFicha').textContent='📄 '+f.name+' · leyendo…';
+  try{const tx=await saLeerFicha(f);if(tx==null){$('pFicha').textContent='📷 '+f.name+' · guardada como referencia (las fotos no se leen sin internet ni IA: escribe la dosis abajo)';return}
+   dets=saBuscarDosis(tx);$('pFicha').textContent='📄 '+f.name+(dets.length?' · '+dets.length+' dosis encontrada(s)':' · no encontré dosis en el texto; escríbela abajo');
+   if(!$('pN').value.trim()){const t=tx.trim().split(/\n/).find(l=>l.trim().length>2);if(t)$('pN').value=t.trim().slice(0,40)}pintaDets()}
+  catch(err){$('pFicha').textContent='📄 '+f.name+' · no se pudo leer ('+err.message+'). Escribe la dosis abajo.'}};
+ if($('pDel'))$('pDel').onclick=()=>{$('modal').classList.add('hidden');confirmarBorrado('Eliminar producto','Se eliminará <b>'+esc(z.nombre)+'</b> de la lista. Los registros ya guardados no se borran.',()=>{cfg.sanProd=P.filter(y=>y.id!==z.id);saveCfg();try{compRevisar()}catch(e){}saPintaProd()})}}
+// lee el texto de la ficha (PDF con pdf.js; texto plano). Las imágenes no se leen.
+async function saLeerFicha(f){if(/^image\//.test(f.type))return null;if(/text\//.test(f.type)||/\.txt$/i.test(f.name))return await f.text();
+ if(!window.pdfjsLib){await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=ok;s.onerror=()=>no(new Error('se necesita internet para leer PDF'));document.head.appendChild(s)});
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
+ const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let t='';for(let i=1;i<=Math.min(pdf.numPages,12);i++){const pg=await pdf.getPage(i);const c=await pg.getTextContent();let y=null;c.items.forEach(it=>{const yy=Math.round(it.transform[5]);if(y!==null&&Math.abs(yy-y)>3)t+='\n';else if(y!==null)t+=' ';t+=it.str;y=yy});t+='\n'}
+ if(t.replace(/\s/g,'').length<20)throw new Error('el PDF es una imagen escaneada');return t}
+// busca dosis en el texto: "1 ml / L de agua", "0.5 g por litro", "100 ml/1000 aves", "2 ml por m2", "500 g/ton", "10 mg/kg PV"…
+function saBuscarDosis(tx){const T=' '+tx.replace(/\r/g,'').replace(/[ \t]+/g,' ')+' ',out=[],ya=new Set();const n=s=>parseFloat(String(s).replace(',','.'));
+ const re=/(\d+(?:[.,]\d+)?)\s*(ml|mL|cc|cm3|g|gr|grs|gramos?|mg|l|L|lt|lts|litros?|kg|kilos?)\s*(?:\/|por|x|en|cada|p\/)\s*(?:cada\s*)?(\d+(?:[.,]\d+)?)?\s*(l\b|L\b|lt|lts|litros?|kg\s*(?:de\s*)?(?:p\.?\s*v\.?|peso)|kg\b|aves?|pollos?|ton\b|tm\b|toneladas?|m2|m²|mt2|metros?\s*cuadrados?)\s*(de\s*agua|de\s*alimento|de\s*mezcla|de\s*soluci[oó]n|de\s*bebida)?/gi;
+ let m;while((m=re.exec(T))){let v=n(m[1]),um=m[2].toLowerCase(),q=m[3]?n(m[3]):1,pu=m[4].toLowerCase(),tras=(m[5]||'').toLowerCase();if(!v||!q)continue;
+  let med=/^(ml|cc|cm3)/.test(um)?'ml':/^mg/.test(um)?'mg':/^(kg|kilo)/.test(um)?'kg':/^(l|lt|litro)/.test(um)?'L':'g';let u=null,val=v/q;
+  const ctxAll=T.slice(Math.max(0,m.index-70),m.index+m[0].length+50).replace(/\n/g,' ');
+  if(/^(l\b|lt|lts|litro)/.test(pu)){const asp=/mezcla|soluci|aspers|pulveri|nebuli|roc[ií]/i.test(tras+' '+ctxAll)&&!/bebida|agua de/.test(tras);if(med==='L'){val*=1000;med='ml'}if(med==='kg'){val*=1000;med='g'}if(med==='mg'){val/=1000;med='g'}u=(med==='ml'?'ml':'g')+(asp?'/L mezcla':'/L agua')}
+  else if(/^(ave|pollo)/.test(pu)){if(med==='L'){val*=1000;med='ml'}if(med==='kg'){val*=1000;med='g'}if(med==='mg'){val/=1000;med='g'}if(q>=100){u=(med==='ml'?'ml':'g')+'/1000 aves';val=v/q*1000}else u=(med==='ml'?'ml':'g')+'/ave'}
+  else if(/kg\s*(de\s*)?(p|peso)/.test(pu)){if(med==='g'){val*=1000;med='mg'}u=med==='ml'?'ml/kg PV':'mg/kg PV'}
+  else if(/^(ton|tm)/.test(pu)){if(med==='L'||med==='ml'){continue}u=med==='kg'?'kg/ton alimento':'g/ton alimento';if(med==='mg'){val/=1000;u='g/ton alimento'}}
+  else if(/^kg/.test(pu)){if(med==='L'||med==='ml')continue;u='g/ton alimento';val=med==='kg'?v/q*1e6:med==='mg'?v/q:v/q*1000}
+  else if(/m2|m²|mt2|metro/.test(pu)){if(med==='L'){val*=1000;med='ml'}if(med==='kg'){val*=1000;med='g'}u=(med==='ml'?'ml':'g')+'/m²'}
+  if(!u)continue;val=+val.toFixed(4);const k=val+u;if(ya.has(k))continue;ya.add(k);
+  const dm=ctxAll.match(/(\d+)\s*(?:a\s*\d+\s*)?d[ií]as/i),rm=T.slice(Math.max(0,m.index-200),m.index+300).match(/retiro[^0-9]{0,40}(\d+)\s*d/i);
+  out.push({v:val,u,dias:dm?+dm[1]:null,retiro:rm?+rm[1]:null,ctx:ctxAll.trim().slice(0,150)})}
+ return out.slice(0,12)}
+/* ---- costos ---- */
+function saPintaCost(){const L=saLista();const per=load('saPer','3');const lim=per==='all'?'':lzMas(hoy(),-(+per*31));const R=L.filter(x=>!lim||x.f>=lim);
+ const tot=R.reduce((s,x)=>s+(+x.costo||0),0);const avesP=Math.max(1,...saGalps().map(saAves).concat([0]));const totAves=saGalps().reduce((s,g)=>s+saAves(g),0);
+ const grp=k=>{const o={};R.forEach(x=>{const kk=k(x);o[kk]=(o[kk]||0)+(+x.costo||0)});return Object.entries(o).sort((a,b)=>b[1]-a[1])};
+ const barras=(G)=>{const mx=Math.max(1,...G.map(x=>x[1]));return G.map(([k,v])=>`<div style="margin-top:8px"><div style="display:flex;justify-content:space-between;font-weight:700"><span>${esc(k)}</span><span>S/ ${f1(v,2)}</span></div><div class="saBar" style="width:${(v/mx*100).toFixed(1)}%"></div></div>`).join('')};
+ const sinP=R.filter(x=>x.costo==null).length;
+ $('saVista').innerHTML=`<div class="card"><div class="chips" id="saPer" style="margin-top:0">${[['1','1 mes'],['3','3 meses'],['6','6 meses'],['12','1 año'],['all','Todo']].map(([k,t])=>`<button data-p="${k}" class="${per===k?'on':''}">${t}</button>`).join('')}</div>
+  <div class="saRes"><div class="k">COSTO DE SANIDAD</div><div class="big">S/ ${f1(tot,2)}</div><div class="g"><div>Aplicaciones<b>${R.length}</b></div><div>Por 1000 aves actuales<b>S/ ${totAves?f1(tot/totAves*1000,2):'—'}</b></div></div></div>
+  ${sinP?`<div class="hint" style="margin-top:6px">⚠️ ${sinP} aplicación(es) sin costo: falta el precio del producto.</div>`:''}</div>
+  <div class="card"><h2 style="margin-top:0">Por tipo</h2>${barras(grp(x=>x.tipo||'Otro'))||'<div class="hint">Sin datos</div>'}</div>
+  <div class="card"><h2 style="margin-top:0">Por producto</h2>${barras(grp(x=>x.prod))||'<div class="hint">Sin datos</div>'}</div>
+  <div class="card"><h2 style="margin-top:0">Por mes</h2>${barras(grp(x=>saMes((x.f||'').slice(0,7))).sort((a,b)=>0))||'<div class="hint">Sin datos</div>'}</div>
+  <div class="card"><button class="btn w" id="saXls">⬇ Excel de aplicaciones</button></div>`;
+ $('saPer').querySelectorAll('button').forEach(b=>b.onclick=()=>{store('saPer',b.dataset.p);saPintaCost()});
+ $('saXls').onclick=()=>{const C=['Fecha inicio','Días','Galpones','Aves','Tipo','Producto','Vía','Dosis','Unidad','Dosis modificada','Total producto','Unidad total','Costo S/','S/ por 1000 aves','Observaciones','Registrado por'];
+  const rows=[{c:C,s:1}].concat(R.slice().reverse().map(x=>({c:[x.f,x.dias,(x.gs||[]).join(', '),x.aves,x.tipo,x.prod,x.via||'',x.d,x.u,x.dosisMod?'Sí':'',x.tot,x.m,x.costo,x.cMil,x.obs||'',x.n||'']})));
+  descargarXlsx('Sanidad_'+(granja==='lev'?'Levante_':'')+hoy()+'.xlsx',[['Sanidad',sheetXml(rows,C.map(()=>13),1)]])}}
+async function saBajar(aviso){if(!cfg.gsUrl||navigator.onLine===false)return;
+ try{await lzSinc();const j=await gsPost({action:'listSan',desde:lzMas(hoy(),-400)});if(!Array.isArray(j.san))return;let n=0;
+  j.san.forEach(x=>{if(!x||!x.id)return;const a=saReg[x.id];if(!a||(x.upd||'')>(a.upd||'')){saReg[x.id]=x;n++}});
+  if(n){saveSan();if(!$('t-san').classList.contains('hidden'))renderSan()}if(aviso)toast(n?'Sanidad actualizada: '+n:'Sin novedades')}catch(e){if(aviso)toast('No se pudo actualizar: '+e.message)}}
+$('saAct').onclick=()=>saBajar(true);
+
 /* ---------- TRATAMIENTO DE AGUA (Producción): foto de la dosificación en el tanque principal ---------- */
 let agua=load('agua',{}),agF=null,agN=null;
 function saveAgua(){store('agua',agua)}
@@ -3245,18 +3438,19 @@ function agEstadoHoy(E){const L=agLista(hoy()),ah=agMinH(lzAhora());
  return E.horas.map(h=>{const m=agMinH(h),r=L.find(x=>{const d=agMinH(x.h)-m;return d>=-90&&d<=120});return{h,m,hecho:r||null,falta:m-ah}})}
 function alertaU(t){return!!(cur&&cur.al&&cur.al[t])}
 function calCorreos(t,extra){return[...new Set(String(extra||'').split(/[\s,;]+/).concat((cfg.usuarios||[]).filter(u=>u.activo!==false&&u.al&&u.al[t]&&u.mail).map(u=>u.mail)).map(x=>x.trim().toLowerCase()).filter(x=>/@/.test(x)))].join(',')}
-function agAlertasOn(){const v=load('agAvisos',null);return alertaU('agua')&&(v==null?true:!!v)}
+function agAlertasOn(){const v=load('agAvisos',null);return alertaU('agua')&&(!isAdmin()||v==null?true:!!v)}
 function agPintaAlertas(){const C=agCfg(),E=agEstimar(),S=agEstadoHoy(E);
  let h=`<h2>⏰ Horas de dosificar</h2>`;
  if(!E.horas.length)h+=`<div class="hint" style="font-size:16px">${E.dias<3?`La app aprende las horas con los registros: lleva ${E.dias} de 3 días necesarios.`:'Todavía no hay una hora que se repita. Sigue registrando.'}${isAdmin()?' También puedes poner horas fijas en ⚙️ Ajustes.':''}</div>`;
  else{h+=`<div class="agh">${S.map(x=>`<div class="${x.hecho?'ok':x.falta<0?'tarde':''}"><b>${x.h}</b><span>${x.hecho?'✅ '+x.hecho.h:x.falta<0?'⚠️ pendiente':'en '+(x.falta>=60?Math.floor(x.falta/60)+' h '+(x.falta%60)+' min':x.falta+' min')}</span></div>`).join('')}</div>
   <div class="hint">${E.manual?'Horas fijas puestas por el administrador':'Estimado con '+E.dias+' días de registros'} · aviso ${C.aviso||10} min antes</div>`}
  const perm=typeof Notification==='undefined'?'no':Notification.permission;
- h+=`<div class="row" style="margin-top:8px"><button class="btn sm" id="agAvBtn" ${alertaU('agua')?'':'disabled'}>${!alertaU('agua')?'🔕 Sin alertas (las activa el administrador)':agAlertasOn()?'🔔 Alertas: sí':'🔕 Alertas: no'}</button>${perm!=='granted'&&perm!=='no'?'<button class="btn sm ok" id="agPerm">Permitir notificaciones</button>':''}</div>`;
+ h+=`<div class="row" style="margin-top:8px"><button class="btn sm" id="agAvBtn" ${alertaU('agua')&&isAdmin()?'':'disabled'}>${!alertaU('agua')?'🔕 Sin alertas (las activa el administrador)':!isAdmin()?'🔔 Alertas activadas por el administrador':agAlertasOn()?'🔔 Alertas: sí':'🔕 Alertas: no'}</button>${perm!=='granted'&&perm!=='no'?'<button class="btn sm ok" id="agPerm">Permitir notificaciones</button>':''}<button class="btn sm" id="agTest">🔔 Probar alerta</button></div>`;
  if(cfg.gsUrl&&E.horas.length)h+=`<div class="hint" style="margin-top:6px">📅 ${C.calOk===E.horas.join(',')?'Alarma diaria en Google Calendar: '+E.horas.join(' · ')+' ✔ (suena aunque la app esté cerrada)':'La alarma de Google Calendar se actualiza cuando el administrador abre este módulo con internet.'}</div>`;
  $('agAl').innerHTML=h;
- $('agAvBtn').onclick=()=>{store('agAvisos',!(load('agAvisos',null)??true));agPintaAlertas()};
+ $('agAvBtn').onclick=()=>{if(!isAdmin())return;store('agAvisos',!(load('agAvisos',null)??true));agPintaAlertas()};
  if($('agPerm'))$('agPerm').onclick=async()=>{try{await Notification.requestPermission()}catch(e){}agPintaAlertas()};
+ $('agTest').onclick=()=>appNotificar('💧 Prueba de alerta','Así sonará el aviso de dosificación.','prueba');
  if(isAdmin()&&E.horas.length)agCalendario(E)}
 // el administrador deja las horas en Google Calendar (la hoja ignora el envío si no cambiaron)
 function agCalendario(E,forzar){const C=agCfg(),mails=calCorreos('agua',C.correos),hash=[E.horas.join(','),C.aviso||10,mails,C.tanque].join('|');if(!cfg.gsUrl||(!forzar&&C.calHash===hash))return;
@@ -3266,8 +3460,16 @@ function agCalendario(E,forzar){const C=agCfg(),mails=calCorreos('agua',C.correo
 function calEnviar(tipo,eventos,aviso,correos,hash,ok){lzEncolar({op:'calal',k:'cal|'+tipo,tipo,eventos,aviso,correos:String(correos||'').split(/[\s,;]+/).filter(x=>/@/.test(x)),hash,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Lima'});
  setTimeout(async()=>{await lzSinc();if(!colaL.some(o=>o.k==='cal|'+tipo)&&ok)ok()},1200)}
 let agAvis={};
-async function appNotificar(titulo,cuerpo,tag){tag=tag||'agua';if(document.visibilityState==='visible'){lzBeep();toast(titulo);try{const x=cfg.tts;cfg.tts=true;hablar(titulo+'. '+cuerpo);cfg.tts=x}catch(e){}}
- try{if(typeof Notification!=='undefined'&&Notification.permission==='granted'&&navigator.serviceWorker){const r=await navigator.serviceWorker.getRegistration();if(r){await r.showNotification(titulo,{body:cuerpo,tag,renotify:true,requireInteraction:true,vibrate:[400,150,400,150,800],icon:'icon-192.png',badge:'icon-192.png'});return}}
+/* alerta fuerte: pantalla completa que parpadea, suena y vibra cada 4 s hasta tocar "Entendido" (máx. 3 min) */
+let afT=null,afFin=0;
+function afSonar(){try{const C=new (window.AudioContext||window.webkitAudioContext)();[988,1319,988,1319,988,1319].forEach((hz,i)=>{const o=C.createOscillator(),g=C.createGain(),t=C.currentTime+i*0.28;o.type='square';o.frequency.value=hz;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.5,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+0.25);o.connect(g);g.connect(C.destination);o.start(t);o.stop(t+0.26)});setTimeout(()=>C.close(),2200)}catch(e){}
+ try{navigator.vibrate&&navigator.vibrate([700,200,700,200,1200])}catch(e){}}
+function alertaFuerte(titulo,cuerpo){const d=$('afBox');$('afTit').textContent=titulo;$('afTxt').textContent=cuerpo;d.classList.remove('hidden');
+ clearInterval(afT);afFin=Date.now()+180000;afSonar();afT=setInterval(()=>{if(Date.now()>afFin||d.classList.contains('hidden')){clearInterval(afT);return}afSonar()},4000);
+ try{const x=cfg.tts;cfg.tts=true;hablar(titulo+'. '+cuerpo);cfg.tts=x}catch(e){}}
+function afCerrar(){$('afBox').classList.add('hidden');clearInterval(afT);try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}}
+async function appNotificar(titulo,cuerpo,tag){tag=tag||'agua';if(document.visibilityState==='visible')alertaFuerte(titulo,cuerpo);
+ try{if(typeof Notification!=='undefined'&&Notification.permission==='granted'&&navigator.serviceWorker){const r=await navigator.serviceWorker.getRegistration();if(r){await r.showNotification(titulo,{body:cuerpo,tag,renotify:true,requireInteraction:true,vibrate:[700,200,700,200,700,200,1200],silent:false,icon:'icon-192.png',badge:'icon-192.png'});return}}
   if(typeof Notification!=='undefined'&&Notification.permission==='granted')new Notification(titulo,{body:cuerpo,tag})}catch(e){}}
 function agTick(){if(!cur||!acceso('agua')||!agAlertasOn())return;const C=agCfg(),E=agEstimar();
  { const ab=agAbierta();if(ab){const m=agDesde(ab),k='cl'+ab.id,sl=Math.floor((m-AG_ESP[0])/5);if(m>=AG_ESP[0]&&m<=90&&agAvis[k]!==sl){agAvis[k]=sl;appNotificar(m<=AG_ESP[1]?'💧 Toca aplicar el '+C.cl.n.toLowerCase():'💧 Atrasado: falta el '+C.cl.n.toLowerCase(),`${C.ac.n} a las ${agHac(ab)} (hace ${m} min). Toma la foto al aplicarlo.`)}} }
@@ -3288,7 +3490,7 @@ $('agAct').onclick=()=>agBajar(true);
 
 /* ---------- USUARIOS Y CONFIGURACIÓN COMPARTIDA ENTRE TODOS LOS CELULARES (vía la hoja de Drive) ---------- */
 // lo que el administrador configura y todos los celulares deben tener igual
-const COMP=['usuarios','roles','pgal','lgal','causas','causasVer','galpones','kgSaco','aves','maxAvesP','maxAvesL','hxj','jxz','jxzL','hidU','aliGr','aliBalde','aliG','sisGalp','sisCod'];
+const COMP=['sanProd','sanArea','usuarios','roles','pgal','lgal','causas','causasVer','galpones','kgSaco','aves','maxAvesP','maxAvesL','hxj','jxz','jxzL','hidU','aliGr','aliBalde','aliG','sisGalp','sisCod'];
 function compDatos(){const o={};COMP.forEach(k=>{if(cfg[k]!==undefined)o[k]=cfg[k]});return o}
 function compFirma(){try{return JSON.stringify(compDatos())}catch(e){return''}}
 let compT=null;
@@ -3498,5 +3700,7 @@ iniciarSesion();ajNav();updSync();sincronizar();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 window.__interpretar=interpretar;
 </script>
+<div id="afBox" class="hidden"><div class="afIn"><div class="afIc">🔔</div><div id="afTit" class="afT"></div><div id="afTxt" class="afX"></div><button class="btn ok w" id="afOk" style="margin-top:18px;font-size:22px;padding:18px">✔ Entendido</button></div></div>
+<script>$('afOk').onclick=afCerrar;</script>
 </body>
 </html>
