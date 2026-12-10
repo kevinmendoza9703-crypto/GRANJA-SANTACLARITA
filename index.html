@@ -848,7 +848,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Aplicativo Granja v8.8 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Aplicativo Granja v8.9 · Kevin Mendoza Astocaza</div>
 </section>
 
 </main>
@@ -3786,6 +3786,9 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.service
 window.__interpretar=interpretar;
 </script>
 <div id="afBox" class="hidden"><div class="afIn"><div class="afIc">🔔</div><div id="afTit" class="afT"></div><div id="afTxt" class="afX"></div><button class="btn ok w" id="afOk" style="margin-top:18px;font-size:22px;padding:18px">✔ Entendido</button></div></div>
-<script>$('afOk').onclick=afCerrar;</script>
+<script>$('afOk').onclick=afCerrar;
+// al tocar una notificación: abrir la alerta grande con sonido y vibración
+try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.alerta)alertaFuerte(e.data.t,e.data.b)})}catch(e){}
+try{const q=new URLSearchParams(location.search);if(q.get('al')){const t=q.get('al'),b=q.get('ab')||'';history.replaceState(null,'',location.pathname+location.hash);setTimeout(()=>alertaFuerte(t,b),1200)}}catch(e){}</script>
 </body>
 </html>
