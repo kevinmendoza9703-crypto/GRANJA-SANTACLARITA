@@ -848,7 +848,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Aplicativo Granja v8.7 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Aplicativo Granja v8.8 · Kevin Mendoza Astocaza</div>
 </section>
 
 </main>
@@ -2415,14 +2415,14 @@ async function pushActivar(silencio){const F=cfg.fcm;if(!F||!F.apiKey||!F.vapid)
  let perm=Notification.permission;if(perm!=='granted'){if(silencio)return false;perm=await Notification.requestPermission()}if(perm!=='granted'){toast('Debes permitir las notificaciones');pushPinta();return false}
  try{await pushCargarSdk();if(!firebase.apps.length)firebase.initializeApp({apiKey:F.apiKey,authDomain:F.authDomain,projectId:F.projectId,messagingSenderId:F.messagingSenderId,appId:F.appId});
   const reg=await navigator.serviceWorker.ready;const tok=await firebase.messaging().getToken({vapidKey:F.vapid,serviceWorkerRegistration:reg});if(!tok)throw new Error('sin token');
-  const ant=load('pushTok',null);if(!ant||ant.tok!==tok||ant.u!==cur.u){lzEncolar({op:'pushtok',k:'pt|'+tok.slice(-20),u:cur.u,tok});store('pushTok',{tok,u:cur.u,ts:new Date().toISOString()})}
+  const ant=load('pushTok',null);if(!silencio||!ant||ant.tok!==tok||ant.u!==cur.u||!ant.ok){lzEncolar({op:'pushtok',k:'pt|'+tok.slice(-20),u:cur.u,tok});store('pushTok',{tok,u:cur.u,ts:new Date().toISOString()})}
   if(!silencio)exito('Avisos activados en este celular');pushPinta();return true}
  catch(e){if(!silencio)toast('No se pudo activar: '+e.message);pushPinta();return false}}
 function pushPinta(){const e=$('pushEst');if(!e)return;const t=load('pushTok',null),p=('Notification' in window)?Notification.permission:'no';
  e.innerHTML=!cfg.fcm||!cfg.fcm.apiKey?'⚪ Falta configurar Firebase (administrador).':p==='denied'?'⛔ Las notificaciones están bloqueadas: actívalas en Ajustes del celular → Apps → Chrome/Aplicativo → Notificaciones.':t&&t.u===(cur&&cur.u)&&p==='granted'?'🟢 Avisos activos en este celular':'🟡 Avisos no activados en este celular';
  if($('pushCfg')&&cfg.fcm&&!$('pushCfg').value)$('pushCfg').value=cfg.fcm.apiKey?JSON.stringify(Object.fromEntries(Object.entries(cfg.fcm).filter(([k])=>k!=='vapid')),null,1):'';if($('pushVapid')&&cfg.fcm&&!$('pushVapid').value)$('pushVapid').value=cfg.fcm.vapid||''}
 $('pushAct').onclick=()=>pushActivar(false);
-$('pushTest').onclick=async()=>{if(!load('pushTok',null)){toast('Primero activa los avisos en este celular');return}toast('Enviando…');await lzSinc();try{const j=await gsPost({action:'pushPrueba',u:cur.u});toast(j.n?'Aviso enviado: cierra la app y espera unos segundos':'Sin respuesta')}catch(e){toast('✖ '+e.message)}};
+$('pushTest').onclick=async()=>{const pt=load('pushTok',null);if(!pt){toast('Primero activa los avisos en este celular');return}toast('Enviando…');lzEncolar({op:'pushtok',k:'pt|'+pt.tok.slice(-20),u:cur.u,tok:pt.tok});await lzSinc();try{const j=await gsPost({action:'pushPrueba',u:cur.u});const pt2=load('pushTok',null);if(pt2){pt2.ok=1;store('pushTok',pt2)}toast(j.n?'Aviso enviado: cierra la app y espera unos segundos':'Sin respuesta')}catch(e){toast('✖ '+e.message)}};
 $('pushGuardar').onclick=()=>{const o=pushCfgParse($('pushCfg').value);let j=null;try{j=JSON.parse($('pushCfg').value)}catch(e){}if(j&&j.apiKey)Object.assign(o,j);o.vapid=$('pushVapid').value.trim();
  if(!o.apiKey||!o.projectId||!o.messagingSenderId||!o.appId){toast('No encontré apiKey, projectId, messagingSenderId y appId en el texto pegado');return}if(!o.vapid){toast('Falta la clave VAPID');return}
  cfg.fcm=o;saveCfg();try{compRevisar()}catch(e){}pushPinta();exito('Configuración guardada');pushActivar(false)};
