@@ -801,6 +801,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
    <button class="btn sm w" id="pushGuardar" style="margin-top:8px">💾 Guardar configuración</button>
    <button class="btn sm w" id="pushHorarios" style="margin-top:8px">⏰ Reenviar horarios de luces y agua a la hoja</button>
    <button class="btn sm w" id="pushVer" style="margin-top:8px">🔍 Revisar estado en la hoja</button><div id="pushVerRes" class="hint"></div>
+   <button class="btn sm w" id="calQuitar" style="margin-top:12px">🗓 Quitar alarmas de Google Calendar</button><button class="btn sm w" id="calPoner" style="margin-top:6px">🗓 Volver a activar alarmas de Google Calendar</button><div id="calRes" class="hint"></div>
   </details>
  </div>
  <div class="card">
@@ -848,7 +849,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Aplicativo Granja v9.2 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Aplicativo Granja v9.3 · Kevin Mendoza Astocaza</div>
 </section>
 
 </main>
@@ -2427,6 +2428,8 @@ $('pushGuardar').onclick=()=>{const o=pushCfgParse($('pushCfg').value);let j=nul
  if(!o.apiKey||!o.projectId||!o.messagingSenderId||!o.appId){toast('No encontré apiKey, projectId, messagingSenderId y appId en el texto pegado');return}if(!o.vapid){toast('Falta la clave VAPID');return}
  cfg.fcm=o;saveCfg();try{compRevisar()}catch(e){}pushPinta();exito('Configuración guardada');pushActivar(false)};
 $('pushHorarios').onclick=()=>{try{lzCalendario(true)}catch(e){}try{const E=agEstimar();if(E&&E.horas&&E.horas.length)agCalendario(E,true)}catch(e){}Object.values(saReg).filter(x=>x&&!x.del&&saPend(x).some(f=>f>=hoy())).forEach(saCal);lzSinc();toast('Horarios enviados a la hoja')};
+$('calQuitar').onclick=()=>confirmarBorrado('Quitar alarmas del calendario','Se borrarán de Google Calendar todas las alarmas creadas por la app (luces, agua y sanidad), también las de los usuarios invitados. Los avisos push seguirán llegando.',async()=>{$('calRes').textContent='Borrando…';try{const j=await gsPost({action:'calOff',on:true});$('calRes').textContent='✔ Alarmas del calendario quitadas ('+(j.borrados||0)+' eventos borrados). Ya no se crearán más.';}catch(e){$('calRes').textContent='✖ '+e.message+' (¿publicaste el script 6.3?)'}});
+$('calPoner').onclick=async()=>{$('calRes').textContent='Activando…';try{await gsPost({action:'calOff',on:false});try{lzCalendario(true)}catch(e){}try{const E=agEstimar();if(E&&E.horas&&E.horas.length)agCalendario(E,true)}catch(e){}lzSinc();$('calRes').textContent='✔ Alarmas del calendario activadas de nuevo.'}catch(e){$('calRes').textContent='✖ '+e.message}};
 $('pushVer').onclick=async()=>{$('pushVerRes').textContent='Consultando…';try{const j=await gsPost({action:'pushEstado'});$('pushVerRes').innerHTML=`Cuenta de servicio (FCM_SA): <b>${j.sa?'✔':'✖ falta'}</b> · Revisión cada minuto: <b>${j.activador?'✔':'✖ ejecuta instalarAvisos'}</b><br>Horarios: luces ${j.luz?'✔':'✖'} · agua ${j.agua?'✔':'✖'}<br>Celulares activados: ${Object.entries(j.usuarios||{}).map(([u,n])=>esc(u)+' ('+n+')').join(', ')||'ninguno'}`}catch(e){$('pushVerRes').textContent='✖ '+e.message+' (¿publicaste el script 6.0?)'}};
 
 /* ---------- SINCRONIZACIÓN AUTOMÁTICA ----------
