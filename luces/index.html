@@ -139,7 +139,10 @@ header h1{min-width:0}
 .flash .fi{font-size:84px}.flash b{font-size:34px;margin:8px 0}
 .undo{margin-bottom:10px;background:#111;color:#fff;border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 .undo span{flex:1}.undo button{background:#fde047;color:#111;border:0;border-radius:10px;font-weight:800;padding:10px 14px;font-size:14px}
-.abar{position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:65;border-radius:16px;padding:14px;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.35);animation:pulse 1s ease-in-out 3}
+.abar{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;padding:18px;color:#fff;animation:abP 1s ease-in-out infinite}
+@keyframes abP{0%,100%{filter:brightness(1)}50%{filter:brightness(1.45)}}
+.abar .abIn{width:100%;max-width:420px;text-align:center;background:rgba(0,0,0,.22);border-radius:22px;padding:26px 18px}.abar .abIc{font-size:72px;animation:abS .5s ease-in-out infinite alternate}@keyframes abS{from{transform:scale(.9)}to{transform:scale(1.15)}}
+.abar h4{font-size:28px !important;line-height:1.15;margin:8px 0 10px !important}.abar .note{font-size:19px !important;margin-bottom:18px}.abar .btn{width:100%;font-size:20px;padding:16px}
 .abar.k-on{background:#15803d}.abar.k-off{background:#b91c1c}
 .abar h4{margin:0 0 4px;font-size:19px}.abar .note{color:#fff;opacity:.95;font-size:14px}
 .abar .row2{margin-top:10px}.abar .btn{background:#fff;color:#111}.abar .btn.alt{background:transparent;color:#fff;border-color:#fff}
@@ -548,6 +551,10 @@ let SY = { url: '', key: '' }; try { SY = Object.assign(SY, JSON.parse(localStor
 let Q = { ev: [], tur: [], cfgDirty: false, cfgTs: 0, last: 0, err: '' }; try { Q = Object.assign(Q, JSON.parse(localStorage.getItem(QKEY) || '{}')); } catch (e) {}
 const saveQ = () => { try { localStorage.setItem(QKEY, JSON.stringify(Q)); } catch (e) {} };
 const saveSY = () => { try { localStorage.setItem(SKEY, JSON.stringify(SY)); } catch (e) {} };
+// dentro del Aplicativo Granja: usa la misma hoja y clave de la app principal (sin configurar nada)
+let SY_NUEVO = false;
+try { if (/[?&]granja=/.test(location.search)) { const gc = JSON.parse(localStorage.getItem('mortgalpon_cfg') || 'null');
+  if (gc && gc.gsUrl && (SY.url !== gc.gsUrl || SY.key !== (gc.gsKey || '') || !SY.auto)) { SY_NUEVO = SY.url !== gc.gsUrl; SY = { url: gc.gsUrl, key: gc.gsKey || '', auto: 1 }; saveSY(); Q.last = 0; Q.err = ''; } } } catch (e) {}
 const syncOn = () => !!(SY.url && SY.key);
 const cfgData = () => ({ inicio: S.inicio, tol: S.tol, resp: S.resp, groups: S.groups, sheds: S.sheds, route: S.route, lotes: S.lotes, geo: S.geo, alert: S.alert, warnMin: S.warnMin });
 let lastCfgStr = JSON.stringify(cfgData()), flushing = false, flushT = null, retryT = null;
@@ -625,12 +632,13 @@ function readHashConfig() {
   try { SY.url = decodeURIComponent(m[1]); SY.key = decodeURIComponent(m[2]); saveSY(); history.replaceState(null, '', location.pathname + location.search); setTimeout(() => { toast('Sincronización con Drive configurada'); flush(true); }, 600); } catch (e) {}
 }
 function syncSection() {
-  return `<details><summary>☁ Sincronización con Google Drive</summary><div class="note" style="margin:6px 0">Estado: <span id="sst">${syncStatusHtml()}</span><br>Los registros de todos los celulares se juntan en una sola hoja de Drive con el mismo formato del Excel.</div>
+  return `<details><summary>☁ Sincronización con Google Drive</summary><div class="note" style="margin:6px 0">Estado: <span id="sst">${syncStatusHtml()}</span>${SY.auto?"<br>✔ Conectado automáticamente con la hoja del Aplicativo Granja (…"+esc(String(SY.url).replace(/\/exec$/,"").slice(-6))+").":""}<br>Los registros de todos los celulares se juntan en una sola hoja de Drive con el mismo formato del Excel.</div>
     <label class="f">Dirección del script (URL de la aplicación web)</label><input type="text" data-f="syurl" value="${esc(SY.url)}" placeholder="https://script.google.com/macros/s/.../exec" autocapitalize="none" autocorrect="off" spellcheck="false">
     <label class="f">Clave</label><input type="text" data-f="sykey" value="${esc(SY.key)}" autocapitalize="none" autocorrect="off" spellcheck="false">
     <div class="row2" style="margin-top:10px"><button class="btn" data-act="sytest">Probar conexión</button><button class="btn alt" data-act="sysync">Sincronizar ahora</button></div>
     <button class="btn ok full" style="margin-top:8px" data-act="syall">⬆ Enviar todo a Drive (datos y configuración)</button>
     <button class="btn alt full" style="margin-top:8px" data-act="sylink">🔗 Enlace para configurar otros celulares</button>
+    <button class="btn full" style="margin-top:8px" data-act="syhist">📥 Importar historial de la app anterior (12/11 al 09/12)</button>
     <div class="note" style="margin-top:8px">Abre ese enlace una sola vez en cada celular de los operadores: la app queda conectada sin que tengan que escribir nada.</div></details>`;
 }
 async function syTest() {
@@ -1133,7 +1141,7 @@ function beep(k) {
 }
 function sysNotify(title, body, tag) {
   if (notifPerm() !== 'granted') return;
-  const opt = { body, tag, renotify: true, requireInteraction: true, vibrate: [400, 200, 400, 200, 800], icon: 'icon-192.png', badge: 'icon-192.png', data: { url: location.href.split('#')[0] } };
+  const opt = { body, tag, renotify: true, requireInteraction: true, vibrate: [700, 200, 700, 200, 700, 200, 1200], silent: false, icon: 'icon-192.png', badge: 'icon-192.png', data: { url: location.href.split('#')[0] } };
   if ('serviceWorker' in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(r => r.showNotification(title, opt)).catch(() => { try { new Notification(title, opt); } catch (e) {} });
   else { try { new Notification(title, opt); } catch (e) {} }
 }
@@ -1142,16 +1150,20 @@ function fireAlert(c, stage, tag) {
   const title = (stage === 'pre' ? '⏰ En ' + dm + ' min: ' : stage === 'now' ? '⏰ ES HORA DE ' : '⚠ ATRASADO: ') + kname(c.k) + ' ' + C.fmt(c.min);
   const body = (c.k === 'on' ? '💡 Encender ' : '🌑 Apagar ') + c.gs.length + ' galpón(es): ' + gs;
   sysNotify(title, body, tag); beep(c.k);
-  try { navigator.vibrate && navigator.vibrate([400, 200, 400, 200, 800]); } catch (e) {}
-  const old = document.getElementById('abar'); if (old) old.remove();
+  try { navigator.vibrate && navigator.vibrate([700, 200, 700, 200, 1200]); } catch (e) {}
+  const old = document.getElementById('abar'); if (old) old.remove(); clearInterval(window._abT);
   const d = document.createElement('div'); d.className = 'abar k-' + c.k; d.id = 'abar';
-  d.innerHTML = `<h4>${title}</h4><div class="note">${body}</div><div class="row2"><button class="btn" id="ab1">Ir al recorrido</button><button class="btn alt" id="ab2">Entendido</button></div>`;
-  d.querySelector('#ab1').onclick = () => { d.remove(); tab = 'hoy'; view = 'guia'; skip = 0; night = todayNight(); render(); };
-  d.querySelector('#ab2').onclick = () => d.remove();
+  d.innerHTML = `<div class="abIn"><div class="abIc">${c.k === 'on' ? '💡' : '🌑'}</div><h4>${title}</h4><div class="note">${body}</div><button class="btn" id="ab1">✔ Entendido · ir al recorrido</button><button class="btn alt" id="ab2" style="margin-top:8px">Cerrar</button></div>`;
+  const fin = Date.now() + 180000; window._abT = setInterval(() => { if (!document.getElementById('abar') || Date.now() > fin) { clearInterval(window._abT); return; } beep(c.k); try { navigator.vibrate && navigator.vibrate([700, 200, 700, 200, 1200]); } catch (e) {} }, 4000);
+  const cerrar = () => { d.remove(); clearInterval(window._abT); try { navigator.vibrate && navigator.vibrate(0); } catch (e) {} };
+  d.querySelector('#ab1').onclick = () => { cerrar(); tab = 'hoy'; view = 'guia'; skip = 0; night = todayNight(); render(); };
+  d.querySelector('#ab2').onclick = cerrar;
   document.body.appendChild(d);
 }
+// en el Aplicativo Granja, el administrador decide qué usuarios reciben alertas de luces
+function granjaSinAlerta() { if (!/[?&]granja=/.test(location.search)) return false; try { const u = JSON.parse(localStorage.getItem('mortgalpon_ses') || '""'), c = JSON.parse(localStorage.getItem('mortgalpon_cfg') || 'null'); const x = c && (c.usuarios || []).find(y => y.u === u); if (!x) return false; return x.rol !== 'admin' && !(x.al && x.al.luz); } catch (e) { return false; } }
 function checkAlerts() {
-  if (!S.alert || !S.alert.on) return;
+  if (!S.alert || !S.alert.on || granjaSinAlerta()) return;
   const n = todayNight(), now = Date.now(), bef = +S.alert.before || 0, late = +S.alert.late || 0;
   let shown = false;
   clusters(n).forEach(c => {
@@ -1225,6 +1237,9 @@ document.addEventListener('click', e => {
   else if (a === 'wake') { wakeOn = !wakeOn; try { localStorage.setItem('lg_wake', wakeOn ? '1' : '0'); } catch (x) {} applyWake(); toast(wakeOn ? '🔆 La pantalla no se apagará mientras la app esté abierta' : 'Pantalla en modo normal'); render(true); }
   else if (a === 'sysync') { toast('Sincronizando…'); flush(true).then(ok => { toast(ok ? '✔ Sincronizado' : '⚠ ' + (Q.err || 'sin conexión')); if (ok) render(true); }); }
   else if (a === 'sytest') syTest();
+  else if (a === 'syhist') { if (!syncOn()) { toast('Primero conecta la sincronización'); return; } const o = busyOv('Importando historial…');
+    fetch('historial_anterior.json', { cache: 'no-store' }).then(r => r.json()).then(d => post({ a: 'sync', events: d.events, turnos: d.turnos })).then(r => { o.remove(); if (!r.ok) throw new Error(r.e || 'error'); applyRemote(r); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} render(true); toast('✔ Historial importado'); })
+      .catch(e => { o.remove(); toast('⚠ No se pudo importar: ' + (e.message || e)); }); }
   else if (a === 'syall') { if (!syncOn()) toast('Primero escribe la dirección y la clave'); else { enqueueAll(); toast('Enviando todo a Drive…'); flush(true).then(ok => toast(ok ? '✔ Datos enviados a Drive' : '⚠ ' + (Q.err || 'sin conexión'))); } }
   else if (a === 'sylink') syLink();
   else if (a === 'login') loginModal();
@@ -1284,6 +1299,8 @@ setInterval(() => { if (admin && Date.now() - lastAct > IDLE_MS) { setAdmin(fals
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (tab === 'aju') render(true); });
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
 readHashConfig();
+// primera conexión automática: sube lo que este celular ya registró (registros y turnos, no la configuración)
+if (SY_NUEVO) { try { Object.keys(S.reg).forEach(n => Object.keys(S.reg[n]).forEach(g => ['on', 'off'].forEach(k => { if (S.reg[n][g][k]) enqueueReg(n, g, k); }))); S.turnos.forEach(t => { if (!Q.tur.some(x => x.u === t.u && x.t === t.t)) Q.tur.push(t); }); saveQ(); } catch (e) {} }
 render();
 { const q = new URLSearchParams(location.search), gn = cleanName(q.get('n') || ''); if (!user && q.has('granja') && gn.length >= 2) { startTurn(gn); render(true); } } /* usuario que viene de Granja Santa Clarita */
 if (!user) askUser();
