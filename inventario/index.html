@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="theme-color" content="#143D28">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Inventario - Aplicativo Granja</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--v:#143D28;--v2:#24563A;--v3:#2E8B57;--am:#F2A900;--r:#C0392B;--g:#7A869A;--f:#F4F6F8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--f);color:#1d2b22}
+header{background:var(--v);color:#fff;padding:12px 16px;position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px}
+header h1{font-size:18px;margin:0;flex:1}header small{display:block;font-size:10px;opacity:.7;font-weight:400}
+header button{background:transparent;border:1px solid #ffffff55;color:#fff;border-radius:8px;padding:6px 10px;font-size:14px}
+main{padding:14px;max-width:720px;margin:auto}
+.cat{display:flex;align-items:center;gap:14px;background:#fff;border-radius:14px;padding:18px;margin-bottom:12px;border-left:8px solid var(--v3);box-shadow:0 1px 3px #0001;font-size:18px;font-weight:700;width:100%;text-align:left;border-top:0;border-right:0;border-bottom:0}
+.cat .ic{font-size:30px}.cat span small{display:block;font-size:12px;color:var(--g);font-weight:400}
+.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px #0001}
+label{display:block;font-size:13px;color:var(--g);margin:10px 0 4px;font-weight:600}
+input,select{width:100%;font-size:17px;padding:11px;border:1px solid #cfd6dc;border-radius:10px;background:#fff}
+.btn{display:block;width:100%;padding:15px;font-size:17px;font-weight:700;border:0;border-radius:12px;background:var(--v2);color:#fff;margin-top:12px}
+.btn.am{background:var(--am);color:#1e1e1e}.btn.r{background:var(--r)}.btn.gr{background:#e3e8e5;color:var(--v)}
+.row2{display:flex;gap:8px}.row2>*{flex:1}
+.item{background:#fff;border-radius:12px;padding:12px;margin-bottom:8px;box-shadow:0 1px 2px #0001;border-left:6px solid #d9dee2}
+.item.ok{border-left-color:var(--v3);background:#f2fbf5}
+.item .n{font-weight:700;font-size:15px}.item .s{font-size:12px;color:var(--g)}
+.item .q{display:flex;gap:8px;align-items:center;margin-top:8px}
+.item .q input{font-size:20px;text-align:center;font-weight:700}
+.item .q .u{min-width:58px;font-size:13px;color:var(--g);text-align:center}
+.item .q button{width:46px;height:46px;border-radius:10px;border:0;background:#e3e8e5;font-size:22px;font-weight:700;color:var(--v)}
+.extra{display:none;margin-top:6px}.item.open .extra{display:block}
+.mini{font-size:12px;color:var(--v2);background:none;border:0;padding:6px 0;text-decoration:underline}
+.bar{position:sticky;top:58px;background:var(--f);padding:6px 0 8px;z-index:4}
+.pill{display:inline-block;padding:4px 10px;border-radius:20px;background:#e3e8e5;margin:2px;font-size:13px}
+.pill.on{background:var(--v2);color:#fff}
+.prog{font-size:13px;color:var(--v);font-weight:700;margin:6px 0}
+.hist{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tag{font-size:11px;padding:2px 8px;border-radius:10px;background:#FFF2CC;color:#6b5200}
+.tag.x{background:#E2EFDA;color:#1E5631}
+.foot{text-align:center;font-size:11px;color:var(--g);margin:20px 0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;display:none;z-index:9;max-width:92%;text-align:center}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px;border-bottom:1px solid #eee;text-align:left}th{color:var(--g)}
+td.nm,th.nm{text-align:right;white-space:nowrap}
+/* molino */
+.ktot{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px}.ktot b{font-size:22px;color:var(--v)}.ktot small{font-size:12px;color:var(--g)}
+.pm{font-size:12px;color:#6b5200;background:#FFF2CC;border-radius:8px;padding:2px 8px;display:inline-block;margin-top:4px}
+.ru{display:flex;align-items:center;gap:6px;margin-top:6px;background:#f6f8f7;border-radius:10px;padding:5px 6px}
+.ru .rp{flex:0 0 74px;font-size:13px;font-weight:700;color:var(--v)}
+.ru input{width:84px;flex:none;text-align:center;font-size:18px;font-weight:700;padding:7px 4px}
+.ru button{width:38px;height:38px;flex:none;border-radius:9px;border:0;background:#e3e8e5;font-size:19px;font-weight:700;color:var(--v)}
+.ru .rs{flex:1;text-align:right;font-size:13px;color:var(--g);white-space:nowrap}
+.ru .rx{background:none;color:var(--r);font-size:16px;width:30px}
+.addp{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.addp button{border:1px solid #b9c8bf;background:#fff;border-radius:18px;padding:7px 11px;font-size:13px;font-weight:700;color:var(--v)}
+.addp button.cero{border-color:#e0c46c;color:#6b5200}
+.kx{font-size:12px;margin-top:6px;padding:4px 8px;border-radius:8px;background:#eef2f5;color:#33475b}
+.kx.mas{background:#E2EFDA;color:#1E5631}.kx.men{background:#FDE2E1;color:#9b2c21}.kx.ig{background:#E2EFDA;color:#1E5631}
+.kbox{background:#fff;border:1px dashed #9db5a6;border-radius:12px;padding:10px 12px;margin:0 0 8px;font-size:13px}
+.kbox b{color:var(--v)}
+.difm{color:#1E5631;font-weight:700}
+/* gallinas */
+.gcard{background:#fff;border-radius:12px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px #0001;border-left:6px solid var(--v3)}
+.gsum{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;text-align:left;padding:0;font:inherit;color:inherit}
+.gsum .gn{flex:0 0 64px;background:var(--v);color:#fff;border-radius:10px;text-align:center;padding:6px 2px}.gsum .gn small{display:block;font-size:10px;opacity:.8}.gsum .gn b{font-size:24px}
+.gsum .gi{flex:1;font-size:13px;color:var(--g)}.gsum .gi b{display:block;font-size:20px;color:#1d2b22}
+.gq{border:1px solid #e1e7e3;border-radius:10px;padding:8px;margin-top:8px}
+.gqh{display:flex;justify-content:space-between;align-items:center;font-weight:700;color:var(--v);font-size:14px}
+.gg{display:grid;grid-template-columns:30px repeat(3,minmax(0,1fr)) 52px 58px;gap:4px;align-items:center;margin-top:4px}
+.gg .h{font-size:10px;color:var(--g);text-align:center;font-weight:700;line-height:1.1}
+.gg .c{font-weight:800;text-align:center;color:var(--v)}
+.gg input{padding:7px 2px;font-size:17px;text-align:center;font-weight:700;border-radius:8px}
+.gg .aj{height:38px;border-radius:8px;border:1px solid #cfd6dc;background:#fff;font-weight:700;font-size:14px}
+.gg .aj.n{color:var(--r);border-color:#e9a59d}.gg .aj.p{color:#1E5631;border-color:#9fc9ad}
+.gg .t{text-align:right;font-weight:800;font-size:15px}
+.gz{display:flex;gap:6px;margin-top:6px}.gz button{flex:1;border:1px solid #b9c8bf;background:#fff;border-radius:18px;padding:7px 4px;font-size:13px;font-weight:700;color:var(--v)}.gz button.on{background:var(--v2);color:#fff;border-color:var(--v2)}
+.gres{background:var(--v);color:#fff;border-radius:12px;padding:12px;margin-top:10px}
+.gres .l{display:flex;justify-content:space-between;font-size:14px;padding:2px 0}.gres .l b{font-size:16px}
+.gres .big{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #ffffff44;margin-top:6px;padding-top:6px}.gres .big b{font-size:26px}
+.gres .d{margin-top:6px;border-radius:8px;padding:6px 8px;font-weight:800;text-align:center;background:#ffffff22}.gres .d.m{background:#2E8B57}.gres .d.n{background:#C0392B}
+.got{display:flex;gap:6px;margin-top:6px}.got input{padding:9px}.got input.t{flex:0 0 110px;text-align:center;font-weight:700}.got button{flex:0 0 36px;border:0;background:none;color:var(--r);font-size:18px}.difn{color:var(--r);font-weight:700}
+</style></head><body>
+<header><div style="flex:1"><h1 id="tit">Inventario<small>Aplicativo Granja · Kevin Mendoza</small></h1></div><button id="bk" style="display:none" onclick="ir('inicio')">← Inventario</button><button id="bkApp" onclick="volverApp()">🏠 Granjas</button></header>
+<main id="app"></main>
+<div class="toast" id="toast"></div>
+<input type="file" id="fK" accept=".xlsx,.xls,.xlsm" style="display:none" onchange="cargarKardex(this.files[0]);this.value=''">
+<script>
+const CAT0=[["SANITARIO", "SC009", "TURBO DIFUSOR", "LT.", "REPUESTO"], ["SANITARIO", "SC006", "FOCO LED 12W \"OPALUX\" 100-240V CALIDO 945LM 3000K E27 230°", "NIU", "ILUMINACION"], ["SANITARIO", "SC005", "MASCARILLA DESCARTABLE 3 PLIEGUES", "CAJA", "EPPS"], ["SANITARIO", "SC004", "MANDILON NOTEX 45 GR DESECHABLE", "NIU", "EPPS"], ["SANITARIO", "SC003", "MANGUERA SILICONA X 1 METRO", "NIU", "PRODUCTOS"], ["SANITARIO", "5689", "SOCOREX CILINDRO 0.5 ML", "NIU", "PRODUCTOS"], ["SANITARIO", "SC001", "DILUYENTE X 2000 DS (INC GOTERO) X 10 ML", "NIU", "VACUNAS"], ["SANITARIO", "7024", "PROPHORCE SA SPECIAL", "GAL", "DESINFECCION"], ["SANITARIO", "6164", "VITACHICK PRO", "NIU", "MULTIVITAMINICO"], ["SANITARIO", "6161", "NEWCASTLE LASOTA  X 5000 DS - ZOETIS", "NIU", "VACUNAS"], ["SANITARIO", "6080", "HIPRAVIAR-CLON /NEWCASTLE LA SOTA 5000 DS", "NIU", "VACUNAS"], ["SANITARIO", "6159", "NEWCASTLE LS + BR MASS X 5000 DS", "NIU", "VACUNAS"], ["SANITARIO", "6158", "NOBILIS RHINO CV X 1000 DS", "NIU", "VACUNAS"], ["SANITARIO", "6156", "NEWCASTLE BRONCHITIS VACCINE - 1000DS/1000 DS", "NIU", "VACUNAS"], ["SANITARIO", "6153", "SHEREON NOBILIS MA5 X 2500 DS", "NIU", "VACUNAS"], ["SANITARIO", "6152", "HIPRAGUMBORO-CH/80 1000 DS", "NIU", "VACUNAS"], ["SANITARIO", "6150", "SPHEREON NOBILIS MAS+CLONE 30 X 1000 DS", "NIU", "VACUNAS"], ["SANITARIO", "6146", "HEPA CORYBACT LT X 500ML", "NIU", "VACUNAS"], ["SANITARIO", "6144", "OLEO HEPA CORYBACT HP + LT", "NIU", "VACUNAS"], ["SANITARIO", "6141", "ENTIMOX 500 X 1KG", "KG.", "MEDICAMENTOS"], ["SANITARIO", "6140", "PROMOCALIER L-47", "LT.", "MEDICAMENTOS"], ["SANITARIO", "6139", "NOBILIS RT+IB MULTI+ND+EDS X 1000 DS", "NIU", "VACUNAS"], ["SANITARIO", "6126", "STRESS PAK", "KG.", "MEDICAMENTOS"], ["SANITARIO", "6120", "CEVA PREVENFLU ND 0.5 1000 DS", "NIU", "VACUNAS"], ["SANITARIO", "6117", "HEPA INMUNO BROILER X 500 ML", "NIU", "VACUNAS"], ["SANITARIO", "6104", "NOBILIS MA5 + CLONE 30 X 1000 DS", "NIU", "VACUNAS"], ["SANITARIO", "6098", "VECTORMUNE FP-LT X 2000 DS", "NIU", "VACUNAS"], ["SANITARIO", "6095", "CEVAC CORYMUNE 7K X 500 ML", "NIU", "VACUNAS"], ["SANITARIO", "6094", "CEVAC S. GALLINARUM DILUY. 200ML", "NIU", "VACUNAS"], ["SANITARIO", "6093", "CEVAC SG 9R X 1000 DS", "NIU", "VACUNAS"], ["SANITARIO", "6092", "SULFATO DE GENTAMICINA", "KG.", "MEDICAMENTOS"], ["SANITARIO", "6090", "BETOTAL", "KG.", "MEDICAMENTOS"], ["SANITARIO", "6085", "BIOSINTOX ORAL SOLUBLE - R/P X 1LTR", "NIU", "MEDICAMENTOS"], ["SANITARIO", "6080", "HIPRAVIAR S X 5000 DS", "NIU", "VACUNAS"], ["SANITARIO", "6072", "VITAMASKA", "KG.", "MEDICAMENTOS"], ["SANITARIO", "6052", "GALLIMUNE ND DAY OLD X 500 ML", "NIU", "VACUNAS"], ["SANITARIO", "6035", "DISOLVENTE ACUOSO COLOR AVIAR 1000 DS", "NIU", "VACUNAS"], ["SANITARIO", "6032", "TOLPROX", "LT.", "MEDICAMENTOS"], ["SANITARIO", "6024", "AGUJA 1/2 X 20G", "NIU", "VACUNAS"], ["SANITARIO", "6018", "AGUJA 1/4 X 20G", "NIU", "VACUNAS"], ["SANITARIO", "6013", "OXITETRACICLINA", "KG.", "MEDICAMENTO 2"], ["SANITARIO", "6010", "DAIMETON", "KG.", "MEDICAMENTO 2"], ["SANITARIO", "5974", "ACIDO ACETICO 99%", "LT.", "DESINFECCION"], ["SANITARIO", "5871", "SUPERFLY X 0.5 LT", "LT.", "INSECTICIDA"], ["SANITARIO", "5857", "MATRIX 250 SC", "LT.", "INSECTICIDA"], ["SANITARIO", "5616", "ATRAPAMAX", "LT.", "INSECTICIDA"], ["SANITARIO", "5156", "ALAMBRE P/JAULAS BC GD3 2.3 S 1 T100KG", "KG.", "PRODUCTOS"], ["SANITARIO", "5055", "GRAPA TIPO C X 1000 UND", "CAJA", "PRODUCTOS"], ["SANITARIO", "4050", "DLUSCHKORP - HIPOCLORITO DE CALCIO", "KG.", "DESINFECCION"], ["SANITARIO", "4049", "CLORUTECH (HIPOCLORITO DE CALCIO)", "KG.", "DESINFECCION"], ["SANITARIO", "4047", "AGRYSTERIL", "LT.", "DESINFECCION"], ["SANITARIO", "4046", "MASTERFLY X 0.5 KG", "KG.", "INSECTICIDA"], ["SANITARIO", "4041", "JUVENSOL 20 EC", "LT.", "INSECTICIDA"], ["SANITARIO", "4036", "VIRKONS", "KG.", "DESINFECCION"], ["SANITARIO", "4036", "VIRKON-S", "KG.", "DESINFECCION"], ["SANITARIO", "4011", "VIROCID", "LT.", "DESINFECCION"], ["SANITARIO", "5053", "RESORTE MANGO JERINGA SOCOREX", "NIU", "REPUESTO"], ["SANITARIO", "6166", "AXCIPRO", "KG.", "MEDICAMENTOS"], ["SANITARIO", "6165", "MULTIVITAMINICO DROGAVIT PLUS", "LT.", "MULTIVITAMINICO"], ["SANITARIO", "6159", "NEWCASTLE DISEASE VACCINE - 5000 DS", "NIU", "VACUNAS"], ["SANITARIO", "7124", "BEBEDERO 1 GALON (MOD.2G)", "NIU", "PRODUCTOS"], ["SANITARIO", "7005", "COMEDERO INFANTIL CIRCULAR", "NIU", "PRODUCTOS"], ["SANITARIO", "6028", "SOCOREX JERINGA LUER LOCK 0.5 ML", "NIU", "PRODUCTOS"], ["SANITARIO", "5973", "JABA P/TRANSPORTAR POLLO VIVO DOS CUERPOS (AZUL)", "NIU", "PRODUCTOS"], ["SANITARIO", "6005", "HIPRAVIAR-S/H120 2500 DS", "NIU", "VACUNAS"], ["SANITARIO", "6167", "MEGAMUNE NDIBEDS 500 ML", "NIU", "VACUNAS"], ["SANITARIO", "6170", "GENTAMOXIN", "NIU", "MEDICAMENTOS"], ["SANITARIO", "4044", "LARVAPLUS", "KG.", "INSECTICIDA"], ["SANITARIO", "6162", "F D 30%", "LT.", "MEDICAMENTOS"], ["SANITARIO", "5262", "BEBEDERO CHUPONES (NIPLE)", "NIU", "PRODUCTOS"], ["SANITARIO", "5460", "SILLETA, J LOCK STANDARD JAULAS / LEVANTE", "NIU", "PRODUCTOS"], ["SANITARIO", "5503", "SILLETA, BASE BEBEDERO / POSTURA", "NIU", "PRODUCTOS"], ["SANITARIO", "6171", "HIPRAVIAR-S/H120 5000 DS", "NIU", "VACUNAS"], ["SANITARIO", "6169", "LEVACIX 200", "KG.", "MEDICAMENTOS"], ["SANITARIO", "5905", "CUCHILLA KH", "NIU", "REPUESTO"], ["SANITARIO", "SC077", "LEVAFLOMOX PLUS", "KG.", "MEDICAMENTOS"], ["SANITARIO", "SC078", "DESINFECTANTE GLUTALJOSCH", "LT.", "DESINFECCION"], ["SANITARIO", "SC079", "PROTECTOBIUS", "LT.", "INSECTICIDA"], ["SANITARIO", "SC080", "DICLOCIPER PLUS", "LT.", "INSECTICIDA"], ["SANITARIO", "7191", "TERMOSTATO", "NIU", "REPUESTO"], ["SANITARIO", "7192", "LLAVE CONTROL DE TEMPERATURA", "NIU", "REPUESTO"], ["SANITARIO", "5379", "ENCENDEDOR DE BOBINA", "NIU", "REPUESTO"], ["SANITARIO", "6145", "KITASAMICINA", "KG.", "MEDICAMENTO 2"], ["SANITARIO", "6027", "SULFAPRO/DAIMETON/GAMMATRAX BOLSA X 1KG.", "KG.", "MEDICAMENTO 2"], ["SANITARIO", "TEMP02", "QUELAMIX", "KG.", "MEDICAMENTO 2"], ["SANITARIO", "TEMP03", "FLORFEMUNE", "KG.", "MEDICAMENTO 2"], ["SANITARIO", "TEMP04", "TIAMULIN", "KG.", "MEDICAMENTO 2"], ["SANITARIO", "6172", "TILVAMAX", "KG.", "MEDICAMENTO 2"], ["SANITARIO", "SC090", "CEBO MOSQUICIDA METOXAN PLUS X 500 KG", "UND", "INSECTICIDA"], ["SANITARIO", "", "BRIOLIVER", "KG.", "MEDICAMENTO 2"], ["SANITARIO", "SC092", "MEFLUVAC H5 1000D", "UND", "VACUNAS"], ["SANITARIO", "SC093", "NEW BRONK VIVA X 2000 DOSIS", "NIU", "VACUNAS"], ["SANITARIO", "SC094", "GEN-AMOX X 500 ML", "NIU", "MEDICAMENTOS"], ["SANITARIO", "SC095", "DICICLOPER PLUS", "LT.", "INSECTICIDA"], ["SANITARIO", "SC096", "BUZO DESECHABLE STEELPRO  TALLA M", "NIU", "EPPS"], ["SANITARIO", "SC097", "BUZO DESECHABLE STEELPRO  TALLA L", "NIU", "EPPS"], ["SANITARIO", "SC098", "ONE DRY PED", "KG", "DESINFECCION"], ["SANITARIO", "SC099", "FAJA LUMBAR BULDAN TALLA XXL", "NIU", "EPPS"], ["SANITARIO", "SC100", "FAJA LUMBAR BULDAN TALLA XL", "NIU", "EPPS"], ["SANITARIO", "SC101", "FAJA LUMBAR BULDAN TALLA L", "NIU", "EPPS"], ["SANITARIO", "SC102", "FAJA LUMBAR BULDAN TALLA M", "NIU", "EPPS"], ["SANITARIO", "SC103", "BIO BACTER", "LT.", "INSECTICIDA"], ["INSUMO", "1003", "MAIZ IMPORTADO ARGENT", "KG", "MACROINSUMO"], ["INSUMO", "1005", "TORTA DE SOYA", "KG", "MACROINSUMO"], ["INSUMO", "1009", "TORTA DE GIRASOL", "KG", "MACROINSUMO"], ["INSUMO", "1006", "S.P.T. - AFRECHO", "KG", "MACROINSUMO"], ["INSUMO", "1002", "CONCENTRADO PROTEICO", "KG", "MACROINSUMO"], ["INSUMO", "1010", "SOYA INT. EXTR.", "KG", "MACROINSUMO"], ["INSUMO", "1011", "HARINA DE CARNE/HUESOS", "KG", "MACROINSUMO"], ["INSUMO", "1001", "CARBONATO GRANULADO", "KG", "MACROINSUMO"], ["INSUMO", "", "CARBONATO FINO", "KG", "MACROINSUMO"], ["INSUMO", "1007", "SAL INDUSTRIAL", "KG", "MACROINSUMO"], ["INSUMO", "1024", "ACEITE SOYA", "KG", "MACROINSUMO"], ["INSUMO", "1043", "PURINA", "KG", "MACROINSUMO"], ["INSUMO", "1020", "FOSBIC 18.5 %", "KG", "MICROINSUMO"], ["INSUMO", "1023", "PREMIX LEVANTE", "KG", "MICROINSUMO"], ["INSUMO", "1019", "PREMIX POSTURA", "KG", "MICROINSUMO"], ["INSUMO", "1021", "METIONINA 99%", "KG", "MICROINSUMO"], ["INSUMO", "1022", "BICARBONATO DE SODIO", "KG", "MICROINSUMO"], ["INSUMO", "1034", "COLINA 60%", "KG", "MICROINSUMO"], ["INSUMO", "1032", "ALQUERMOLD NATURAL", "KG", "MICROINSUMO"], ["INSUMO", "1025", "ALQUERFEED ANTITOX", "KG", "MICROINSUMO"], ["INSUMO", "1028", "QUANTUM BLUE 10G", "KG", "MICROINSUMO"], ["INSUMO", "1008", "XILANASA BELFEED", "KG", "MICROINSUMO"], ["INSUMO", "1033", "TREONINA 98.5%", "KG", "MICROINSUMO"], ["INSUMO", "1040", "ENRAMICINA 8%", "KG", "MICROINSUMO"], ["INSUMO", "1035", "ALQUERNAT NEBSUI", "KG", "MICROINSUMO"], ["INSUMO", "1047", "SILIMARINA 80%", "KG", "MICROINSUMO"], ["INSUMO", "", "LISINA HCL", "KG", "MICROINSUMO"], ["INSUMO", "", "GALLINAT JEFO", "KG", "MICROINSUMO"], ["INSUMO", "", "ISOLEUCINA", "KG", "MICROINSUMO"], ["INSUMO", "", "VALINA", "KG", "MICROINSUMO"], ["INSUMO", "", "TRIPTOFANO", "KG", "MICROINSUMO"], ["INSUMO", "", "AGLUTINANTE PELLET", "KG", "MICROINSUMO"], ["INSUMO", "", "CIROMAZINA 1%", "KG", "MICROINSUMO"], ["INSUMO", "", "COCCIMIX", "KG", "MICROINSUMO"], ["INSUMO", "", "ECONASE XT 25P", "KG", "MICROINSUMO"], ["INSUMO", "", "FLAVOMICINA", "KG", "MICROINSUMO"], ["INSUMO", "", "BRIOLIVER", "KG", "MICROINSUMO"], ["INSUMO", "", "BETAINA", "KG", "MICROINSUMO"], ["INSUMO", "", "DANOX", "KG", "MICROINSUMO"], ["INSUMO", "", "PROASYN", "KG", "MICROINSUMO"], ["INSUMO", "", "VITAMINA C REC", "KG", "MICROINSUMO"], ["INSUMO", "", "XYGEST HT 10D", "KG", "MICROINSUMO"], ["INSUMO", "", "KEMZY PROTEASE DRY", "KG", "MICROINSUMO"], ["INSUMO", "", "KEMTRACE CROMO", "KG", "MICROINSUMO"], ["INSUMO", "", "NOTOX PULTRY", "KG", "MICROINSUMO"], ["INSUMO", "", "XPC DIAMOND V", "KG", "MICROINSUMO"], ["INSUMO", "", "PREMIX POSTURA FXPRO", "KG", "MICROINSUMO"], ["INSUMO", "", "INICIO POSTURA (PREM)", "SACO", "PREMEZCLA (SACOS)"], ["INSUMO", "", "CRECIMIENTO (PREM)", "SACO", "PREMEZCLA (SACOS)"], ["INSUMO", "", "POSTURA 1 (PREM)", "SACO", "PREMEZCLA (SACOS)"], ["INSUMO", "", "POSTURA 2 (PREM)", "SACO", "PREMEZCLA (SACOS)"], ["INSUMO", "", "POSTURA 3 (PREM)", "SACO", "PREMEZCLA (SACOS)"], ["INSUMO", "", "POSTURA VENTA (PREM)", "SACO", "PREMEZCLA (SACOS)"], ["INSUMO", "", "POSTURA VENTA 2 (PREM)", "SACO", "PREMEZCLA (SACOS)"], ["INSUMO", "", "INICIO POSTURA (ALIM. PREP)", "SACO", "ALIM. PREPARADO"], ["INSUMO", "", "CRECIMIENTO (ALIM. PREP)", "SACO", "ALIM. PREPARADO"], ["INSUMO", "", "POSTURA 1 (ALIM. PREP)", "SACO", "ALIM. PREPARADO"], ["INSUMO", "", "POSTURA 2 (ALIM. PREP)", "SACO", "ALIM. PREPARADO"], ["INSUMO", "", "POSTURA 3 (ALIM. PREP)", "SACO", "ALIM. PREPARADO"], ["INSUMO", "", "POSTURA VENTA (ALIM. PREP)", "SACO", "ALIM. PREPARADO"], ["INSUMO", "", "POSTURA VENTA 2 (ALIM. PREP)", "SACO", "ALIM. PREPARADO"], ["INSUMO", "", "INICIO POSTURA (ALIM. SACO)", "SACO", "ALIM. FINAL"], ["INSUMO", "", "CRECIMIENTO (ALIM. SACO)", "SACO", "ALIM. FINAL"], ["INSUMO", "", "POSTURA 1 (ALIM. SACO)", "SACO", "ALIM. FINAL"], ["INSUMO", "", "POSTURA 2 (ALIM. SACO)", "SACO", "ALIM. FINAL"], ["INSUMO", "", "POSTURA 3 (ALIM. SACO)", "SACO", "ALIM. FINAL"], ["INSUMO", "", "POSTURA VENTA (ALIM. SACO)", "SACO", "ALIM. FINAL"], ["INSUMO", "", "POSTURA VENTA 2 (ALIM. SACO)", "SACO", "ALIM. FINAL"], ["HUEVOS", "JAB", "JABAS HUEVO COMERCIAL", "JABAS", "HUEVO"], ["HUEVOS", "SAL", "HUEVO SUELTO (SALDO)", "UNID", "HUEVO"], ["HUEVOS", "BLA", "BLANCO", "UNID", "HUEVO"], ["HUEVOS", "QUI", "QUIÑADO", "UNID", "HUEVO"], ["HUEVOS", "CRE", "CREMOSO", "UNID", "HUEVO"], ["HUEVOS", "MAR", "MARGARITO", "UNID", "HUEVO"], ["HUEVOS", "DOB", "DOBLE YEMA", "UNID", "HUEVO"], ["HUEVOS", "ROS", "ROSADO", "UNID", "HUEVO"], ["HUEVOS", "BAN", "BANDEJAS VACÍAS", "UNID", "MATERIAL"], ["HUEVOS", "JAV", "JABAS VACÍAS", "UNID", "MATERIAL"]];
+/* kg de cada micro-insumo que lleva 1 saco de premezcla (hoja PREMEZCLA del reporte del molino) */
+const PREM0={"POSTURA VENTA (PREM)": {"FOSBIC 18.5 %": 1.55, "PREMIX POSTURA": 1, "METIONINA 99%": 2.53, "BICARBONATO DE SODIO": 2.66, "COLINA 60%": 1.03, "QUANTUM BLUE 10G": 0.1, "TREONINA 98.5%": 0.13, "LISINA HCL": 0.75, "VALINA": 0.01, "ECONASE XT 25P": 0.08, "FLAVOMICINA": 0.25}, "INICIO POSTURA (PREM)": {"FOSBIC 18.5 %": 7.32, "PREMIX LEVANTE": 1.1, "METIONINA 99%": 2.94, "BICARBONATO DE SODIO": 1.02, "COLINA 60%": 0.97, "ALQUERFEED ANTITOX": 0.75, "QUANTUM BLUE 10G": 0.1, "TREONINA 98.5%": 0.95, "SILIMARINA 80%": 0.08, "LISINA HCL": 4.18, "GALLINAT JEFO": 0.3, "ISOLEUCINA": 0.04, "CIROMAZINA 1%": 0.5, "ECONASE XT 25P": 0.1, "FLAVOMICINA": 0.25}, "CRECIMIENTO (PREM)": {"FOSBIC 18.5 %": 4.84, "PREMIX LEVANTE": 1.1, "METIONINA 99%": 2.2, "BICARBONATO DE SODIO": 1.05, "COLINA 60%": 1.11, "ALQUERFEED ANTITOX": 0.75, "QUANTUM BLUE 10G": 0.1, "TREONINA 98.5%": 0.74, "LISINA HCL": 1.67, "GALLINAT JEFO": 0.3, "ISOLEUCINA": 0.73, "ECONASE XT 25P": 0.1, "FLAVOMICINA": 0.25}, "POSTURA 1 (PREM)": {"FOSBIC 18.5 %": 3.1, "PREMIX POSTURA": 1.2, "METIONINA 99%": 2, "BICARBONATO DE SODIO": 1.95, "COLINA 60%": 1.35, "ALQUERFEED ANTITOX": 1, "QUANTUM BLUE 10G": 0.1, "TREONINA 98.5%": 0.18, "SILIMARINA 80%": 0.08, "LISINA HCL": 0.27, "GALLINAT JEFO": 0.3, "ISOLEUCINA": 0.21, "CIROMAZINA 1%": 0.5, "ECONASE XT 25P": 0.1, "FLAVOMICINA": 0.25}, "POSTURA 2 (PREM)": {"FOSBIC 18.5 %": 2.66, "PREMIX POSTURA": 1.1, "METIONINA 99%": 1.75, "BICARBONATO DE SODIO": 2.32, "COLINA 60%": 1.37, "ALQUERFEED ANTITOX": 0.75, "QUANTUM BLUE 10G": 0.1, "SILIMARINA 80%": 0.08, "LISINA HCL": 0.17, "GALLINAT JEFO": 0.3, "CIROMAZINA 1%": 0.5, "ECONASE XT 25P": 0.1, "FLAVOMICINA": 0.25}, "POSTURA 3 (PREM)": {"FOSBIC 18.5 %": 1.49, "PREMIX POSTURA": 1, "METIONINA 99%": 1.62, "BICARBONATO DE SODIO": 2.38, "COLINA 60%": 1.06, "ALQUERFEED ANTITOX": 0.5, "QUANTUM BLUE 10G": 0.12, "TREONINA 98.5%": 0.07, "SILIMARINA 80%": 0.08, "LISINA HCL": 0.25, "GALLINAT JEFO": 0.3, "ISOLEUCINA": 0.04, "CIROMAZINA 1%": 0.5, "ECONASE XT 25P": 0.1, "FLAVOMICINA": 0.25}, "POSTURA VENTA 2 (PREM)": {"FOSBIC 18.5 %": 7, "PREMIX POSTURA": 1, "METIONINA 99%": 2.35, "BICARBONATO DE SODIO": 4, "COLINA 60%": 1.03, "QUANTUM BLUE 10G": 0.1, "TREONINA 98.5%": 0.13, "LISINA HCL": 0.65, "VALINA": 0.22, "ECONASE XT 25P": 0.08, "FLAVOMICINA": 0.25}};
+const CATS={SANITARIO:{n:"Almacén sanitario",ic:"💉",d:"Vacunas, medicamentos, desinfectantes, EPP",ub:["ALMACÉN SANITARIO"]},
+ INSUMO:{n:"Insumos molino",ic:"🌽",d:"Rumas de sacos, kg sueltos, premezclas y alimento",ub:["MOLINO"]},
+ HUEVOS:{n:"Almacén huevos",ic:"🥚",d:"Jabas, huevo suelto y de segunda, bandejas",ub:["GRANJA CHINCHA BAJA","GRANJA CAMPO ALEGRE"]},
+ GALLINAS:{n:"Inventario de gallinas",ic:"🐔",d:"Por galpón: aves × jaulas × patas + total de los otros contadores",ub:["GRANJA CHINCHA BAJA","GRANJA CAMPO ALEGRE"]}};
+const RTIT={SANITARIO:"ALMACÉN SANITARIO",INSUMO:"MOLINO",HUEVOS:"ALMACÉN DE HUEVOS",GALLINAS:"GALLINAS"};
+function nCont(c){return c.tipo=="GALLINAS"?(c.gal||[]).length:Object.keys(c.items).length}
+const PRES=[25,40,50,190];
+let USR=null;try{const ses=JSON.parse(localStorage.getItem("mortgalpon_ses")||'""');const cf=JSON.parse(localStorage.getItem("mortgalpon_cfg")||"{}");USR=(cf.usuarios||[]).find(u=>u.u===ses)||null;
+ const ok=USR&&(USR.rol==="admin"||(USR.mods&&USR.mods.inv));if(!ok){location.replace("../index.html");throw new Error("sin acceso")}}catch(e){if(!USR){location.replace("../index.html");throw e}}
+function volverApp(){location.href="../index.html"}
+const LS={g(k,d){try{const v=localStorage.getItem("invgr_"+k);return v?JSON.parse(v):d}catch(e){return d}},s(k,v){try{localStorage.setItem("invgr_"+k,JSON.stringify(v))}catch(e){}}};
+let catalogo=LS.g("catalogo",null)||CAT0, conteos=LS.g("conteos",[]), act=null, filtro="", grupo="";
+const PREM=LS.g("prem",null)||PREM0;
+/* si hay un catálogo cargado del sistema, agrega los ítems del molino que falten (premezclas y alimento) */
+(()=>{const nom=new Set(catalogo.filter(x=>x[0]=="INSUMO").map(x=>x[2].toUpperCase()));const fal=CAT0.filter(x=>x[0]=="INSUMO"&&!nom.has(x[2].toUpperCase()));if(fal.length)catalogo=catalogo.concat(fal)})();
+const $=s=>document.querySelector(s), app=$("#app");
+function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",2600)}
+function hoy(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function fdm(s){const p=s.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
+function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function nf(n,d){n=+n||0;return n.toLocaleString("es-PE",{minimumFractionDigits:0,maximumFractionDigits:d==null?2:d})}
+function r2(n){return Math.round((+n||0)*100)/100}
+function gtxt(c){return conteos.filter(x=>x.grp?x.grp==c.grp:x.id==c.id).map(x=>CATS[x.tipo].ic+" "+CATS[x.tipo].n+" ("+nCont(x)+")").join(" · ")}
+function guardar(){LS.s("conteos",conteos)}
+function ir(p,x){$("#bk").style.display=p=="inicio"?"none":"block";$("#bkApp").style.display=p=="inicio"?"block":"none";({inicio,nuevo,contar,fin,catalogoV})[p](x);window.scrollTo(0,0)}
+
+/* ---------- tipo de ítem del molino ---------- */
+function tipoRep(x){if(x[0]!="INSUMO")return x[0];const g=String(x[4]||"").toUpperCase();if(g.includes("ALIM. PREP")||/\(ALIM\. ?PREP\)/.test(x[2]))return"ALIM. PREP";if(g.includes("ALIM. FINAL")||/\(ALIM\. ?SACO\)/.test(x[2]))return"ALIM. FINAL";if(g.includes("SACOS")||/\(PREM\)/.test(x[2]))return"PREMEZCLA";return"INSUMO"}
+function esKg(x){return x[0]=="INSUMO"&&tipoRep(x)=="INSUMO"}
+function nomU(s){return String(s||"").toUpperCase().replace(/\s+/g," ").trim()}
+/* kg de un micro-insumo dentro de los sacos de premezcla contados */
+function premKg(c,nombre){if(c.tipo!="INSUMO")return 0;const n=nomU(nombre);let t=0;
+ lista(c).forEach(x=>{if(tipoRep(x)!="PREMEZCLA")return;const it=c.items[key(x)];if(!it||!it.c)return;const comp=PREM[nomU(x[2])]||PREM[x[2]];if(!comp)return;for(const k in comp)if(nomU(k)==n)t+=it.c*comp[k]});return r2(t)}
+function kgRumas(it){return r2((it.r||[]).reduce((a,r)=>a+(+r.n||0)*(+r.p||0),0))}
+/* cantidad final de un ítem (kg para insumos: rumas + sueltos + premezcla; unidades para lo demás) */
+function cant(c,x){const it=c.items[key(x)];if(c.tipo=="INSUMO"&&esKg(x))return r2((it?kgRumas(it):0)+premKg(c,x[2]));return it&&it.c!=null?it.c:0}
+function contado(c,x){const it=c.items[key(x)];return !!it&&it.c!==undefined}
+function kard(c,x){const k=(c.kar||{})[nomU(x[2])];return k===undefined||k===""?null:+k}
+
+function inicio(){
+ $("#tit").innerHTML='Inventario<small>Aplicativo Granja · Kevin Mendoza</small>';
+ let h='<p style="margin:4px 0 12px;color:var(--g)">Marque una o varias categorías a inventariar. Cada categoría es independiente: cuente solo lo que necesite.</p>';
+ for(const k in CATS){const c=CATS[k];const n=catalogo.filter(x=>x[0]==k).length;
+  h+=`<label class="cat" style="margin:0 0 12px;color:inherit"><input type="checkbox" class="selc" value="${k}" style="width:26px;height:26px;flex:none"><span class="ic">${c.ic}</span><span>${c.n}<small>${c.d}${k=="GALLINAS"?"":" · "+n+" ítems"}</small></span></label>`}
+ h+=`<button class="btn" onclick="const s=[...document.querySelectorAll('.selc:checked')].map(x=>x.value);if(!s.length){toast('Marque al menos una categoría');return}ir('nuevo',s)">Nuevo conteo</button><div style="height:12px"></div>`;
+ const vis=new Set();const pend=conteos.filter(c=>!c.cerrado&&!(c.grp&&vis.has(c.grp))&&(vis.add(c.grp),true));
+ if(pend.length){h+='<div class="card"><b>Conteos en curso</b>';pend.forEach(c=>{h+=`<div class="hist" style="margin-top:8px"><div>${gtxt(c)}<br><span class="s" style="font-size:12px;color:var(--g)">${fdm(c.fecha)} · ${esc(c.resp)}</span></div><button class="mini" onclick="abrir('${c.id}');ir('contar')">Continuar</button></div>`});h+='</div>'}
+ const vis2=new Set();const cer=conteos.filter(c=>c.cerrado&&!(c.grp&&vis2.has(c.grp))&&(vis2.add(c.grp),true)).slice(-15).reverse();
+ if(cer.length){h+='<div class="card"><b>Conteos terminados</b>';cer.forEach(c=>{h+=`<div class="hist" style="margin-top:8px"><div>${gtxt(c)} <span class="tag ${c.exportado?'x':''}">${c.exportado?'exportado':'sin exportar'}</span><br><span style="font-size:12px;color:var(--g)">${fdm(c.fecha)} · ${esc(c.resp)}</span></div><button class="mini" onclick="abrir('${c.id}');ir('fin')">Ver</button></div>`});h+='</div>'}
+ h+=`<button class="btn gr" onclick="ir('catalogoV')">Catálogo de productos</button><div class="foot">Los conteos se guardan en este celular hasta exportarlos.</div>`;
+ app.innerHTML=h}
+let grp=[];
+function abrir(id){act=conteos.find(x=>x.id==id);grp=conteos.filter(x=>x.grp&&x.grp==act.grp);if(!grp.length)grp=[act]}
+function nuevo(tipos){$("#tit").innerHTML='Nuevo conteo<small>'+tipos.map(t=>CATS[t].n).join(" · ")+'</small>';
+ app.innerHTML=`<div class="card"><label>Fecha del conteo</label><input type="date" id="f" value="${hoy()}">
+ ${tipos.map(t=>CATS[t].ub.length>1?`<label>Ubicación – ${CATS[t].n}</label><select id="u_${t}">${CATS[t].ub.map(u=>`<option>${u}</option>`).join("")}</select>`:"").join("")}
+ ${tipos.includes("GALLINAS")?`<label>Lote (gallinas)</label><input id="lote_g" placeholder="Ej. L25-5" value="${esc(LS.g("gLote",""))}">`:""}
+ <label>Responsable</label><input id="r" value="${esc(LS.g("resp","")||(USR&&USR.nombre)||"")}" placeholder="Nombre de quien cuenta">
+ <button class="btn" onclick="crear(${esc(JSON.stringify(tipos))})">Empezar conteo</button></div>`}
+function crear(tipos){const r=$("#r").value.trim();if(!r){toast("Escriba el responsable");return}LS.s("resp",r);
+ const f=$("#f").value||hoy(),g=Date.now().toString(36).toUpperCase();grp=[];
+ if($("#lote_g"))LS.s("gLote",$("#lote_g").value.trim().toUpperCase());tipos.forEach(tipo=>{const u=$("#u_"+tipo);const c={id:tipo.slice(0,3)+"-"+f.replace(/-/g,"")+"-"+g.slice(-4),grp:g,tipo,fecha:f,ubic:u?u.value:CATS[tipo].ub[0],resp:r,items:{},extra:[],kar:{},gal:[],lote:tipo=="GALLINAS"?(($("#lote_g")||{}).value||"").trim().toUpperCase():"",cerrado:false,exportado:false,ini:new Date().toISOString()};conteos.push(c);grp.push(c)});
+ act=grp[0];guardar();filtro="";grupo="";ir("contar")}
+function lista(c){c=c||act;return catalogo.filter(x=>x[0]==c.tipo).concat(c.extra||[])}
+function contar(){if(act.tipo=="GALLINAS")return contarGal();const c=CATS[act.tipo];$("#tit").innerHTML=c.ic+" "+c.n+`<small>${fdm(act.fecha)} · ${esc(act.ubic)}</small>`;
+ const gr=[...new Set(lista().map(x=>x[4]).filter(Boolean))];
+ const tabs=grp.length>1?`<div style="display:flex;gap:6px;margin-bottom:6px">${grp.map(g=>`<button class="pill ${g.id==act.id?'on':''}" style="flex:1;padding:10px 4px;border:0;font-size:14px" onclick="act=conteos.find(x=>x.id=='${g.id}');filtro='';grupo='';contar()">${CATS[g.tipo].ic} ${CATS[g.tipo].n}<br><small>${nCont(g)} ${g.tipo=="GALLINAS"?"galpones":"contados"}</small></button>`).join("")}</div>`:"";
+ const nk=Object.keys(act.kar||{}).length;
+ const kb=act.tipo=="INSUMO"?`<div class="kbox">📊 <b>Saldos del sistema (kardex)</b>: ${nk?nk+' cargados — se compara mientras cuenta.':'sin cargar. Cárguelos para ver la diferencia de cada insumo.'}<br><button class="mini" onclick="$('#fK').click()">${nk?'Volver a cargar':'Cargar Excel del kardex'}</button>${nk?` · <button class="mini" style="color:var(--r)" onclick="if(confirm('¿Quitar los saldos del sistema?')){act.kar={};guardar();contar()}">Quitar</button>`:""}</div>`:"";
+ app.innerHTML=`<div class="bar">${tabs}<input id="bus" placeholder="🔍 Buscar producto..." value="${esc(filtro)}" oninput="filtro=this.value;pintar()">
+ <div style="margin-top:6px;overflow-x:auto;white-space:nowrap"><span class="pill ${grupo==''?'on':''}" onclick="grupo='';contar()">Todos</span><span class="pill ${grupo=='#'?'on':''}" onclick="grupo='#';contar()">Contados</span><span class="pill ${grupo=='-'?'on':''}" onclick="grupo='-';contar()">Sin contar</span>${gr.map(g=>`<span class="pill ${grupo==g?'on':''}" onclick="grupo='${esc(g)}';contar()">${esc(g)}</span>`).join("")}</div>
+ <div class="prog" id="prog"></div></div>${kb}<div id="lis"></div>
+ <button class="btn gr" onclick="agregar()">+ Agregar producto que no está en la lista</button>
+ <button class="btn am" onclick="terminar()">Terminar conteo</button>`;pintar()}
+function key(x){return x[1]?x[1]+"|"+x[2]:"|"+x[2]}
+function idk(k){return "i_"+btoa(unescape(encodeURIComponent(k))).replace(/[^a-z0-9]/gi,'')}
+function progTxt(){$("#prog").textContent=`${Object.keys(act.items).length} contados de ${lista().length}`+(act.tipo=="INSUMO"?" · el reporte lista todos los insumos":" · se exporta solo lo contado")}
+function pintar(){const f=filtro.toUpperCase();let L=lista().filter(x=>(!f||x[2].toUpperCase().includes(f)||String(x[1]).toUpperCase().includes(f))&&(grupo==''||(grupo=='#'?act.items[key(x)]:grupo=='-'?!act.items[key(x)]:x[4]==grupo)));
+ progTxt();$("#lis").innerHTML=L.slice(0,250).map(itemHTML).join("")+(L.length>250?'<p class="s">Escriba en el buscador para ver más…</p>':"")}
+function repintar(k){const x=lista().find(z=>key(z)==k);const el=document.getElementById(idk(k));if(x&&el){const op=el.classList.contains("open");el.outerHTML=itemHTML(x);if(op)document.getElementById(idk(k)).classList.add("open")}progTxt()}
+function kxHTML(x){if(act.tipo!="INSUMO")return"";const s=kard(act,x);if(s==null)return"";const u=esKg(x)?" kg":"";
+ if(!contado(act,x))return`<div class="kx">Sistema: <b>${nf(s)}${u}</b></div>`;const d=r2(cant(act,x)-s);
+ return`<div class="kx ${d>0?'mas':d<0?'men':'ig'}">Sistema: <b>${nf(s)}${u}</b> · Diferencia: <b>${d>0?'+':''}${nf(d)}${u}</b>${d==0?' ✔':''}</div>`}
+function itemHTML(x){const k=key(x),it=act.items[k]||{},san=act.tipo=="SANITARIO",ok=it.c!==undefined,ek=enc(k);
+ const ext=`<div class="extra">${san?`<div class="row2"><input placeholder="Lote" value="${esc(it.l||"")}" onchange="setx('${ek}','l',this.value)"><input type="date" value="${it.v||""}" onchange="setx('${ek}','v',this.value)"></div>`:""}${act.tipo=="INSUMO"?`<label style="margin-top:4px">Saldo del sistema (kardex)</label><input type="number" inputmode="decimal" step="any" placeholder="opcional" value="${kard(act,x)??""}" onchange="setKar('${ek}',this.value)">`:""}<input style="margin-top:6px" placeholder="Observación" value="${esc(it.o||"")}" onchange="setx('${ek}','o',this.value)">${ok?`<button class="mini" style="color:var(--r)" onclick="quitar('${ek}')">Quitar de este conteo</button>`:""}</div>`;
+ const head=`<div class="n">${esc(x[2])}</div><div class="s">${esc(x[1]||"")} ${x[4]?"· "+esc(x[4]):""}</div>`;
+ if(act.tipo=="INSUMO"&&esKg(x)){const pk=premKg(act,x[2]),rk=kgRumas(it);
+  const rum=(it.r||[]).map((r,i)=>`<div class="ru"><span class="rp">${r.p==1?'Kg sueltos':(r.p==190?'Cil. 190':'Saco '+nf(r.p))}</span><button onclick="rMas('${ek}',${i},-1)">−</button><input type="number" inputmode="decimal" step="any" value="${r.n}" onchange="rSet('${ek}',${i},this.value)"><button onclick="rMas('${ek}',${i},1)">+</button><span class="rs">${r.p==1?'kg':'= '+nf(r.n*r.p)+' kg'}</span><button class="rx" onclick="rDel('${ek}',${i})">✕</button></div>`).join("");
+  return`<div class="item ${ok?'ok':''}" id="${idk(k)}">${head}
+  <div class="ktot"><small>${ok?((it.r||[]).length?(it.r.length+' ruma'+(it.r.length>1?'s':'')):'No hay'):'Sin contar'}</small><b>${ok||pk?nf(rk+pk)+' kg':'—'}</b></div>${pk?`<span class="pm">+ ${nf(pk)} kg dentro de los sacos de premezcla</span>`:""}
+  ${rum}<div class="addp">${PRES.map(p=>`<button onclick="rAdd('${ek}',${p})">+ ${p==190?'Cilindro 190':'Sacos '+p}</button>`).join("")}<button onclick="rAdd('${ek}',1)">+ Kg sueltos</button><button onclick="rAdd('${ek}',0)">+ Otra presentación</button>${!(it.r||[]).length&&!ok?`<button class="cero" onclick="rCero('${ek}')">No hay (0)</button>`:""}</div>
+  ${kxHTML(x)}<button class="mini" onclick="this.parentNode.classList.toggle('open')">Saldo sistema / observación</button>${ext}</div>`}
+ return `<div class="item ${ok?'ok':''}" id="${idk(k)}">${head}
+ <div class="q"><button onclick="mas('${ek}',-1)">−</button><input type="number" inputmode="decimal" step="any" value="${it.c??""}" placeholder="0" onchange="setc('${ek}',this)"><button onclick="mas('${ek}',1)">+</button><div class="u">${esc(x[3])}</div></div>
+ ${kxHTML(x)}<button class="mini" onclick="this.parentNode.classList.toggle('open')">${san?'Lote / vencimiento / obs.':act.tipo=="INSUMO"?'Saldo sistema / observación':'Observación'}</button>${ext}</div>`}
+function enc(k){return encodeURIComponent(k).replace(/'/g,"%27")}
+function dk(k){return decodeURIComponent(k)}
+function premTocado(k){const x=lista().find(z=>key(z)==k);if(x&&tipoRep(x)=="PREMEZCLA")lista().filter(z=>esKg(z)&&document.getElementById(idk(key(z)))).forEach(z=>repintar(key(z)))}
+function setc(k,el){k=dk(k);const v=el.value;if(v===""){delete act.items[k]}else{act.items[k]=Object.assign(act.items[k]||{},{c:parseFloat(v)})}guardar();repintar(k);premTocado(k)}
+function mas(k,d){const kk=dk(k);const c=(act.items[kk]?.c||0)+d;act.items[kk]=Object.assign(act.items[kk]||{},{c:Math.max(0,c)});guardar();repintar(kk);premTocado(kk)}
+function setx(k,f,v){k=dk(k);act.items[k]=act.items[k]||{};act.items[k][f]=v;guardar()}
+function setKar(k,v){k=dk(k);const x=lista().find(z=>key(z)==k);if(!x)return;act.kar=act.kar||{};if(v==="")delete act.kar[nomU(x[2])];else act.kar[nomU(x[2])]=parseFloat(v);guardar();repintar(k)}
+function quitar(k){k=dk(k);delete act.items[k];guardar();repintar(k);premTocado(k)}
+/* rumas */
+function rIt(k){const it=act.items[k]=act.items[k]||{};it.r=it.r||[];return it}
+function rFix(k){const it=act.items[k];it.c=kgRumas(it);guardar();repintar(k)}
+function rAdd(k,p){k=dk(k);if(p===0){const v=prompt("Peso de cada saco en kg (ej. 12.5, 20, 30):");p=parseFloat(String(v||"").replace(",","."));if(!(p>0))return}
+ const it=rIt(k);it.r.push({p,n:p==1?0:1});rFix(k);
+ setTimeout(()=>{const el=document.getElementById(idk(k));if(el){const ins=el.querySelectorAll(".ru input");const i=ins[ins.length-1];if(i){i.focus();i.select()}}},30)}
+function rMas(k,i,d){k=dk(k);const it=rIt(k);const r=it.r[i];if(!r)return;r.n=Math.max(0,r2((+r.n||0)+d));rFix(k)}
+function rSet(k,i,v){k=dk(k);const it=rIt(k);const r=it.r[i];if(!r)return;v=String(v).replace(",",".");r.n=Math.max(0,parseFloat(v)||0);rFix(k)}
+function rDel(k,i){k=dk(k);const it=rIt(k);it.r.splice(i,1);rFix(k)}
+function rCero(k){k=dk(k);const it=rIt(k);it.r=[];it.c=0;guardar();repintar(k)}
+function agregar(){const n=prompt("Nombre del producto:");if(!n)return;const u=prompt("Unidad (KG, UND, FRASCO, SACOS…):",act.tipo=="INSUMO"?"KG":"UND")||"UND";
+ act.extra=act.extra||[];act.extra.push([act.tipo,"",n.trim().toUpperCase(),u.trim().toUpperCase(),act.tipo=="INSUMO"&&/^KG/i.test(u.trim())?"MICROINSUMO":"AGREGADO"]);guardar();filtro=n.trim();contar()}
+/* kardex: busca una hoja con columna INSUMO y una de saldo (FINAL / SALDO / TOTAL KG / STOCK) */
+function cargarKardex(f){if(!f)return;if(typeof XLSX=="undefined"){toast("Necesita conexión a internet para leer el Excel");return}
+ const rd=new FileReader();rd.onload=e=>{try{const wb=XLSX.read(e.target.result,{type:"array"});let best=null;
+  const orden=wb.SheetNames.slice().sort((a,b)=>(/KARDEX/i.test(b)?1:0)-(/KARDEX/i.test(a)?1:0));
+  for(const sn of orden){const a=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true});
+   for(let h=0;h<Math.min(a.length,15);h++){const fila=(a[h]||[]).map(v=>nomU(v));const ci=fila.findIndex(v=>/^(INSUMOS?|PRODUCTOS?|PURINA|DESCRIPCI[OÓ]N|NOMBRE)$/.test(v));if(ci<0)continue;
+    let vi=-1;for(const pat of [/^FINAL$/,/^SALDO FINAL$/,/^SALDO$/,/^STOCK/,/^TOTAL KG$/,/^EXISTENCIA/,/^CANTIDAD$/]){vi=fila.findIndex(v=>pat.test(v));if(vi>=0)break}if(vi<0)continue;
+    const m={};for(let r=h+1;r<a.length;r++){const n=nomU((a[r]||[])[ci]);const v=(a[r]||[])[vi];if(n&&v!==""&&v!=null&&!isNaN(+v))m[n]=r2(+v)}
+    if(Object.keys(m).length>2&&(!best||Object.keys(m).length>Object.keys(best.m).length))best={m,sn};break}}
+  if(!best){toast("No encontré columnas INSUMO y SALDO/FINAL en el Excel");return}
+  const noms=new Set(lista().map(x=>nomU(x[2])));const ok=Object.keys(best.m).filter(n=>noms.has(n)).length;
+  act.kar=best.m;guardar();contar();toast(`Saldos cargados de la hoja ${best.sn}: ${ok} coinciden con el catálogo`)}catch(err){toast("No se pudo leer el archivo")}};rd.readAsArrayBuffer(f)}
+function terminar(){const res=grp.map(g=>CATS[g.tipo].n+": "+nCont(g)+(g.tipo=="GALLINAS"?" galpones":"")).join("\n");
+ if(!grp.some(g=>nCont(g))){toast("No hay nada contado");return}
+ let av="";grp.filter(g=>g.tipo=="INSUMO").forEach(g=>{const sc=lista(g).filter(x=>!contado(g,x)&&(kard(g,x)||0)>0);if(sc.length)av+=`\n\n⚠ ${sc.length} insumo(s) con saldo en el sistema quedaron sin contar (saldrán como faltante): `+sc.slice(0,5).map(x=>x[2]).join(", ")+(sc.length>5?"…":"")});
+ if(!confirm("¿Terminar el conteo?\n\n"+res+av+"\n\nLas categorías sin productos contados se descartan."))return;
+ const vacias=grp.filter(g=>!nCont(g)).map(g=>g.id);conteos=conteos.filter(x=>!vacias.includes(x.id));grp=grp.filter(g=>!vacias.includes(g.id));
+ grp.forEach(g=>{g.cerrado=true;g.finx=new Date().toISOString()});act=grp[0];guardar();ir("fin")}
+/* filas planas (hoja INVENTARIO para el sistema) */
+function filas(c){if(c.tipo=="GALLINAS")return(c.gal||[]).map(G=>{const s=galSis(G),t=galTot(G);return[c.id,fdm(c.fecha),(c.finx||c.ini||"").slice(11,16),"INVENTARIO DE GALLINAS",c.ubic,c.resp,"G"+G.g,"GALLINAS GALPÓN "+G.g+(G.lote?" - LOTE "+G.lote:""),"AVES",t,G.lote||"","",[s==null?"":"Sistema "+s+" · Dif "+r2(t-s),G.o||""].filter(Boolean).join(" · ")]});const L=lista(c);const m={};L.forEach(x=>m[key(x)]=x);
+ return Object.keys(c.items).map(k=>{const x=m[k]||[c.tipo,k.split("|")[0],k.split("|")[1],"",""],it=c.items[k];
+ return [c.id,fdm(c.fecha),(c.finx||c.ini||"").slice(11,16),CATS[c.tipo].n.toUpperCase(),c.ubic,c.resp,x[1],x[2],c.tipo=="INSUMO"&&esKg(x)?"KG":x[3],cant(c,x),it.l||"",it.v?fdm(it.v):"",it.o||""]})}
+function huevosTot(c){let n=0;filas(c).forEach(f=>{n+=f[8]=="JABAS"?f[9]*360:(["BANDEJAS VACÍAS","JABAS VACÍAS"].includes(f[7])?0:f[9])});return n}
+function fin(){const c=act;$("#tit").innerHTML="Conteo terminado<small>"+fdm(c.fecha)+" · "+esc(c.resp)+"</small>";
+ let h="";grp.forEach(g=>{
+  if(g.tipo=="GALLINAS"){h+=finGal(g);return}
+  if(g.tipo=="INSUMO"){const L=lista(g).filter(x=>contado(g,x)||kard(g,x));const hayK=Object.keys(g.kar||{}).length;let dm=0,dn=0;
+   const tr=L.map(x=>{const q=cant(g,x),s=kard(g,x),d=s==null?null:r2(q-s);if(d>0)dm+=esKg(x)?d:0;if(d<0)dn+=esKg(x)?-d:0;const u=esKg(x)?"kg":x[3];
+    return`<tr><td>${esc(x[2])}${contado(g,x)?"":' <span class="tag">sin contar</span>'}</td><td class="nm"><b>${nf(q)}</b> <small>${esc(u)}</small></td>${hayK?`<td class="nm">${s==null?"—":nf(s)}</td><td class="nm ${d>0?'difm':d<0?'difn':''}">${d==null?"—":(d>0?"+":"")+nf(d)}</td>`:""}</tr>`}).join("");
+   h+=`<div class="card"><b>🌽 Insumos molino</b> · ${Object.keys(g.items).length} contados<br><span style="font-size:13px;color:var(--g)">${esc(g.ubic)} · Código: ${g.id}</span>
+   ${hayK?`<p style="margin:8px 0">Sobrante: <b class="difm">+${nf(dm)} kg</b> · Faltante: <b class="difn">−${nf(dn)} kg</b></p>`:'<p style="font-size:13px;color:var(--g)">Sin saldos del sistema: el reporte saldrá sin comparativo. Puede cargarlos con “Corregir conteo”.</p>'}
+   <table><tr><th>Insumo</th><th class="nm">Contado</th>${hayK?'<th class="nm">Sistema</th><th class="nm">Dif.</th>':""}</tr>${tr}</table></div>`;return}
+  const F=filas(g);const tot=g.tipo=="HUEVOS"?`<p><b>Total huevos:</b> ${nf(huevosTot(g),0)} (jaba = 360)</p>`:"";
+  h+=`<div class="card"><b>${CATS[g.tipo].ic} ${CATS[g.tipo].n}</b> · ${F.length} productos<br><span style="font-size:13px;color:var(--g)">${esc(g.ubic)} · Código: ${g.id}</span>${tot}
+  <table><tr><th>Producto</th><th class="nm">Cant.</th><th>Und</th></tr>${F.map(f=>`<tr><td>${esc(f[7])}</td><td class="nm"><b>${nf(f[9])}</b></td><td>${esc(f[8])}</td></tr>`).join("")}</table></div>`});
+ const nx=conteos.filter(x=>x.cerrado&&!x.exportado).length;
+ app.innerHTML=h+`<button class="btn" onclick="exportar(grp.map(g=>g.id))">📤 Exportar reporte Excel / compartir</button>
+ ${nx>grp.length?`<button class="btn gr" onclick="exportar(conteos.filter(x=>x.cerrado&&!x.exportado).map(x=>x.id))">Exportar todos los no exportados (${nx})</button>`:""}
+ <button class="btn gr" onclick="grp.forEach(g=>g.cerrado=false);guardar();ir('contar')">Corregir conteo</button>
+ <button class="btn r" onclick="if(confirm('¿Eliminar este conteo del celular?')){const ids=grp.map(g=>g.id);conteos=conteos.filter(x=>!ids.includes(x.id));guardar();ir('inicio')}">Eliminar</button>`}
+
+
+/* ---------- INVENTARIO DE GALLINAS ---------- */
+let gaAb=-1;
+function caraC(x){return x?r2((+x.av||0)*(+x.j||0)*(+x.p||0)):0}
+function caraT(x){return x?r2(caraC(x)+(+x.aj||0)):0}
+function galMio(G){return r2((G.cu||[]).reduce((s,q)=>s+caraT(q.a)+caraT(q.b),0))}
+function galOtros(G){return r2((G.otros||[]).reduce((s,o)=>s+(+o.t||0),0))}
+function galTot(G){return r2(galMio(G)+galOtros(G))}
+function galSis(G){return G.sis===""||G.sis==null?null:+G.sis}
+function saldoParte(g,f){try{const P=JSON.parse(localStorage.getItem("mortgalpon_prod")||"{}");const ds=Object.keys(P).filter(d=>d<=f&&P[d]&&P[d].g&&P[d].g[g]&&P[d].g[g].saldo!==""&&P[d].g[g].saldo!=null).sort();if(!ds.length)return null;const d=ds[ds.length-1];return{f:d,s:+P[d].g[g].saldo}}catch(e){return null}}
+function cuNuevo(){const j=LS.g("gJaulas",10);return{a:{av:"",j,p:"",aj:0},b:{av:"",j,p:"",aj:0}}}
+function contarGal(){const c=act;$("#tit").innerHTML=`🐔 Inventario de gallinas<small>${fdm(c.fecha)} · ${esc(c.ubic)}${c.lote?" · Lote "+esc(c.lote):""}</small>`;
+ const tabs=grp.length>1?`<div style="display:flex;gap:6px;margin-bottom:8px">${grp.map(g=>`<button class="pill ${g.id==act.id?'on':''}" style="flex:1;padding:10px 4px;border:0;font-size:14px" onclick="act=conteos.find(x=>x.id=='${g.id}');filtro='';grupo='';contar()">${CATS[g.tipo].ic} ${CATS[g.tipo].n}<br><small>${nCont(g)} ${g.tipo=="GALLINAS"?"galpones":"contados"}</small></button>`).join("")}</div>`:"";
+ const G=c.gal||(c.gal=[]);const tot=G.reduce((a,x)=>a+galTot(x),0);
+ app.innerHTML=tabs+`<div class="kbox">Tú cuentas tu zona por <b>cuadro y cara</b>: aves por jaula × jaulas × patas. Al final escribe el <b>total que te dan los otros contadores</b> y el aplicativo suma lo que debe haber en el galpón.</div>
+ ${G.map((x,i)=>galCard(x,i)).join("")}
+ ${G.length>1?`<div class="card" style="display:flex;justify-content:space-between;align-items:baseline"><b>Total ${G.length} galpones</b><b style="font-size:22px;color:var(--v)">${nf(tot,0)} aves</b></div>`:""}
+ <button class="btn" onclick="galAdd()">+ Agregar galpón</button>
+ <button class="btn am" onclick="terminar()">Terminar conteo</button>`;
+ if(gaAb>=0){const el=document.getElementById("gc_"+gaAb);if(el)el.scrollIntoView({block:"start"})}}
+function galAdd(){const n=prompt("Número de galpón:");if(!n)return;const g=parseInt(n,10);if(!(g>0)){toast("Escriba un número de galpón");return}
+ if((act.gal||[]).some(x=>+x.g==g)&&!confirm("El galpón "+g+" ya está en este conteo. ¿Agregarlo otra vez?"))return;
+ const nom=LS.g("gOtros",["",""]);const sp=saldoParte(g,act.fecha);
+ act.gal.push({g,lote:act.lote||"",zona:"",cu:[cuNuevo(),cuNuevo(),cuNuevo()],otros:nom.map(n=>({n,t:""})),sis:sp?sp.s:"",sisF:sp?sp.f:"",o:""});gaAb=act.gal.length-1;guardar();contarGal()}
+function galCard(G,i){const ab=gaAb==i;const mio=galMio(G),t=galTot(G),s=galSis(G);
+ const sum=`<button class="gsum" onclick="gaAb=${ab?-1:i};contarGal()"><span class="gn"><small>GALPÓN</small><b>${G.g}</b></span><span class="gi">${G.lote?"Lote "+esc(G.lote)+" · ":""}${G.zona?"Zona "+esc(G.zona)+" · ":""}mi conteo ${nf(mio,0)}<b>${nf(t,0)} aves</b>${s!=null?`<span class="${t-s>0?'difm':t-s<0?'difn':''}">Sistema ${nf(s,0)} · Dif ${t-s>0?"+":""}${nf(t-s,0)}</span>`:""}</span><span style="font-size:20px;color:var(--g)">${ab?"▴":"▾"}</span></button>`;
+ if(!ab)return`<div class="gcard" id="gc_${i}">${sum}</div>`;
+ const cara=(qi,k,x)=>`<span class="c">${k.toUpperCase()}</span>${["av","j","p"].map(f=>`<input type="number" inputmode="decimal" step="any" value="${x[f]??""}" oninput="gaSet(${i},${qi},'${k}','${f}',this.value)">`).join("")}<button class="aj ${x.aj<0?'n':x.aj>0?'p':''}" onclick="gaAj(${i},${qi},'${k}')">${x.aj?(x.aj>0?"+":"")+x.aj:"±"}</button><span class="t" id="gt_${i}_${qi}_${k}">${nf(caraT(x),0)}</span>`;
+ const cu=G.cu.map((q,qi)=>`<div class="gq"><div class="gqh"><span>Cuadro ${qi+1}</span><button class="mini" onclick="gaCopia(${i},${qi})">Cara B igual que A</button></div>
+  <div class="gg"><span></span><span class="h">Aves x jaula</span><span class="h">Jaulas</span><span class="h">Patas</span><span class="h">Ajuste</span><span class="h">Total</span>${cara(qi,"a",q.a)}${cara(qi,"b",q.b)}</div></div>`).join("");
+ const ot=(G.otros||[]).map((o,oi)=>`<div class="got"><input placeholder="Contador ${oi+2} (nombre)" value="${esc(o.n)}" oninput="gaOt(${i},${oi},'n',this.value)"><input class="t" type="number" inputmode="numeric" placeholder="Total" value="${o.t??""}" oninput="gaOt(${i},${oi},'t',this.value)"><button onclick="gaOtDel(${i},${oi})">✕</button></div>`).join("");
+ return`<div class="gcard" id="gc_${i}">${sum}
+  <div class="row2" style="margin-top:10px"><div><label style="margin-top:0">Galpón</label><input type="number" inputmode="numeric" value="${G.g}" onchange="gaCampo(${i},'g',parseInt(this.value,10)||${G.g})"></div><div><label style="margin-top:0">Lote</label><input value="${esc(G.lote||"")}" onchange="gaCampo(${i},'lote',this.value.trim().toUpperCase())"></div></div>
+  <label>Zona que contaste</label><div class="gz">${["TANQUE","MEDIO","FONDO"].map(z=>`<button class="${G.zona==z?'on':''}" onclick="gaCampo(${i},'zona','${G.zona==z?"":z}',1)">${z[0]+z.slice(1).toLowerCase()}</button>`).join("")}</div>
+  ${cu}
+  <div class="row2"><button class="btn gr" style="padding:10px;font-size:14px" onclick="act.gal[${i}].cu.push(cuNuevo());guardar();contarGal()">+ Cuadro</button>${G.cu.length>1?`<button class="btn gr" style="padding:10px;font-size:14px" onclick="if(confirm('¿Quitar el cuadro ${G.cu.length}?')){act.gal[${i}].cu.pop();guardar();contarGal()}">− Quitar último cuadro</button>`:""}</div>
+  <label>Total de los otros contadores</label>${ot}<button class="mini" onclick="act.gal[${i}].otros.push({n:'',t:''});guardar();contarGal()">+ Agregar contador</button>
+  <label>Saldo del sistema (reporte)</label><input type="number" inputmode="numeric" placeholder="Aves según el sistema" value="${G.sis??""}" oninput="gaCampo(${i},'sis',this.value===''?'':+this.value,0,1)">
+  ${G.sisF?`<div style="font-size:12px;color:var(--g);margin-top:4px">Tomado del parte diario del ${fdm(G.sisF)}. Corríjalo si el sistema dice otro saldo.</div>`:""}
+  <div class="gres" id="gr_${i}">${galRes(G)}</div>
+  <input style="margin-top:8px" placeholder="Observación (opcional)" value="${esc(G.o||"")}" onchange="gaCampo(${i},'o',this.value)">
+  <button class="btn" onclick="gaAb=-1;contarGal()">✔ Listo</button>
+  <button class="mini" style="color:var(--r)" onclick="if(confirm('¿Eliminar el galpón ${G.g} de este conteo?')){act.gal.splice(${i},1);gaAb=-1;guardar();contarGal()}">Eliminar galpón</button></div>`}
+function galRes(G){const m=galMio(G),o=galOtros(G),t=galTot(G),s=galSis(G),d=s==null?null:r2(t-s);
+ return`<div class="l"><span>Mi conteo${G.zona?" ("+G.zona.toLowerCase()+")":""}</span><b>${nf(m,0)}</b></div>${(G.otros||[]).map((x,k)=>`<div class="l"><span>${esc(x.n||"Contador "+(k+2))}</span><b>${x.t===""||x.t==null?"—":nf(x.t,0)}</b></div>`).join("")}
+ <div class="big"><span>Debe haber en el galpón</span><b>${nf(t,0)}</b></div>${s!=null?`<div class="l"><span>Sistema</span><b>${nf(s,0)}</b></div><div class="d ${d>0?'m':d<0?'n':''}">Diferencia: ${d>0?"+":""}${nf(d,0)} aves${d==0?" ✔":d>0?" (sobran)":" (faltan)"}</div>`:""}`}
+function gaUpd(i){const G=act.gal[i];G.cu.forEach((q,qi)=>["a","b"].forEach(k=>{const e=document.getElementById(`gt_${i}_${qi}_${k}`);if(e)e.textContent=nf(caraT(q[k]),0)}));const r=document.getElementById("gr_"+i);if(r)r.innerHTML=galRes(G)}
+function gaSet(i,qi,k,f,v){const x=act.gal[i].cu[qi][k];x[f]=v===""?"":parseFloat(v);if(f=="j"&&v!=="")LS.s("gJaulas",parseFloat(v));guardar();gaUpd(i)}
+function gaAj(i,qi,k){const x=act.gal[i].cu[qi][k];const v=prompt("Ajuste de aves en la cara "+k.toUpperCase()+" del cuadro "+(qi+1)+"\n(ej. -1 si falta una, 2 si sobran dos):",x.aj||"");if(v===null)return;x.aj=parseFloat(String(v).replace(",","."))||0;guardar();contarGal()}
+function gaCopia(i,qi){const q=act.gal[i].cu[qi];q.b=Object.assign({},q.a,{aj:q.b.aj||0});guardar();contarGal()}
+function gaOt(i,oi,f,v){const o=act.gal[i].otros[oi];o[f]=f=="t"?(v===""?"":parseFloat(v)):v;if(f=="n")LS.s("gOtros",act.gal[i].otros.map(x=>x.n));guardar();gaUpd(i)}
+function gaOtDel(i,oi){act.gal[i].otros.splice(oi,1);guardar();contarGal()}
+function gaCampo(i,f,v,re,soloRes){act.gal[i][f]=v;if(f=="sis")act.gal[i].sisF="";guardar();if(soloRes)gaUpd(i);else contarGal()}
+function finGal(g){const G=g.gal||[];let T=0,S=0,D=0,hs=false;
+ const tr=G.map(x=>{const t=galTot(x),s=galSis(x);T+=t;if(s!=null){hs=true;S+=s;D+=t-s}return`<tr><td><b>G-${x.g}</b><br><small>${esc(x.lote||"")}</small></td><td class="nm">${nf(galMio(x),0)}</td><td class="nm">${nf(galOtros(x),0)}</td><td class="nm"><b>${nf(t,0)}</b></td><td class="nm">${s==null?"—":nf(s,0)}</td><td class="nm ${s==null?'':t-s>0?'difm':t-s<0?'difn':''}">${s==null?"—":(t-s>0?"+":"")+nf(t-s,0)}</td></tr>`}).join("");
+ return`<div class="card"><b>🐔 Inventario de gallinas</b> · ${G.length} galpones<br><span style="font-size:13px;color:var(--g)">${esc(g.ubic)}${g.lote?" · Lote "+esc(g.lote):""} · Código: ${g.id}</span>
+ <table style="margin-top:8px"><tr><th>Galpón</th><th class="nm">Mío</th><th class="nm">Otros</th><th class="nm">Total</th><th class="nm">Sist.</th><th class="nm">Dif.</th></tr>${tr}
+ <tr><td><b>TOTAL</b></td><td></td><td></td><td class="nm"><b>${nf(T,0)}</b></td><td class="nm">${hs?nf(S,0):"—"}</td><td class="nm ${D>0?'difm':D<0?'difn':''}">${hs?(D>0?"+":"")+nf(D,0):"—"}</td></tr></table></div>`}
+function hojaGallinas(c){const G=c.gal||[];const R=cabecera(c,"INVENTARIO DE GALLINAS"+(c.lote?" - LOTE "+c.lote:""),9).rows;const n=G.length;
+ const rs=R.length+1;R.push([{v:"RESUMEN POR GALPÓN",s:7}]);R.push(["GALPÓN","LOTE","ZONA","MI CONTEO","OTROS","TOTAL","REPORTE","DIFERENCIA"].map(v=>({v,s:1})));
+ const r1=R.length+1;for(let i=0;i<n;i++)R.push([]);const rT=R.length+1;R.push([]);R.push([]);R.push([]);
+ const res=[];
+ G.forEach((x,gi)=>{R.push([{v:"GALPÓN",s:7},{v:x.g,s:3},{v:"LOTE",s:7},{v:x.lote||"",s:13},{v:"ZONA",s:7},{v:x.zona||"",s:13}]);
+  R.push(["N° CUADRO","CARA","N° AVES","N° JAULAS","N° PATAS","CANTIDAD","CONTEO","TOTAL","DETALLE"].map(v=>({v,s:1})));const a=R.length+1;
+  x.cu.forEach((q,qi)=>["a","b"].forEach(k=>{const r=R.length+1,y=q[k];R.push([{v:k=="a"?qi+1:"",s:11},{v:k.toUpperCase(),s:11},{v:y.av===""?"":+y.av,s:4},{v:y.j===""?"":+y.j,s:8},{v:y.p===""?"":+y.p,s:8},{f:`C${r}*D${r}*E${r}`,v:caraC(y),s:8},{v:y.aj||"",s:y.aj<0?6:y.aj>0?5:8},{f:`F${r}+G${r}`,v:caraT(y),s:8},{v:"",s:0}])}));
+  const b=R.length;const rm=R.length+1;R.push([null,null,null,null,null,{v:"MI CONTEO"+(x.zona?" ("+x.zona+")":""),s:2},{v:"",s:2},{f:`SUM(H${a}:H${b})`,v:galMio(x),s:9}]);
+  const o1=R.length+1;(x.otros||[]).forEach((o,k)=>R.push([null,null,null,null,null,{v:(o.n||"CONTADOR "+(k+2)).toUpperCase(),s:0},{v:"",s:0},{v:o.t===""||o.t==null?"":+o.t,s:8}]));const o2=R.length;
+  const rt=R.length+1;R.push([null,null,null,null,null,{v:"TOTAL GALPÓN",s:2},{v:"",s:2},{f:`H${rm}`+(o2>=o1?`+SUM(H${o1}:H${o2})`:""),v:galTot(x),s:9}]);
+  const rr=R.length+1,s=galSis(x);R.push([null,null,null,null,null,{v:"REPORTE",s:0},{v:"",s:0},{v:s==null?"":s,s:8}]);
+  const rd=R.length+1,d=s==null?null:r2(galTot(x)-s);R.push([null,null,null,null,null,{v:"DIFERENCIA",s:2},{v:"",s:2},{f:`IF(H${rr}="","",H${rt}-H${rr})`,v:d==null?"":d,s:d>0?5:d<0?6:9}]);
+  if(x.o)R.push([{v:"Obs.: "+x.o,s:13}]);R.push([]);R.push([]);
+  res.push({x,rm,o1,o2,rt,rr,rd})});
+ res.forEach((z,i)=>{const r=r1+i,x=z.x,s=galSis(x),t=galTot(x);R[r-1]=[{v:"G-"+x.g,s:11},{v:x.lote||"",s:11},{v:x.zona||"",s:11},{f:`H${z.rm}`,v:galMio(x),s:8},{f:z.o2>=z.o1?`SUM(H${z.o1}:H${z.o2})`:"0",v:galOtros(x),s:8},{f:`H${z.rt}`,v:t,s:8},{f:`IF(H${z.rr}="","",H${z.rr})`,v:s==null?"":s,s:8},{f:`H${z.rd}`,v:s==null?"":r2(t-s),s:s==null?8:t-s>0?5:t-s<0?6:8}]});
+ const rf=r1+n-1;R[rT-1]=[{v:"TOTAL",s:2},{v:"",s:2},{v:"",s:2},...["D","E","F","G","H"].map((L,k)=>({f:`SUM(${L}${r1}:${L}${rf})`,v:r2(G.reduce((a,x)=>{const s=galSis(x),t=galTot(x);return a+[galMio(x),galOtros(x),t,s||0,s==null?0:t-s][k]},0)),s:9}))];
+ return hoja(R,{w:[15,12,12,12,12,18,10,13,24],m:["A1:I1","A2:I2"],h:{1:22}})}
+/* ---------- Excel con formato (sin librerías: funciona sin internet) ---------- */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function zip(files){const en=new TextEncoder();const parts=[],cd=[];let off=0;
+ const d=new Date(),dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate(),tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1);
+ files.forEach(f=>{const nm=en.encode(f.name),data=en.encode(f.data),crc=crc32(data);
+  const lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(8,0,true);lh.setUint16(10,tm,true);lh.setUint16(12,dt,true);lh.setUint32(14,crc,true);lh.setUint32(18,data.length,true);lh.setUint32(22,data.length,true);lh.setUint16(26,nm.length,true);lh.setUint16(28,0,true);
+  parts.push(new Uint8Array(lh.buffer),nm,data);
+  const ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(10,0,true);ch.setUint16(12,tm,true);ch.setUint16(14,dt,true);ch.setUint32(16,crc,true);ch.setUint32(20,data.length,true);ch.setUint32(24,data.length,true);ch.setUint16(28,nm.length,true);ch.setUint32(42,off,true);
+  cd.push(new Uint8Array(ch.buffer),nm);off+=30+nm.length+data.length});
+ const cdl=cd.reduce((a,b)=>a+b.length,0);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cdl,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...cd,new Uint8Array(e.buffer)],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})}
+const xe=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function colL(i){let s='';i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s}
+/* estilos: 0 texto con borde · 1 encabezado verde · 2 etiqueta total · 3 título · 4 número · 5 dif + verde · 6 dif − rojo · 7 negrita · 8 entero · 9 número total · 10 empresa · 11 centrado · 12 grupo · 13 sin borde · 14 aviso rojo */
+const ESTILOS='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0.00;-#,##0.00;&quot;-&quot;"/><numFmt numFmtId="165" formatCode="#,##0;-#,##0;&quot;-&quot;"/></numFmts>'
+ +'<fonts count="7"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><b/><sz val="10"/><name val="Arial"/></font><font><b/><sz val="14"/><color rgb="FF143D28"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FF1E7B34"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFC0392B"/><name val="Arial"/></font><font><b/><sz val="12"/><name val="Arial"/></font></fonts>'
+ +'<fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF143D28"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE2EFDA"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF2CC"/></patternFill></fill></fills>'
+ +'<borders count="2"><border/><border><left style="thin"><color rgb="FFB7B7B7"/></left><right style="thin"><color rgb="FFB7B7B7"/></right><top style="thin"><color rgb="FFB7B7B7"/></top><bottom style="thin"><color rgb="FFB7B7B7"/></bottom></border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs>'
+ +'<cellXfs count="15"><xf borderId="1" applyBorder="1"/><xf fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf fontId="2" fillId="3" borderId="1" applyFont="1" applyFill="1" applyBorder="1"/><xf fontId="3" applyFont="1"/>'
+ +'<xf numFmtId="164" borderId="1" applyNumberFormat="1" applyBorder="1"/><xf numFmtId="164" fontId="4" borderId="1" applyNumberFormat="1" applyFont="1" applyBorder="1"/><xf numFmtId="164" fontId="5" borderId="1" applyNumberFormat="1" applyFont="1" applyBorder="1"/><xf fontId="2" applyFont="1"/><xf numFmtId="165" borderId="1" applyNumberFormat="1" applyBorder="1"/>'
+ +'<xf numFmtId="164" fontId="2" fillId="3" borderId="1" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"/><xf fontId="6" applyFont="1"/><xf borderId="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf><xf fontId="2" fillId="3" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf/><xf fontId="5" borderId="1" applyFont="1" applyBorder="1"/></cellXfs></styleSheet>';
+function cel(ref,c){if(c==null)return"";if(typeof c!="object")c={v:c};const s=c.s==null?0:c.s,v=c.v;
+ if(c.f)return`<c r="${ref}" s="${s}"${typeof v=="string"?' t="str"':''}><f>${xe(c.f)}</f>${v!=null&&v!==""?`<v>${typeof v=="number"?+v.toFixed(6):xe(v)}</v>`:''}</c>`;
+ if(v==null||v==="")return`<c r="${ref}" s="${s}"/>`;
+ if(typeof v=="number")return`<c r="${ref}" s="${s}"><v>${+v.toFixed(6)}</v></c>`;
+ return`<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`}
+function hoja(rows,o){o=o||{};let x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" showGridLines="0">'+(o.frz?`<pane ySplit="${o.frz}" topLeftCell="A${o.frz+1}" activePane="bottomLeft" state="frozen"/>`:"")+'</sheetView></sheetViews>';
+ if(o.w)x+='<cols>'+o.w.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')+'</cols>';
+ x+='<sheetData>';rows.forEach((r,ri)=>{r=r||[];x+=`<row r="${ri+1}"${o.h&&o.h[ri]?` ht="${o.h[ri]}" customHeight="1"`:""}>`;r.forEach((c,ci)=>{x+=cel(colL(ci)+(ri+1),c)});x+='</row>'});x+='</sheetData>';
+ if(o.m&&o.m.length)x+=`<mergeCells count="${o.m.length}">`+o.m.map(m=>`<mergeCell ref="${m}"/>`).join('')+'</mergeCells>';
+ x+='<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>';
+ return x+'</worksheet>'}
+function libro(sh){return zip([
+  {name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+sh.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')+'</Types>'},
+  {name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+  {name:'xl/workbook.xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets>'+sh.map((s,i)=>`<sheet name="${xe(s[0])}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')+'</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>'},
+  {name:'xl/_rels/workbook.xml.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sh.map((s,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')+`<Relationship Id="rId${sh.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
+  {name:'xl/styles.xml',data:ESTILOS},...sh.map((s,i)=>({name:`xl/worksheets/sheet${i+1}.xml`,data:s[1]}))])}
+function cabecera(c,titulo,ncol){return{rows:[[{v:"AVICOLA SANTA CLARITA SAC",s:10}],[{v:titulo,s:3}],[],[{v:"FECHA:",s:7},{v:fdm(c.fecha),s:13}],[{v:"UBICACIÓN:",s:7},{v:c.ubic,s:13}],[{v:"RESPONSABLE:",s:7},{v:c.resp+"   ·   Código "+c.id,s:13}],[]],h:{1:22}}}
+/* reporte del molino con el mismo formato del reporte de inventario */
+function hojaMolino(c){
+ const L=lista(c);const extra=[...new Set(L.flatMap(x=>(c.items[key(x)]?.r||[]).map(r=>+r.p)).filter(p=>p>1&&!PRES.includes(p)))].sort((a,b)=>a-b);
+ const PP=PRES.concat(extra),np=PP.length;const hayK=Object.keys(c.kar||{}).length>0;
+ const ord={"INSUMO":0,"PREMEZCLA":1,"ALIM. PREP":2,"ALIM. FINAL":3};
+ const LL=L.map((x,i)=>[x,i]).sort((a,b)=>(ord[tipoRep(a[0])]-ord[tipoRep(b[0])])||a[1]-b[1]).map(a=>a[0]);
+ const C0=3,cKG=C0+np,cPM=cKG+1,cUN=cKG+2,cTO=cKG+3,cSI=cKG+4,cMA=cKG+5,cME=cKG+6,cDI=cKG+7,cOB=cKG+8,NC=cOB+1;
+ const L_=i=>colL(i);const cab=cabecera(c,"REPORTE DE INVENTARIO - MOLINO",NC);const R=cab.rows;
+ const g=[];g[0]={v:"",s:12};g[1]={v:"",s:12};g[2]={v:"",s:12};for(let i=0;i<np;i++)g[C0+i]={v:i?"":"PRESENTACIÓN (SACOS)",s:12};g[cKG]={v:"SALDO",s:12};g[cPM]={v:"",s:12};g[cUN]={v:"",s:12};g[cTO]={v:"COMPARATIVO",s:12};g[cSI]={v:"",s:12};g[cMA]={v:"VARIACIÓN",s:12};g[cME]={v:"",s:12};g[cDI]={v:"",s:12};g[cOB]={v:"",s:12};R.push(g);
+ const hr=R.length+1;const h=[{v:"TIPO",s:1},{v:"INSUMO",s:1},{v:"U.M",s:1}];PP.forEach(p=>h.push({v:p,s:1}));h.push({v:"KILOGRAMOS",s:1},{v:"PREMEZCLA",s:1},{v:"UNIDAD",s:1},{v:"TOTAL KG",s:1},{v:"REPORTE (KARDEX)",s:1},{v:"+",s:1},{v:"-",s:1},{v:"DIF",s:1},{v:"OBS",s:1});R.push(h);
+ const r0=R.length+1;
+ LL.forEach(x=>{const r=R.length+1,it=c.items[key(x)]||{},kg=esKg(x),t=tipoRep(x),ok=contado(c,x);const fila=[{v:t,s:0},{v:x[2],s:0},{v:kg?"KG":x[3],s:11}];
+  PP.forEach(p=>{const n=(it.r||[]).filter(z=>+z.p==p).reduce((a,z)=>a+(+z.n||0),0);fila.push({v:n||"",s:8})});
+  const kgs=r2((it.r||[]).filter(z=>+z.p==1).reduce((a,z)=>a+(+z.n||0),0)),pm=kg?premKg(c,x[2]):0,un=kg?"":(ok?it.c:"");
+  fila[cKG]={v:kgs||"",s:4};fila[cPM]={v:pm||"",s:4};fila[cUN]={v:un,s:8};
+  const tot=kg?cant(c,x):"";const fT=PP.map((p,i)=>`${L_(C0+i)}${r}*${L_(C0+i)}$${hr}`).join("+")+`+${L_(cKG)}${r}+${L_(cPM)}${r}`;
+  fila[cTO]=kg?{f:fT,v:tot,s:4}:{v:"",s:4};
+  const s=kard(c,x),X=kg?L_(cTO)+r:L_(cUN)+r,q=kg?tot:(+un||0),S=L_(cSI)+r;fila[cSI]={v:s==null?"":s,s:4};
+  const d=s==null?null:r2(q-s);
+  fila[cMA]={f:`IF(${S}="","",MAX(${X}-${S},0))`,v:d==null?"":Math.max(d,0),s:4};fila[cME]={f:`IF(${S}="","",MAX(${S}-${X},0))`,v:d==null?"":Math.max(-d,0),s:4};
+  fila[cDI]={f:`IF(${S}="","",${X}-${S})`,v:d==null?"":d,s:d>0?5:d<0?6:4};
+  fila[cOB]={v:[ok?"":"NO CONTADO",it.o||""].filter(Boolean).join(" · "),s:ok?0:14};R.push(fila)});
+ const rf=R.length,rt=rf+1;const T=[{v:"TOTAL INSUMOS (KG)",s:2},{v:"",s:2},{v:"",s:2}];for(let i=C0;i<NC;i++)T[i]={v:"",s:2};
+ const rng=col=>`${L_(col)}${r0}:${L_(col)}${rf}`,sumi=col=>({f:`SUMIF($A$${r0}:$A$${rf},"INSUMO",${rng(col)})`,s:9});
+ const tv=col=>LL.filter(x=>esKg(x)).reduce((a,x)=>{const q=cant(c,x),s=kard(c,x);if(col==cTO)return a+q;if(s==null)return a;const d=q-s;return a+(col==cSI?s:col==cMA?Math.max(d,0):col==cME?Math.max(-d,0):d)},0);
+ [cKG,cPM,cTO,cSI,cMA,cME,cDI].forEach(col=>{T[col]=Object.assign(sumi(col),{v:col==cKG?LL.filter(esKg).reduce((a,x)=>a+((c.items[key(x)]?.r||[]).filter(z=>+z.p==1).reduce((b,z)=>b+(+z.n||0),0)),0):col==cPM?LL.filter(esKg).reduce((a,x)=>a+premKg(c,x[2]),0):r2(tv(col))})});
+ R.push(T);R.push([]);R.push([{v:hayK?"REPORTE (KARDEX) = saldo del sistema. + sobrante · - faltante · DIF = contado - sistema.":"No se cargaron saldos del sistema: complete la columna REPORTE (KARDEX) y las diferencias se calculan solas.",s:13}]);
+ R.push([{v:"TOTAL KG = sacos x presentación + kilogramos sueltos + kg dentro de los sacos de premezcla.",s:13}]);
+ const m=["A1:"+L_(NC-1)+"1","A2:"+L_(NC-1)+"2",`${L_(C0)}${hr-1}:${L_(C0+np-1)}${hr-1}`,`${L_(cKG)}${hr-1}:${L_(cUN)}${hr-1}`,`${L_(cTO)}${hr-1}:${L_(cSI)}${hr-1}`,`${L_(cMA)}${hr-1}:${L_(cDI)}${hr-1}`];
+ const w=[16,34,7,...PP.map(()=>7),13,13,9,13,13,11,11,12,22];
+ return hoja(R,{w,m,frz:hr,h:Object.assign(cab.h,{[hr-1]:28})})}
+function hojaDetalle(c){const R=cabecera(c,"DETALLE DEL CONTEO - RUMAS DE SACOS",6).rows;R.push([{v:"INSUMO",s:1},{v:"PRESENTACIÓN",s:1},{v:"SACOS / KG",s:1},{v:"KG",s:1}]);const hr=R.length;
+ lista(c).filter(esKg).forEach(x=>{const it=c.items[key(x)];if(!it||!it.r||!it.r.length)return;const r1=R.length+1;
+  it.r.forEach(z=>{const r=R.length+1;R.push([{v:x[2]},{v:z.p==1?"KG SUELTOS":(z.p==190?"CILINDRO 190 KG":"SACO "+z.p+" KG"),s:11},{v:+z.n||0,s:z.p==1?4:8},{f:`C${r}*${z.p}`,v:r2((+z.n||0)*z.p),s:4}])});
+  const r2_=R.length;R.push([{v:"TOTAL "+x[2],s:2},{v:"",s:2},{v:"",s:2},{f:`SUM(D${r1}:D${r2_})`,v:kgRumas(it),s:9}])});
+ return hoja(R,{w:[38,18,12,13],frz:hr,m:["A1:D1","A2:D2"]})}
+function hojaPrem(c){const sac=lista(c).filter(x=>tipoRep(x)=="PREMEZCLA"&&(c.items[key(x)]?.c||0)>0);if(!sac.length)return null;
+ const mic=[...new Set(sac.flatMap(x=>Object.keys(PREM[nomU(x[2])]||PREM[x[2]]||{})))];
+ const R=cabecera(c,"KG DE INSUMOS DENTRO DE LOS SACOS DE PREMEZCLA",mic.length+2).rows;R.push([{v:"PREMEZCLA",s:1},{v:"SACOS",s:1},...mic.map(n=>({v:n,s:1}))]);const hr=R.length;const r0=hr+1;
+ sac.forEach(x=>{const n=c.items[key(x)].c,comp=PREM[nomU(x[2])]||PREM[x[2]]||{};R.push([{v:x[2]},{v:n,s:8},...mic.map(m=>({v:comp[m]?r2(n*comp[m]):"",s:4}))])});
+ const rf=R.length;R.push([{v:"TOTAL",s:2},{v:"",s:2},...mic.map((m,i)=>({f:`SUM(${colL(i+2)}${r0}:${colL(i+2)}${rf})`,v:r2(sac.reduce((a,x)=>a+c.items[key(x)].c*((PREM[nomU(x[2])]||PREM[x[2]]||{})[m]||0),0)),s:9}))]);
+ R.push([]);R.push([{v:"Kg por saco según la fórmula de cada premezcla (hoja PREMEZCLA del reporte del molino).",s:13}]);
+ return hoja(R,{w:[30,8,...mic.map(()=>12)],frz:hr,h:{[hr-1]:40},m:["A1:"+colL(mic.length+1)+"1","A2:"+colL(mic.length+1)+"2"]})}
+function hojaGeneral(c){const san=c.tipo=="SANITARIO",hue=c.tipo=="HUEVOS";const R=cabecera(c,"REPORTE DE INVENTARIO - "+RTIT[c.tipo],8).rows;
+ const H=["CÓDIGO","PRODUCTO","GRUPO","U.M","CANTIDAD"].concat(san?["LOTE","VENCIMIENTO"]:[]).concat(hue?["HUEVOS (UNID.)"]:[]).concat(["OBS"]);R.push(H.map(v=>({v,s:1})));const hr=R.length,r0=hr+1;
+ const L=lista(c).filter(x=>contado(c,x)).sort((a,b)=>String(a[4]).localeCompare(String(b[4])));
+ L.forEach(x=>{const it=c.items[key(x)],r=R.length+1;const f=[{v:x[1]||"",s:11},{v:x[2]},{v:x[4]||""},{v:x[3],s:11},{v:it.c,s:Number.isInteger(+it.c)?8:4}];
+  if(san)f.push({v:it.l||""},{v:it.v?fdm(it.v):"",s:11});
+  if(hue){const hv=x[3]=="JABAS"?it.c*360:(["BANDEJAS VACÍAS","JABAS VACÍAS"].includes(x[2])?0:it.c);f.push({f:x[3]=="JABAS"?`E${r}*360`:(hv?`E${r}`:"0"),v:hv,s:8})}
+  f.push({v:it.o||""});R.push(f)});
+ if(hue){const rf=R.length;R.push([{v:"",s:2},{v:"TOTAL HUEVOS",s:2},{v:"",s:2},{v:"",s:2},{v:"",s:2},{f:`SUM(F${r0}:F${rf})`,v:huevosTot(c),s:9},{v:"(jaba = 360 huevos)",s:2}])}
+ R.push([]);R.push([{v:L.length+" productos contados.",s:13}]);
+ return hoja(R,{w:[10,44,16,8,11].concat(san?[14,13]:[]).concat(hue?[15]:[]).concat([28]),frz:hr,m:["A1:"+colL(H.length-1)+"1","A2:"+colL(H.length-1)+"2"]})}
+function hojaPlana(C){const H=["ID_CONTEO","FECHA","HORA","CATEGORIA","UBICACION","RESPONSABLE","CODIGO","PRODUCTO","UNIDAD","CANTIDAD","LOTE","VENCIMIENTO","OBS"];const R=[H.map(v=>({v,s:1}))];
+ C.forEach(c=>filas(c).forEach(f=>R.push(f.map((v,i)=>({v,s:i==9?4:0})))));return hoja(R,{w:[20,11,6,18,20,18,10,40,9,11,12,12,25],frz:1})}
+function nomHoja(n,usados){n=n.replace(/[\\\/\?\*\[\]:]/g," ").slice(0,31);let s=n,i=2;while(usados.has(s)){s=(n.slice(0,27)+" ("+i+")");i++}usados.add(s);return s}
+async function exportar(ids){const C=conteos.filter(c=>ids.includes(c.id));const sh=[],us=new Set();
+ C.forEach(c=>{const sf=C.filter(z=>z.tipo==c.tipo).length>1?" "+fdm(c.fecha).slice(0,5).replace("/","-"):"";
+  if(c.tipo=="INSUMO"){sh.push([nomHoja("REPORTE MOLINO"+sf,us),hojaMolino(c)]);if(lista(c).some(x=>esKg(x)&&(c.items[key(x)]?.r||[]).length))sh.push([nomHoja("DETALLE RUMAS"+sf,us),hojaDetalle(c)]);const p=hojaPrem(c);if(p)sh.push([nomHoja("PREMEZCLA"+sf,us),p])}
+  else if(c.tipo=="GALLINAS")sh.push([nomHoja("GALLINAS"+(c.lote?" "+c.lote:"")+sf,us),hojaGallinas(c)]);
+  else sh.push([nomHoja("REPORTE "+(c.tipo=="SANITARIO"?"SANITARIO":"HUEVOS")+sf,us),hojaGeneral(c)])});
+ sh.push([nomHoja("INVENTARIO",us),hojaPlana(C)]);
+ bajar(libro(sh),nombre(C,"xlsx"),C)}
+function nombre(C,ext){const c=C[0];return "INVENTARIO "+(C.length>1?"VARIOS":RTIT[c.tipo]+(c.tipo=="GALLINAS"&&c.lote?" "+c.lote:""))+" "+fdm(c.fecha).replace(/\//g,"-")+"."+ext}
+async function bajar(blob,nom,C){const file=new File([blob],nom,{type:blob.type});
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:nom,text:"Inventario - Aplicativo Granja"});marcar(C);return}}catch(e){if(e.name=="AbortError")return}
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nom;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);marcar(C)}
+function marcar(C){C.forEach(c=>c.exportado=true);guardar();toast("Reporte listo: páselo a la PC o compártalo")}
+function catalogoV(){$("#tit").innerHTML='Catálogo<small>Productos por categoría</small>';
+ let h='<div class="card">';for(const k in CATS)h+=`<div>${CATS[k].ic} ${CATS[k].n}: <b>${catalogo.filter(x=>x[0]==k).length}</b> productos</div>`;
+ h+=`<p style="font-size:13px;color:var(--g)">Para actualizar la lista con los productos del sistema: en el SISTEMA AVÍCOLA, ventana <b>Inventario físico</b> → <b>Exportar catálogo para el celular</b>, y cargue aquí ese archivo.</p>
+ <label>Archivo de catálogo (Excel)</label><input type="file" accept=".xlsx,.xls" onchange="cargarCat(this.files[0])">
+ <button class="btn gr" onclick="if(confirm('¿Volver al catálogo original?')){catalogo=CAT0;LS.s('catalogo',null);toast('Catálogo original');ir('inicio')}">Restaurar catálogo original</button></div>
+ <div class="card"><b>🌽 Fórmula de las premezclas</b><p style="font-size:13px;color:var(--g);margin:6px 0">Kg de cada insumo que lleva 1 saco de premezcla. Se usa para sumar esos kg al TOTAL KG del insumo. Para cambiarla, cargue el Excel del reporte del molino (hoja PREMEZCLA).</p>
+ <table><tr><th>Premezcla</th><th class="nm">Insumos</th></tr>${Object.keys(PREM).map(p=>`<tr><td>${esc(p)}</td><td class="nm">${Object.keys(PREM[p]).length}</td></tr>`).join("")}</table>
+ <label>Excel con hoja PREMEZCLA</label><input type="file" accept=".xlsx,.xls,.xlsm" onchange="cargarPrem(this.files[0])"></div>`;app.innerHTML=h}
+function cargarCat(f){if(!f)return;if(typeof XLSX=="undefined"){toast("Necesita conexión a internet");return}
+ const r=new FileReader();r.onload=e=>{try{const wb=XLSX.read(e.target.result,{type:"array"}),ws=wb.Sheets["CATALOGO"]||wb.Sheets[wb.SheetNames[0]];
+ const a=XLSX.utils.sheet_to_json(ws,{header:1}).slice(1).filter(r=>r[0]&&r[2]).map(r=>[String(r[0]).toUpperCase().trim(),String(r[1]??"").trim(),String(r[2]).trim(),String(r[3]??"UND").trim(),String(r[4]??"").trim()]).filter(r=>CATS[r[0]]);
+ if(!a.length){toast("El archivo no tiene la hoja CATALOGO");return}catalogo=a;LS.s("catalogo",a);toast(a.length+" productos cargados");ir("inicio")}catch(err){toast("No se pudo leer el archivo")}};r.readAsArrayBuffer(f)}
+function cargarPrem(f){if(!f)return;if(typeof XLSX=="undefined"){toast("Necesita conexión a internet");return}
+ const r=new FileReader();r.onload=e=>{try{const wb=XLSX.read(e.target.result,{type:"array"});const sn=wb.SheetNames.find(n=>/PREMEZCLA/i.test(n));if(!sn){toast("No hay hoja PREMEZCLA");return}
+  const a=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true});const hi=a.findIndex(r=>r&&nomU(r[0])=="TIPO");if(hi<0){toast("No encontré la fila TIPO en la hoja PREMEZCLA");return}
+  const H=a[hi].map(nomU);const P={};for(let i=hi+1;i<a.length;i++){const n=nomU((a[i]||[])[0]);if(!n||!/\(PREM\)/.test(n))continue;if(P[n])break;const o={};H.forEach((h,j)=>{const v=(a[i]||[])[j];if(j>1&&h&&typeof v=="number"&&v)o[h]=v});if(Object.keys(o).length)P[n]=o}
+  if(!Object.keys(P).length){toast("No se encontraron fórmulas");return}LS.s("prem",P);toast(Object.keys(P).length+" fórmulas de premezcla cargadas");setTimeout(()=>location.reload(),900)}catch(err){toast("No se pudo leer el archivo")}};r.readAsArrayBuffer(f)}
+ir("inicio");
+</script></body></html>
