@@ -602,6 +602,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
  <div class="fechabar">📅 <span id="lFechaTxt"></span><input type="date" id="lFecha" aria-label="Fecha"></div>
  <div class="card"><h2>🐣 Levante — registro diario</h2><div class="pres" id="lResumen"></div>
   <button class="btn ok w" id="lXlsx" style="margin-top:12px">⬇ Excel del día</button>
+  <button class="btn w" id="lGraf" style="margin-top:10px" onclick="irA('lgr')">📈 Ver gráficos (peso, uniformidad, CV, alimento y agua)</button>
   <button class="btn w adm" id="lImp" style="margin-top:10px">📥 Importar hoja de levante (Excel)</button><input type="file" id="lImpF" accept=".xlsx,.xlsm" class="hidden">
   <button class="btn danger w admdel" id="lDelDia" style="margin-top:10px">🗑 Eliminar el registro de esta fecha</button></div>
  <div id="lSeed"></div><div class="hint" style="margin:0 4px 8px;font-size:16px">Toca un galpón para registrar mortalidad, alimento y agua.</div>
@@ -651,6 +652,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
  <div id="saVista"></div>
  <div class="row" style="margin:10px 0"><button class="btn sm" id="saAct">🔄 Traer de otros celulares</button></div>
 </section>
+<section id="t-lgr" class="hidden"><div id="lgrBox"></div></section>
 <section id="t-vac" class="hidden"><div id="vacBox"></div></section>
 <section id="t-hid" class="hidden"><div id="hidBox"></div></section>
 <section id="t-agl" class="hidden"><div id="aglBox"></div></section>
@@ -909,11 +911,11 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <div class="pgrid"><label>Lectura inicial<input data-k="hini" inputmode="decimal"></label><label>Lectura final<input data-k="hfin" inputmode="decimal"></label></div>
   <div id="leGW"></div>
   <details style="margin-top:14px"><summary class="psec" style="display:list-item;margin:0;cursor:pointer">⚖️ Peso, uniformidad y observaciones</summary>
-   <div class="pgrid" style="margin-top:8px"><label>Peso promedio (g)<input data-k="peso" inputmode="decimal"></label><label>Uniformidad (%)<input data-k="unif" inputmode="decimal"></label>
+   <div class="pgrid" style="margin-top:8px"><label class="soloAdm">Peso promedio (g)<input data-k="peso" inputmode="decimal"></label><label class="soloAdm">Uniformidad (%)<input data-k="unif" inputmode="decimal"></label>
    <label style="grid-column:1/-1">Observaciones<input data-k="obs" placeholder="vacunación, cambio de alimento, traslado…"></label></div>
    <div id="leGP"></div>
   </details>
-  <details style="margin-top:10px"><summary class="psec" style="display:list-item;margin:0;cursor:pointer">✏️ Corregir saldo o edad</summary>
+  <details class="soloAdm" style="margin-top:10px"><summary class="psec" style="display:list-item;margin:0;cursor:pointer">✏️ Corregir saldo o edad <small style="font-weight:600;color:var(--mu)">(solo administrador)</small></summary>
    <div class="pgrid" style="margin-top:8px"><label>Saldo inicial<input data-k="saldo" inputmode="decimal"></label><label>Edad (sem)<input data-k="edad" inputmode="decimal"></label></div>
    <div class="hint">El saldo se calcula solo con el saldo final del día anterior. Cámbialo solo si hubo un ajuste (traslado, conteo).</div>
   </details>
@@ -2028,15 +2030,15 @@ function borrarRegs(l){regs=regs.filter(r=>!l.includes(r));saveRegs();l.forEach(
 function borrarProd(f,g){if(prod[f]&&prod[f].g&&prod[f].g[g]){delete prod[f].g[g];saveProd();encolar({op:'proddel',clave:f+'|'+g});return 1}return 0}
 function borrarLev(f,g){if(lev[f]&&lev[f].g&&lev[f].g[g]){delete lev[f].g[g];saveLev();encolar({op:'levdel',clave:f+'|'+g});return 1}return 0}
 function puedeBorrar(){return isAdmin()||!!(cur&&cur.borrar)}
-function admVis(){document.querySelectorAll('.adm').forEach(b=>b.classList.toggle('hidden',!isAdmin()));document.querySelectorAll('.admdel').forEach(b=>b.classList.toggle('hidden',!puedeBorrar()))}
+function admVis(){document.querySelectorAll('.adm').forEach(b=>b.classList.toggle('hidden',!isAdmin()));document.querySelectorAll('.admdel').forEach(b=>b.classList.toggle('hidden',!puedeBorrar()));document.querySelectorAll('.soloAdm').forEach(b=>b.classList.toggle('hidden',!isAdmin()))}
 
 /* ---------- GRANJAS, MÓDULOS, ACCESOS E INICIO ---------- */
-const TABS=['ini','gra','reg','prd','ali','ruta','luz','asi','insp','agua','san','lev','trab','pes','his','rep','aju','vac','hid','agl','roe'];
+const TABS=['ini','gra','reg','prd','ali','ruta','luz','asi','insp','agua','san','lev','trab','pes','his','rep','aju','vac','hid','agl','roe','lgr'];
 const GRANJAS={
  prod:{n:'Granja de Producción',i:'🥚',d:'Mortalidad, parte diario, pesaje y reportes',
   mods:[{k:'prod',t:'prd',i:'📝',n:'Parte diario',d:'Producción, alimento y fotos del parte',nav:1},{k:'mort',t:'reg',i:'🎤',n:'Mortalidad',d:'Casuística por voz',nav:1},{k:'pesP',t:'pes',i:'⚖️',n:'Pesaje',d:'Tanque · Medio · Fondo',nav:1},{k:'prod',t:'ruta',i:'🌾',n:'Alimento por cuadro',d:'Cuánto echar en cada cuadro'},{k:'prod',t:'ali',i:'✏️',n:'Aves por cuadro',d:'',hide:1},{k:'luz',t:'luz',i:'💡',n:'Luces de galpones',d:'Recorrido de prender y apagar',nav:1},{k:'asi',t:'asi',i:'👷',n:'Asistencia y labores',d:'Quién llegó y qué hará cada galponero'},{k:'agua',t:'agua',i:'💧',n:'Tratamiento de agua',d:'Foto de la dosificación · registro diario'},{k:'san',t:'san',i:'💉',n:'Sanidad',d:'Aplicaciones, dosis y costos'},{k:'insp',t:'insp',i:'📋',n:'Inspección de actividades',d:'Foto con marca de agua · envío por WhatsApp'},{k:'trabP',t:'trab',i:'🛠',n:'Trabajos en curso',d:'Observaciones pendientes por jaula'},{k:'roeP',t:'roe',i:'🪤',n:'Control de plagas',d:'Roedores, moscas, larvas · con foto de evidencia'},{k:'mort',t:'his',i:'📋',n:'Historial',d:'Mortalidad registrada'},{k:'rep',t:'rep',i:'📊',n:'Reportes',d:'Excel y sistema'}]},
  lev:{n:'Granja de Levante',i:'🐣',d:'Alimento, agua, mortalidad y pesaje de pollitas',
-  mods:[{k:'lev',t:'lev',i:'📝',n:'Registro diario',d:'Alimento, agua y mortalidad',nav:1},{k:'pesL',t:'pes',i:'⚖️',n:'Pesaje',d:'Pollitas · zonas A a H',nav:1},{k:'trab',t:'trab',i:'🛠',n:'Trabajos en curso',d:'Observaciones pendientes por jaula',nav:1},{k:'inspL',t:'insp',i:'📋',n:'Inspección de actividades',d:'Foto con marca de agua · envío por WhatsApp'},{k:'vacL',t:'vac',i:'💉',n:'Vacunación',d:'Programa por fecha de recepción · avisos · salidas de almacén'},{k:'sanL',t:'san',i:'💊',n:'Sanidad',d:'Aplicaciones, dosis y costos'},{k:'hidL',t:'hid',i:'🚰',n:'Hidrómetro',d:'Lectura diaria y consumo de agua'},{k:'aguaL',t:'agl',i:'💧',n:'Tratamiento de agua',d:'Cloro y acidificante'},{k:'roeL',t:'roe',i:'🪤',n:'Control de plagas',d:'Roedores, moscas, larvas · con foto de evidencia'},{k:'rep',t:'rep',i:'📊',n:'Reportes',d:'Excel y sistema'}]}};
+  mods:[{k:'lev',t:'lev',i:'📝',n:'Registro diario',d:'Alimento, agua y mortalidad',nav:1},{k:'lev',t:'lgr',i:'📈',n:'Gráficos',d:'Peso, uniformidad, CV, alimento y agua por semana'},{k:'pesL',t:'pes',i:'⚖️',n:'Pesaje',d:'Pollitas · zonas A a H',nav:1},{k:'trab',t:'trab',i:'🛠',n:'Trabajos en curso',d:'Observaciones pendientes por jaula',nav:1},{k:'inspL',t:'insp',i:'📋',n:'Inspección de actividades',d:'Foto con marca de agua · envío por WhatsApp'},{k:'vacL',t:'vac',i:'💉',n:'Vacunación',d:'Programa por fecha de recepción · avisos · salidas de almacén'},{k:'sanL',t:'san',i:'💊',n:'Sanidad',d:'Aplicaciones, dosis y costos'},{k:'hidL',t:'hid',i:'🚰',n:'Hidrómetro',d:'Lectura diaria y consumo de agua'},{k:'aguaL',t:'agl',i:'💧',n:'Tratamiento de agua',d:'Cloro y acidificante'},{k:'roeL',t:'roe',i:'🪤',n:'Control de plagas',d:'Roedores, moscas, larvas · con foto de evidencia'},{k:'rep',t:'rep',i:'📊',n:'Reportes',d:'Excel y sistema'}]}};
 const MODS=[{k:'prod',g:'prod',i:'📝',n:'Producción · Parte diario'},{k:'mort',g:'prod',i:'🎤',n:'Producción · Mortalidad'},{k:'pesP',g:'prod',i:'⚖️',n:'Producción · Pesaje'},{k:'luz',g:'prod',i:'💡',n:'Producción · Luces de galpones'},{k:'asi',g:'prod',i:'👷',n:'Producción · Asistencia y recorrido de labores'},{k:'lab',g:'prod',i:'🎙',n:'Producción · Designar labores (encargado)'},{k:'insp',g:'prod',i:'📋',n:'Producción · Inspección de actividades'},{k:'agua',g:'prod',i:'💧',n:'Producción · Tratamiento de agua'},{k:'san',g:'prod',i:'💉',n:'Producción · Sanidad'},{k:'trabP',g:'prod',i:'🛠',n:'Producción · Trabajos en curso'},{k:'roeP',g:'prod',i:'🪤',n:'Producción · Control de plagas'},{k:'lev',g:'lev',i:'📝',n:'Levante · Registro diario'},{k:'pesL',g:'lev',i:'⚖️',n:'Levante · Pesaje'},{k:'trab',g:'lev',i:'🛠',n:'Levante · Trabajos en curso'},{k:'inspL',g:'lev',i:'📋',n:'Levante · Inspección de actividades'},{k:'sanL',g:'lev',i:'💊',n:'Levante · Sanidad'},{k:'vacL',g:'lev',i:'💉',n:'Levante · Vacunación'},{k:'hidL',g:'lev',i:'🚰',n:'Levante · Hidrómetro'},{k:'aguaL',g:'lev',i:'💧',n:'Levante · Tratamiento de agua'},{k:'roeL',g:'lev',i:'🪤',n:'Levante · Control de plagas'},{k:'rep',g:'',i:'📊',n:'Reportes y exportación'},{k:'inv',g:'',i:'📦',n:'Inventario (sanitario, molino, huevos)'}];
 let granja=load('granja','');
 function accesoU(u,k){if(!u)return false;if(u.rol==='admin')return true;
@@ -2054,7 +2056,7 @@ function irA(t){
  renderNav(t);admVis();
  const G=granja&&t!=='ini'&&t!=='aju'?GRANJAS[granja]:null;
  $('hdrSub').textContent=G?G.i+' '+G.n:'';$('hdrSub').style.display=G?'block':'none';
- ({ini:renderIni,gra:renderGra,reg:renderReg,prd:renderPrd,ali:renderAli,ruta:renderRuta,lev:renderLev,luz:()=>{lzAbrirV7()},asi:()=>{renderAsi();asBajar(false)},insp:()=>{renderInsp();inBajar(false)},agua:()=>{renderAgua();agBajar(false)},san:()=>{saC=null;renderSan();saBajar(false)},trab:()=>{renderTrab();tbBajar(true)},pes:renderPes,vac:()=>{renderVac();recBajar(['vacl','vac'],()=>{if(!$('t-vac').classList.contains('hidden'))renderVac()})},hid:()=>{renderHid();recBajar(['hid'],()=>{if(!$('t-hid').classList.contains('hidden'))renderHid()})},agl:()=>{renderAgl();recBajar(['agl','vacl','vac'],()=>{if(!$('t-agl').classList.contains('hidden'))renderAgl()})},roe:()=>{renderRoe();recBajar(['roep','roe','roem','plpr'],()=>{if(!$('t-roe').classList.contains('hidden'))renderRoe()})},his:renderHis,rep:renderRep,aju:renderAju}[t]||(()=>{}))();
+ ({ini:renderIni,gra:renderGra,reg:renderReg,prd:renderPrd,ali:renderAli,ruta:renderRuta,lev:renderLev,luz:()=>{lzAbrirV7()},asi:()=>{renderAsi();asBajar(false)},insp:()=>{renderInsp();inBajar(false)},agua:()=>{renderAgua();agBajar(false)},san:()=>{saC=null;renderSan();saBajar(false)},trab:()=>{renderTrab();tbBajar(true)},pes:renderPes,lgr:renderLgr,vac:()=>{renderVac();recBajar(['vacl','vac'],()=>{if(!$('t-vac').classList.contains('hidden'))renderVac()})},hid:()=>{renderHid();recBajar(['hid'],()=>{if(!$('t-hid').classList.contains('hidden'))renderHid()})},agl:()=>{renderAgl();recBajar(['agl','vacl','vac'],()=>{if(!$('t-agl').classList.contains('hidden'))renderAgl()})},roe:()=>{renderRoe();recBajar(['roep','roe','roem','plpr'],()=>{if(!$('t-roe').classList.contains('hidden'))renderRoe()})},his:renderHis,rep:renderRep,aju:renderAju}[t]||(()=>{}))();
  window.scrollTo(0,0);
 }
 function renderNav(t){
@@ -2584,6 +2586,73 @@ async function roeVerRecorrido(r){const m=roeMapa(r.gr),col={};Object.keys(r.st|
  if($('rvDel'))$('rvDel').onclick=()=>{$('modal').classList.add('hidden');confirmarBorrado('Eliminar recorrido','Se eliminará el recorrido del '+fmtF(r.f)+' con sus fotos.',()=>{r.del=1;roeGuardarR(r);renderRoe();toast('Eliminado')})};
  document.querySelectorAll('.rvTh').forEach(async t=>{const mid=t.dataset.mid;if(!mid)return;const o=await tbMedGet(mid);if(o&&o.blob){const u=URL.createObjectURL(o.blob);t.style.backgroundImage=`url(${u})`;t.onclick=()=>{const w=window.open();if(w){w.document.write('<img src="'+u+'" style="width:100%">')}}}else t.textContent='sin foto aún'})}
 
+
+/* ---------------- GRÁFICOS DE LEVANTE (peso, alimento y agua por semana) ---------------- */
+const LG_COL=['#1b7a3e','#1565c0','#ef8f00','#6a1b9a','#00838f','#5d4037'];const LG_STD='#d32f2f';
+let lgLote='',lgVer='peso';
+function lgNac(lote){const x=(cfg.lgal||[]).find(y=>y.lote===lote&&y.nac);if(x)return x.nac;try{if(LEV_SEED.lote===lote)return LEV_SEED.nac}catch(e){}const fs=Object.keys(lev).filter(f=>Object.values(lev[f].g||{}).some(r=>r.lote===lote)).sort();return fs[0]||hoy()}
+function lgLotes(){const s=new Set();Object.values(lev).forEach(d=>Object.values(d.g||{}).forEach(r=>{if(r.lote)s.add(r.lote)}));(cfg.lgal||[]).forEach(x=>x.lote&&s.add(x.lote));return[...s].sort().reverse()}
+function lgDatos(lote){const nac=lgNac(lote),G={};
+ Object.keys(lev).sort().forEach(f=>Object.entries(lev[f].g||{}).forEach(([g,r])=>{if((r.lote||lgcfg(+g).lote)!==lote)return;const w=semNac(nac,f);let o=null;try{o=lcalc(f,+g)}catch(e){return}
+  const A=((G[g]=G[g]||{})[w]=G[g][w]||{kg:0,av:0,ag:0,avA:0,peso:null,pf:'',unif:null,cv:null});const nt=o.neto||o.saldo||0;
+  if(o.kg>0&&nt){A.kg+=o.kg;A.av+=nt}if(o.agua>0&&nt){A.ag+=o.agua;A.avA+=nt}
+  if(pnum(r.peso)!=null){const wp=pnum(r.semP)??w,P=(G[g][wp]=G[g][wp]||{kg:0,av:0,ag:0,avA:0,peso:null,pf:'',unif:null,cv:null});if(f>=P.pf){P.peso=pnum(r.peso);P.pf=f;P.unif=pnum(r.unif);P.cv=pnum(r.cv)}}}));
+ (typeof pes!=='undefined'?pes:[]).filter(p=>p.tipo==='lev'&&(p.lote===lote||lgcfg(+p.galpon).lote===lote)).forEach(p=>{const s=statsPes(p);if(!s||!s.n)return;const g=String(p.galpon),w=semNac(nac,p.fecha);
+  const A=((G[g]=G[g]||{})[w]=G[g][w]||{kg:0,av:0,ag:0,avA:0,peso:null,pf:'',unif:null,cv:null});if(p.fecha>=A.pf){A.peso=+(s.prom*1000).toFixed(1);A.pf=p.fecha;A.unif=s.unif!=null?+s.unif.toFixed(1):null;A.cv=s.cv!=null?+s.cv.toFixed(1):null}});
+ return{nac,G}}
+function lgSerie(G,g,k){return Object.keys(G[g]||{}).map(Number).sort((a,b)=>a-b).map(w=>{const A=G[g][w];const y=k==='peso'?A.peso:k==='unif'?A.unif:k==='cv'?A.cv:k==='ali'?(A.av?A.kg*1000/A.av:null):(A.avA?A.ag*1000/A.avA:null);return y==null?null:[w,+y.toFixed(1)]}).filter(Boolean)}
+function lgStd(k,w){if(k==='unif')return[80,100,80];if(k==='cv')return[0,10,10];const s=stdLev(w);if(!s)return null;return k==='peso'?[s.p[0],s.p[1],(s.p[0]+s.p[1])/2]:k==='ali'?[s.c[0],s.c[1],s.c[2]]:[s.w[0],s.w[1],s.w[2]]}
+function lgSvg(series,k){const W=360,H=250,L=44,Rr=10,T=12,B=34;const all=series.flatMap(s=>s.pts);if(!all.length)return'<div class="hint" style="padding:20px;text-align:center">Aún no hay datos para este gráfico.</div>';
+ const x0=Math.max(1,Math.min(...all.map(p=>p[0]))),x1=Math.max(x0+1,...all.map(p=>p[0]));const st=[];for(let w=x0;w<=x1;w++){const v=lgStd(k,w);if(v)st.push([w,v])}
+ const ys=all.map(p=>p[1]).concat(st.flatMap(s=>[s[1][0],s[1][1]]));let y1=Math.max(...ys)*1.06,y0=Math.min(0,Math.min(...ys));const step=[5,10,20,25,50,100,200,250,500][[5,10,20,25,50,100,200,250,500].findIndex(s=>(y1-y0)/s<=6)]||1000;y1=Math.ceil(y1/step)*step;
+ const X=w=>L+(w-x0)/(x1-x0)*(W-L-Rr),Y=v=>T+(1-(v-y0)/(y1-y0))*(H-T-B);
+ let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block">`;
+ for(let v=y0;v<=y1+1e-9;v+=step)s+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e3e3e3"/><text x="${L-5}" y="${Y(v)+4}" text-anchor="end" font-size="10" fill="#666">${f1(v)}</text>`;
+ const dx=Math.max(1,Math.ceil((x1-x0)/10));for(let w=x0;w<=x1;w+=dx)s+=`<text x="${X(w)}" y="${H-B+14}" text-anchor="middle" font-size="10" fill="#666">${w}</text>`;
+ s+=`<text x="${(L+W-Rr)/2}" y="${H-4}" text-anchor="middle" font-size="11" fill="#444" font-weight="700">Semana de edad</text>`;
+ if(st.length>1){s+=`<path d="M${st.map(p=>X(p[0])+','+Y(p[1][1])).join(' L')} L${st.slice().reverse().map(p=>X(p[0])+','+Y(p[1][0])).join(' L')} Z" fill="#fde3e3" opacity=".75"/>`;s+=`<polyline points="${st.map(p=>X(p[0])+','+Y(p[1][2])).join(' ')}" fill="none" stroke="${LG_STD}" stroke-width="2.2" stroke-dasharray="6 4"/>`;if(k==='peso'||k==='ali'||k==='agua')s+=`<polyline points="${st.map(p=>X(p[0])+','+Y(p[1][0])).join(' ')}" fill="none" stroke="${LG_STD}" stroke-width="1" opacity=".6"/><polyline points="${st.map(p=>X(p[0])+','+Y(p[1][1])).join(' ')}" fill="none" stroke="${LG_STD}" stroke-width="1" opacity=".6"/>`}
+ series.forEach((se,si)=>{if(se.pts.length>1)s+=`<polyline points="${se.pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="none" stroke="${se.c}" stroke-width="2.6" stroke-linejoin="round"/>`;
+  se.pts.forEach(p=>{s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="12" fill="transparent" data-s="${si}" data-w="${p[0]}" style="cursor:pointer"/><circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4.5" fill="${se.c}" stroke="#fff" stroke-width="1" data-s="${si}" data-w="${p[0]}" style="pointer-events:none"><title>${se.n} · sem ${p[0]}: ${f1(p[1])}</title></circle>`})});
+ return s+`<line x1="${L}" x2="${L}" y1="${T}" y2="${H-B}" stroke="#999"/><line x1="${L}" x2="${W-Rr}" y1="${H-B}" y2="${H-B}" stroke="#999"/></svg>`}
+let lgModo='gal',lgOcultos=new Set(),lgLotesSel=null;
+function lgAgregar(G){const W={};Object.values(G).forEach(gw=>Object.entries(gw).forEach(([w,A])=>{const T=W[w]=W[w]||{kg:0,av:0,ag:0,avA:0,ps:0,pn:0,us:0,un:0,cs:0,cn:0};T.kg+=A.kg;T.av+=A.av;T.ag+=A.ag;T.avA+=A.avA;
+  if(A.peso!=null){const k=A.av||1;T.ps+=A.peso*k;T.pn+=k;if(A.unif!=null){T.us+=A.unif*k;T.un+=k}if(A.cv!=null){T.cs+=A.cv*k;T.cn+=k}}}));
+ const o={};Object.entries(W).forEach(([w,T])=>{o[w]={kg:T.kg,av:T.av,ag:T.ag,avA:T.avA,peso:T.pn?+(T.ps/T.pn).toFixed(1):null,unif:T.un?+(T.us/T.un).toFixed(1):null,cv:T.cn?+(T.cs/T.cn).toFixed(1):null}});return o}
+function renderLgr(){const LS=lgLotes();if(!lgLote||!LS.includes(lgLote))lgLote=LS[0]||'';const box=$('lgrBox');
+ if(!lgLote){box.innerHTML='<div class="card hint">Aún no hay datos de levante para graficar.</div>';return}
+ if(!lgLotesSel)lgLotesSel=new Set(LS.slice(0,2));[...lgLotesSel].forEach(l=>{if(!LS.includes(l))lgLotesSel.delete(l)});if(!lgLotesSel.size)lgLotesSel.add(lgLote);
+ const K={peso:['⚖️ Peso corporal','g'],unif:['📊 Uniformidad','%'],cv:['📉 Coeficiente de variación (CV)','%'],ali:['🌽 Consumo de alimento','g/ave/día'],agua:['💧 Consumo de agua','ml/ave/día']}[lgVer];const SL={unif:'Meta: mínimo 80%',cv:'Meta: máximo 10%'}[lgVer]||'Estándar Hy-Line (rango)';
+ let series=[],todos=[],D=null,tabla={};
+ if(lgModo==='gal'){D=lgDatos(lgLote);const gs=Object.keys(D.G).sort((a,b)=>a-b);
+  todos=gs.map((g,i)=>({id:g,n:'Galpón '+g,c:LG_COL[i%LG_COL.length],pts:lgSerie(D.G,g,lgVer),A:D.G[g]})).filter(s=>s.pts.length);series=todos.filter(s=>!lgOcultos.has(s.id))}
+ else{todos=LS.map((l,i)=>{const d=lgDatos(l),A=lgAgregar(d.G);return{id:l,n:'Lote '+l,c:LG_COL[i%LG_COL.length],pts:lgSerie({x:A},'x',lgVer),A,nac:d.nac}}).filter(s=>s.pts.length);series=todos.filter(s=>lgLotesSel.has(s.id))}
+ const sem=[...new Set(series.flatMap(s=>s.pts.map(p=>p[0])))].sort((a,b)=>a-b);
+ const sel=lgModo==='gal'?`${lvChips('lgL',LS.map(l=>[l,'Lote '+l]),[lgLote])}<div class="hint" style="margin-top:8px">Galpones a mostrar (toca para ocultar o mostrar):</div><div class="chips" id="lgG">${todos.map(s=>`<button data-v="${s.id}" class="${lgOcultos.has(s.id)?'':'on'}" style="border-color:${s.c}"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${s.c};margin-right:4px;vertical-align:middle"></span>${s.n}</button>`).join('')}</div>`
+  :`<div class="hint" style="margin-top:8px">Lotes a comparar por semana de edad (marca uno o varios):</div><div class="chips" id="lgLs">${todos.map(s=>`<button data-v="${s.id}" class="${lgLotesSel.has(s.id)?'on':''}" style="border-color:${s.c}"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${s.c};margin-right:4px;vertical-align:middle"></span>${s.n}</button>`).join('')||'<span class="hint">Sin datos</span>'}</div>`;
+ box.innerHTML=`<div class="card"><h2 style="margin-top:0">📈 Gráficos de levante</h2>${lvTabs('lgM',[['gal','🏠 Por galpones'],['lote','🐣 Por lotes']],lgModo)}<div style="margin-top:8px">${sel}</div>
+  ${lgModo==='gal'?`<div class="hint" style="margin-top:6px">Recepción ${fmtF(D.nac)} · edad hoy: semana ${semNac(D.nac,hoy())}</div>`:''}${lvTabs('lgT',[['peso','⚖️ Peso'],['unif','📊 Unif.'],['cv','📉 CV'],['ali','🌽 Alim.'],['agua','💧 Agua']],lgVer)}</div>
+  <div class="card"><b style="font-size:17px">${K[0]}</b> <span class="hint">(${K[1]}, promedio de cada semana)</span><div id="lgSvgBox">${lgSvg(series,lgVer)}</div>
+   <div id="lgInfo" class="hint" style="min-height:22px;font-size:15px;font-weight:700;color:var(--tx);text-align:center">Toca un punto del gráfico para ver su valor.</div>
+   <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:13px;font-weight:700;margin-top:4px">${series.map(s=>`<span><span style="display:inline-block;width:18px;height:4px;background:${s.c};vertical-align:middle;border-radius:2px"></span> ${s.n}</span>`).join('')}<span><span style="display:inline-block;width:18px;height:0;border-top:3px dashed #d32f2f;vertical-align:middle"></span><span style="display:inline-block;width:14px;height:10px;background:#fde3e3;vertical-align:middle;margin-left:2px"></span> ${SL}</span></div>
+   ${lgVer==='agua'&&!series.length?'<div class="hint">Para ver el agua, registra el hidrómetro en el registro diario o en el módulo Hidrómetro.</div>':''}</div>
+  ${sem.length?`<div class="card" style="overflow-x:auto"><table style="width:100%;font-size:14px;border-collapse:collapse"><tr><th style="text-align:left;padding:4px">Sem</th>${series.map(s=>`<th style="color:${s.c};padding:4px">${s.n.replace('Galpón ','G').replace('Lote ','')}</th>`).join('')}<th style="padding:4px;color:#d32f2f">${lgVer==='unif'||lgVer==='cv'?'Meta':'Estándar'}</th></tr>
+   ${sem.slice().reverse().map(w=>{const sd=lgStd(lgVer,w);return`<tr style="border-top:1px solid var(--line)"><td style="padding:4px"><b>${w}</b></td>${series.map(s=>{const p=s.pts.find(z=>z[0]===w);if(!p)return'<td style="text-align:center">—</td>';const fuera=sd&&(p[1]<sd[0]||p[1]>sd[1]);const A=s.A[w];
+     return`<td style="text-align:center;font-weight:800;padding:4px;color:${fuera?'var(--no)':'var(--tx)'}">${f1(p[1])}${lgVer==='peso'&&A&&A.unif!=null?`<br><small style="font-weight:600;color:var(--mu)">U ${f1(A.unif)}%${A.cv!=null?' · CV '+f1(A.cv)+'%':''}</small>`:''}</td>`}).join('')}<td style="text-align:center;color:#d32f2f;font-weight:700">${!sd?'—':lgVer==='unif'?'≥ 80':lgVer==='cv'?'≤ 10':f1(sd[0])+'–'+f1(sd[1])}</td></tr>`}).join('')}</table>
+   <div class="hint">Valores en rojo: fuera del estándar o de la meta.</div>${lgModo==='gal'?'<button class="btn sm" id="lgX" style="margin-top:8px">⬇ Excel semanal del lote</button>':''}</div>`:''}`;
+ $('lgM').querySelectorAll('button').forEach(b=>b.onclick=()=>{lgModo=b.dataset.v;renderLgr()});
+ $('lgT').querySelectorAll('button').forEach(b=>b.onclick=()=>{lgVer=b.dataset.v;renderLgr()});
+ if($('lgL'))$('lgL').querySelectorAll('button').forEach(b=>b.onclick=()=>{lgLote=b.dataset.v;lgOcultos.clear();renderLgr()});
+ if($('lgG'))$('lgG').querySelectorAll('button').forEach(b=>b.onclick=()=>{const v=b.dataset.v;if(lgOcultos.has(v))lgOcultos.delete(v);else lgOcultos.add(v);renderLgr()});
+ if($('lgLs'))$('lgLs').querySelectorAll('button').forEach(b=>b.onclick=()=>{const v=b.dataset.v;if(lgLotesSel.has(v)){if(lgLotesSel.size>1)lgLotesSel.delete(v)}else lgLotesSel.add(v);renderLgr()});
+ $('lgSvgBox').querySelectorAll('circle[data-s]').forEach(c=>c.onclick=()=>{const s=series[+c.dataset.s],w=+c.dataset.w,p=s.pts.find(z=>z[0]===w),A=s.A[w],sd=lgStd(lgVer,w);
+  $('lgInfo').innerHTML=`<span style="color:${s.c}">●</span> ${s.n} · semana ${w}: <b>${f1(p[1])} ${K[1]}</b>${lgVer==='peso'&&A&&A.unif!=null?' · unif. '+f1(A.unif)+'%':''}${lgVer==='peso'&&A&&A.cv!=null?' · CV '+f1(A.cv)+'%':''}${sd?'<br><span style="font-weight:600;color:var(--mu)">'+(lgVer==='unif'?'Meta ≥ 80%':lgVer==='cv'?'Meta ≤ 10%':'Estándar '+f1(sd[0])+'–'+f1(sd[1]))+(p[1]<sd[0]?' · <b style="color:var(--no)">por debajo</b>':p[1]>sd[1]?' · <b style="color:var(--no)">por encima</b>':' · <b style="color:var(--ok)">dentro</b>')+'</span>':''}`;
+  $('lgSvgBox').querySelectorAll('circle[data-s]').forEach(z=>z.setAttribute('r',z===c?7:4.5))});
+ if($('lgX'))$('lgX').onclick=()=>lgXlsx(D)}
+function lgXlsx(D){const gs=Object.keys(D.G).sort((a,b)=>a-b),ws=[...new Set(gs.flatMap(g=>Object.keys(D.G[g]).map(Number)))].sort((a,b)=>a-b);
+ const H=['Semana'];gs.forEach(g=>H.push('G'+g+' peso (g)','G'+g+' unif %','G'+g+' CV %','G'+g+' alimento g/ave/día','G'+g+' agua ml/ave/día'));H.push('Std peso mín','Std peso máx','Std alimento','Std agua');
+ const rows=[{c:['LEVANTE · LOTE '+lgLote+' · RESUMEN SEMANAL'],s:3},{c:['Recepción '+fmtF(D.nac)]},{c:H,s:1}];
+ ws.forEach(w=>{const r=[w];gs.forEach(g=>{const A=D.G[g][w];r.push(A&&A.peso!=null?A.peso:'',A&&A.unif!=null?A.unif:'',A&&A.cv!=null?A.cv:'',A&&A.av?+(A.kg*1000/A.av).toFixed(1):'',A&&A.avA?+(A.ag*1000/A.avA).toFixed(1):'')});const s=stdLev(w);r.push(s?s.p[0]:'',s?s.p[1]:'',s?s.c[2]:'',s?s.w[2]:'');rows.push({c:r})});
+ descargarXlsx('Levante_semanal_'+lgLote+'.xlsx',[['Semanal',sheetXml(rows,[8].concat(gs.flatMap(()=>[11,9,8,13,13])).concat([11,11,11,11]),3)]])}
 
 /* ---------- PESAJE (peso individual de cada ave) ---------- */
 let pes=load('pes',[]);function savePes(){store('pes',pes)}
