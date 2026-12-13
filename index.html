@@ -874,7 +874,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Aplicativo Granja v10.16 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Aplicativo Granja v10.17 · Kevin Mendoza Astocaza</div>
 </section>
 
 </main>
@@ -2448,8 +2448,9 @@ function roeProgEd(p){const n=!p,m=roeMapa();p=p||{id:recId(),gr:pgr(),plaga:'ro
   const nom=$('rpN').value.trim(),cada=pnum($('rpC').value);if(!nom)return'Escribe el nombre';if(!(cada>0))return'Escribe cada cuántos días';
   Object.assign(p,{plaga:lvChipsVal('rpPl')[0]||'roe',tipo:lvChipsVal('rpT')[0]||'rev',nom,zona:$('rpZ').value.trim(),cada,ini:$('rpI').value||hoy(),prod:$('rpP').value.trim(),prodId:$('rpPS').value&&$('rpPS').value!=='_'?$('rpPS').value:'',dosis:$('rpD').value.trim(),met:$('rpM').value,tipos:$('rpE')?lvChipsVal('rpE'):[],act:$('rpA')?$('rpA').checked:true,gr:p.gr||pgr()});
   roeGuardarP(p);renderRoe();exito('Programa guardado')});
- const met=()=>{const k=lvChipsVal('rpPl')[0]||'roe';const L=PLAGAS[k].met.slice();if(p.met&&!L.includes(p.met))L.unshift(p.met);$('rpM').innerHTML=L.map(x=>`<option ${p.met===x?'selected':''}>${x}</option>`).join('');$('rpPS').innerHTML=plProdOpts(k,p.prodId)};met();
- $('rpPS').onchange=()=>{const x=plProd($('rpPS').value);if(!x)return;$('rpP').value=x.nom;if(x.dosis)$('rpD').value=x.dosis;if(x.met){p.met=x.met;const k=lvChipsVal('rpPl')[0]||'roe';const L=PLAGAS[k].met.slice();if(!L.includes(x.met))L.unshift(x.met);$('rpM').innerHTML=L.map(z=>`<option ${x.met===z?'selected':''}>${z}</option>`).join('')}};
+ const met=()=>{const k=lvChipsVal('rpPl')[0]||'roe';const L=plMets(k);if(p.met&&!L.includes(p.met))L.unshift(p.met);$('rpM').innerHTML=L.map(x=>`<option ${p.met===x?'selected':''}>${esc(x)}</option>`).join('')+OPT_ADD;$('rpM').dataset.prev=$('rpM').value;$('rpPS').innerHTML=plProdOpts(k,p.prodId)};met();
+ selAdd($('rpM'),'Nuevo método de aplicación',t=>plMetAdd(lvChipsVal('rpPl')[0]||'roe',t),t=>{p.met=t;met()});
+ $('rpPS').onchange=()=>{const x=plProd($('rpPS').value);if(!x)return;$('rpP').value=x.nom;if(x.dosis)$('rpD').value=x.dosis;if(x.met){p.met=x.met;met()}};
  lvChipsToggle('rpPl',false);$('rpPl').querySelectorAll('button').forEach(b=>b.addEventListener('click',met));lvChipsToggle('rpT',false);if($('rpE'))lvChipsToggle('rpE',true);
  if($('rpDel'))$('rpDel').onclick=()=>{$('modal').classList.add('hidden');confirmarBorrado('Eliminar programa','Se eliminará el programa <b>'+esc(p.nom)+'</b> y sus avisos. Los registros hechos se conservan.',()=>{p.del=1;roeGuardarP(p);renderRoe();toast('Programa eliminado')})}}
 function roeRegEd(p,r){const n=!r;r=r||{id:recId(),gr:pgr(),f:hoy(),h:new Date().toTimeString().slice(0,5),pid:p?p.id:'',pnom:p?p.nom:'',plaga:p?p.plaga||'roe':'roe',tipo:p?p.tipo:'apl',zona:p?p.zona:'',gs:[],prod:p?p.prod||'':'',dosis:p?p.dosis||'':'',met:p?p.met||'':'',act:'',fotos:[]};
@@ -2474,7 +2475,8 @@ function roeRegEd(p,r){const n=!r;r=r||{id:recId(),gr:pgr(),f:hoy(),h:new Date()
   tbEncolarMedia(nuevas.map(x=>({mid:x.mid,tipo:'foto',mime:'image/jpeg'})),'plaga_'+r.id);roeGuardarR(r);if(p)roeCal(p);renderRoe();
   if(act==='alta')appNotificar(plg(r).i+' Actividad ALTA: '+plg(r).n,(r.zona||(r.gs||[]).map(g=>'G'+g).join(', '))+'. Refuerza el control.','roe');else exito('Registro guardado')});
  let rrPid=r.prodId||'',rrConc=r.conc||'',rrLote=r.lote||'',rrUnd=r.und||'';if(!n&&r.cant&&rrUnd&&String(r.cant).endsWith(' '+rrUnd))$('rrQ').value=String(r.cant).slice(0,-rrUnd.length-1);
- const metOpts=sel=>{const k=lvChipsVal('rrPl')[0]||'roe';const L=['',...PLAGAS[k].met];if(sel&&!L.includes(sel))L.splice(1,0,sel);$('rrM').innerHTML=L.map(x=>`<option ${sel===x?'selected':''}>${x}</option>`).join('')};
+ const metOpts=sel=>{const k=lvChipsVal('rrPl')[0]||'roe';const L=['',...plMets(k)];if(sel&&!L.includes(sel))L.splice(1,0,sel);$('rrM').innerHTML=L.map(x=>`<option ${sel===x?'selected':''}>${esc(x)}</option>`).join('')+OPT_ADD;$('rrM').dataset.prev=$('rrM').value};
+ setTimeout(()=>selAdd($('rrM'),'Nuevo método de aplicación',t=>plMetAdd(lvChipsVal('rrPl')[0]||'roe',t),t=>{r.met=t;metOpts(t)}),0);
  const pint=()=>{const k=lvChipsVal('rrPl')[0]||'roe';metOpts(r.met);$('rrIndL').textContent=PLAGAS[k].ind;$('rrPS').innerHTML=plProdOpts(k,rrPid)};pint();
  $('rrPS').onchange=()=>{const v=$('rrPS').value,x=plProd(v);if(v==='_'||!x){rrPid='';rrConc='';rrLote='';$('rrPI').textContent='';if(v==='_')$('rrP').focus();return}
   rrPid=x.id;rrConc=x.conc||'';rrLote=x.lote||'';rrUnd=x.und||'';$('rrP').value=x.nom;$('rrD').value=x.dosis||'';$('rrU').textContent=rrUnd?'('+rrUnd+')':'';if(x.met){r.met=x.met;metOpts(x.met)}
@@ -4213,6 +4215,15 @@ $('inAct').onclick=()=>inBajar(true);
 /* ---------- SANIDAD: productos, calculadora de dosis, registro de aplicaciones y costos ---------- */
 const SA_TIPOS=['Respiratorio','Ácaros','Alphitobius','Larvas y moscas','Roedores','Insecticida','Desparasitante','Vitaminas y minerales','Antibiótico','Vacuna','Desinfección','Otro'];
 const SA_VIAS=['Agua de bebida','Alimento','Aspersión / nebulización','Ambiente / cama','Individual'];
+/* listas ampliables: métodos de aplicación (por plaga) y vías de aplicación */
+function plMets(k){const b=(PLAGAS[k]||PLAGAS.roe).met.filter(m=>m!=='Otro'),x=((cfg.plMet||{})[k]||[]).filter(m=>!b.includes(m));return b.concat(x,['Otro'])}
+function saVias(){return SA_VIAS.concat((cfg.saVias||[]).filter(v=>!SA_VIAS.includes(v)))}
+const OPT_ADD='<option value="__add">➕ Añadir nuevo…</option>';
+function selAdd(el,titulo,agregar,repintar){if(!el)return;el.addEventListener('change',()=>{if(el.value!=='__add'){el.dataset.prev=el.value;return}const t=(prompt(titulo)||'').trim();
+ if(!t){el.value=el.dataset.prev||'';return}agregar(t);saveCfg();try{compRevisar()}catch(e){}repintar(t);el.dataset.prev=t;toast('Añadido a la lista: '+t)})}
+function plMetAdd(k,t){cfg.plMet=cfg.plMet||{};const L=cfg.plMet[k]=cfg.plMet[k]||[];if(!plMets(k).includes(t))L.push(t)}
+function saViaAdd(t){cfg.saVias=cfg.saVias||[];if(!saVias().includes(t))cfg.saVias.push(t)}
+
 // unidades de dosis: qué base usa cada una para calcular la cantidad total
 const SA_U={'ml/L agua':{b:'agua',m:'ml'},'g/L agua':{b:'agua',m:'g'},'ml/1000 aves':{b:'aves1000',m:'ml'},'g/1000 aves':{b:'aves1000',m:'g'},'ml/ave':{b:'ave',m:'ml'},'g/ave':{b:'ave',m:'g'},'ml/kg PV':{b:'pv',m:'ml'},'mg/kg PV':{b:'pv',m:'mg'},'ml/m²':{b:'m2',m:'ml'},'g/m²':{b:'m2',m:'g'},'ml/L mezcla':{b:'mezcla',m:'ml'},'g/L mezcla':{b:'mezcla',m:'g'},'g/ton alimento':{b:'ton',m:'g'},'kg/ton alimento':{b:'ton',m:'kg'},'g/estación':{b:'est',m:'g'},'ml/estación':{b:'est',m:'ml'}};
 const SA_PRES=['ml','L','g','kg'];
@@ -4350,10 +4361,10 @@ function saPintaProd(){const P=saProds();
 function saEditProd(id,pre){const P=saProds(),z=id?P.find(y=>y.id===id):Object.assign({id:tbId(),nombre:'',tipo:'Respiratorio',via:'Agua de bebida',d:'',u:'ml/L agua',dias:3,retiro:'',pc:'',pu:'L',pp:'',dets:[]},pre||{});let dets=(z.dets||[]).slice(),ficha=z.ficha||null,fichaNueva=null;
  const sel=(id,L,v)=>`<select id="${id}">${L.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('')}</select>`;
  modal(id?'✏️ Producto':'➕ Nuevo producto',`<label>Nombre comercial</label><input id="pN" value="${esc(z.nombre)}"><label>Principio activo</label><input id="pPa" value="${esc(z.pa||'')}" placeholder="Ej.: Fluralaner 1%"><div class="row"><label>Lote del producto<input id="pLo" value="${esc(z.lote||'')}"></label><label>Vencimiento<input type="date" id="pVe" value="${esc(z.venc||'')}"></label></div>
-  <div class="pgrid"><label>Para${sel('pT',SA_TIPOS,z.tipo)}</label><label>Vía${sel('pV',SA_VIAS,z.via)}</label></div>
+  <div class="pgrid"><label>Para${sel('pT',SA_TIPOS,z.tipo)}</label><label>Vía<select id="pV">${(()=>{const L=saVias();if(z.via&&!L.includes(z.via))L.unshift(z.via);return L.map(x=>`<option ${x===z.via?'selected':''}>${esc(x)}</option>`).join('')})()}${OPT_ADD}</select></label></div>
   <label>También sirve para control de plagas</label>${lvChips('pPl',Object.keys(PLAGAS).map(k=>[k,PLAGAS[k].i+' '+PLAGAS[k].n]),z.plagas||[])}
   <div class="row"><label>N° registro SENASA<input id="pNr" value="${esc(z.nreg||'')}"></label><label>Tipo (programa)<select id="pTp"><option value="">—</option><option value="P" ${z.tp==='P'?'selected':''}>P · Pellet</option><option value="C" ${z.tp==='C'?'selected':''}>C · Cebo</option></select></label></div>
-  <label>Método de aplicación sugerido</label><input id="pMe" value="${esc(z.met||'')}" placeholder="Ej.: aspersión, cebadero con bloque">
+  <label>Método de aplicación sugerido</label><select id="pMe">${(()=>{const L=['',...new Set(Object.keys(PLAGAS).flatMap(plMets))];if(z.met&&!L.includes(z.met))L.splice(1,0,z.met);return L.map(x=>`<option ${x===(z.met||'')?'selected':''}>${esc(x)}</option>`).join('')})()}${OPT_ADD}</select>
   <div class="psec">📄 Ficha técnica</div><div class="hint">Sube el PDF de la ficha: la app busca las dosis en el texto y te las propone. Si es una foto, se guarda como referencia y escribes la dosis.</div>
   ${z.nota?`<div class="hint" style="margin-top:6px;background:#f7fbf8;border-radius:10px;padding:8px">${esc(z.nota)}${z.lab?'<br>'+esc(z.lab):''}</div>`:''}<input type="file" id="pFile" accept=".pdf,.txt,image/*" style="margin-top:6px"><div id="pFicha" class="hint">${ficha?'📄 '+esc(ficha.nombre)+' <button class="btn sm" id="pVerF" type="button">Ver ficha</button>':''}</div><div id="pDets"></div>
   <div class="psec">💉 Dosis recomendada</div><div class="pgrid"><label>Dosis<input id="pD" inputmode="decimal" value="${esc(String(z.d??''))}"></label><label>Unidad${sel('pU',Object.keys(SA_U),z.u)}</label>
@@ -4364,7 +4375,9 @@ function saEditProd(id,pre){const P=saProds(),z=id?P.find(y=>y.id===id):Object.a
    Object.assign(z,{nombre:n,pa:$('pPa').value.trim(),lote:$('pLo').value.trim().toUpperCase(),venc:$('pVe').value,tipo:$('pT').value,via:$('pV').value,d:pnum($('pD').value)??'',u:$('pU').value,dias:pnum($('pDi').value)||1,vd:+$('pVd').value||1,int:Math.max(1,pnum($('pIn').value)||1),retH:pnum($('pRh').value)??'',retiro:pnum($('pR').value)??'',pc:pnum($('pPc').value)??'',pu:$('pPu').value,pp:pnum($('pPp').value)??'',mon:$('pMo').value,plagas:lvChipsVal('pPl'),nreg:$('pNr').value.trim(),tp:$('pTp').value,met:$('pMe').value.trim(),dets,upd:new Date().toISOString()});
    if(fichaNueva){const mid=tbId();await tbGuardarMedia([{mid,tipo:'ficha',mime:fichaNueva.type||'application/pdf',blob:fichaNueva}]);z.ficha={mid,nombre:fichaNueva.name,mime:fichaNueva.type||'application/pdf'};tbEncolarMedia([{mid,tipo:'ficha',mime:z.ficha.mime}],z.id)}
    if(!id)P.push(z);saveCfg();try{compRevisar()}catch(e){}toast('Producto guardado');try{saPintaProd()}catch(e){}if(typeof saProdAfter==='function'){const f=saProdAfter;saProdAfter=null;setTimeout(f,60)}});
- lvChipsToggle('pPl',true);
+ lvChipsToggle('pPl',true);$('pV').dataset.prev=$('pV').value;$('pMe').dataset.prev=$('pMe').value;
+ selAdd($('pV'),'Nueva vía de aplicación',saViaAdd,t=>{const o=document.createElement('option');o.textContent=t;$('pV').insertBefore(o,$('pV').lastChild);$('pV').value=t});
+ selAdd($('pMe'),'Nuevo método de aplicación',t=>plMetAdd((lvChipsVal('pPl')[0])||'otr',t),t=>{const o=document.createElement('option');o.textContent=t;$('pMe').insertBefore(o,$('pMe').lastChild);$('pMe').value=t});
  const pintaDets=()=>{$('pDets').innerHTML=dets.length?`<div class="saDet"><b>Dosis encontradas en la ficha</b> — toca una para usarla:${dets.map((d,i)=>`<button data-i="${i}"><b>${esc(d.v+' '+d.u)}</b>${d.vd>1?' · '+d.vd+' veces/día':''}${d.int>1?' · '+d.dias+' aplicaciones cada '+d.int+' días':d.dias?' · '+d.dias+' días':''}<br><span class="hint">…${esc(d.ctx)}…</span></button>`).join('')}</div>`:'';
   $('pDets').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const d=dets[+b.dataset.i];$('pD').value=d.v;$('pU').value=d.u;if(d.dias)$('pDi').value=d.dias;if(d.vd)$('pVd').value=d.vd;$('pIn').value=d.int||1;if(d.retiro)$('pR').value=d.retiro;toast('Dosis copiada: '+d.v+' '+d.u)})};
  pintaDets();
@@ -4614,7 +4627,7 @@ $('agAct').onclick=()=>agBajar(true);
 
 /* ---------- USUARIOS Y CONFIGURACIÓN COMPARTIDA ENTRE TODOS LOS CELULARES (vía la hoja de Drive) ---------- */
 // lo que el administrador configura y todos los celulares deben tener igual
-const COMP=['fcm','sanProd','sanArea','sanTC','sanTqG','sanTqP','usuarios','roles','pgal','lgal','causas','causasVer','galpones','kgSaco','aves','maxAvesP','maxAvesL','hxj','jxz','jxzL','hidU','aliGr','aliBalde','aliG','sisGalp','sisCod','vacTpl','hidCfg','aglCfg','regCfg','phcCfg'];
+const COMP=['fcm','sanProd','sanArea','sanTC','sanTqG','sanTqP','usuarios','roles','pgal','lgal','causas','causasVer','galpones','kgSaco','aves','maxAvesP','maxAvesL','hxj','jxz','jxzL','hidU','aliGr','aliBalde','aliG','sisGalp','sisCod','vacTpl','hidCfg','aglCfg','regCfg','phcCfg','plMet','saVias'];
 function compDatos(){const o={};COMP.forEach(k=>{if(cfg[k]!==undefined)o[k]=cfg[k]});return o}
 function compFirma(){try{return JSON.stringify(compDatos())}catch(e){return''}}
 let compT=null;
