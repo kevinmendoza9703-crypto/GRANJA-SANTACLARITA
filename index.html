@@ -874,7 +874,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Aplicativo Granja v10.18 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Aplicativo Granja v10.19 · Kevin Mendoza Astocaza</div>
 </section>
 
 </main>
@@ -2632,7 +2632,7 @@ function lgDatos(lote){const nac=lgNac(lote),G={};
   const A=((G[g]=G[g]||{})[w]=G[g][w]||{kg:0,av:0,ag:0,avA:0,peso:null,pf:'',unif:null,cv:null});const nt=o.neto||o.saldo||0;
   if(o.kg>0&&nt){A.kg+=o.kg;A.av+=nt}if(o.agua>0&&nt){A.ag+=o.agua;A.avA+=nt}
   if(pnum(r.peso)!=null){const wp=pnum(r.semP)??w,P=(G[g][wp]=G[g][wp]||{kg:0,av:0,ag:0,avA:0,peso:null,pf:'',unif:null,cv:null});if(f>=P.pf){P.peso=pnum(r.peso);P.pf=f;P.unif=pnum(r.unif);P.cv=pnum(r.cv)}}}));
- (typeof pes!=='undefined'?pes:[]).filter(p=>p.tipo==='lev'&&(p.lote===lote||lgcfg(+p.galpon).lote===lote)).forEach(p=>{const s=statsPes(p);if(!s||!s.n)return;const g=String(p.galpon),w=semNac(nac,p.fecha);
+ (typeof pes!=='undefined'?pes:[]).filter(p=>p.tipo==='lev'&&(p.lote===lote||lgcfg(+p.galpon).lote===lote)).forEach(p=>{const s=statsPes(p);if(!s||!s.n)return;const g=String(p.galpon),w=pnum(p.edad)??semNac(nac,p.fecha);
   const A=((G[g]=G[g]||{})[w]=G[g][w]||{kg:0,av:0,ag:0,avA:0,peso:null,pf:'',unif:null,cv:null});if(p.fecha>=A.pf){A.peso=+(s.prom*1000).toFixed(1);A.pf=p.fecha;A.unif=s.unif!=null?+s.unif.toFixed(1):null;A.cv=s.cv!=null?+s.cv.toFixed(1):null}});
  return{nac,G}}
 function lgSerie(G,g,k){return Object.keys(G[g]||{}).map(Number).sort((a,b)=>a-b).map(w=>{const A=G[g][w];const y=k==='peso'?A.peso:k==='unif'?A.unif:k==='cv'?A.cv:k==='ali'?(A.av?A.kg*1000/A.av:null):(A.avA?A.ag*1000/A.avA:null);return y==null?null:[w,+y.toFixed(1)]}).filter(Boolean)}
@@ -3079,7 +3079,7 @@ function renderPesSetup(){
 }
 /* lote y semana del galpón elegido (del registro de levante / producción) */
 function zAuto(forzar){const g=parseInt($('zGal').value),f=$('zFecha').value||hoy();if(!g)return;const pc=zT==='prod'?pcfg(g):lgcfg(g);
- const lote=pc.lote||'',sem=zT==='lev'&&pc.nac?semNac(pc.nac,f):edadEn(pc,f);
+ const lote=pc.lote||'',sem=zT==='lev'&&pc.nac?Math.max(1,Math.round((dnum(f)-dnum(pc.nac))/7)):edadEn(pc,f);
  if(forzar||!$('zLote').dataset.man)$('zLote').value=lote;if(forzar||!$('zSem').dataset.man)$('zSem').value=sem===''||sem==null?'':sem;
  if(zT==='lev'){const st=stdLev(+$('zSem').value);if(st&&(forzar||!$('zStd').dataset.man))$('zStd').value=+((st.p[0]+st.p[1])/2000).toFixed(3)}}
 ['zLote','zSem','zStd'].forEach(i=>{const e=$(i);if(e)e.addEventListener('input',()=>{e.dataset.man=e.value?'1':''})});
@@ -3262,7 +3262,7 @@ function leCalc(){const f=$('lFecha').value||hoy();const v=leVals();const o=lcal
  $('leM').querySelectorAll('.stp').forEach(st=>st.classList.toggle('on',(pnum(st.querySelector('input').value)||0)>0));
  $('leGA').innerHTML=o.std?lvGauge('Alimento por ave',o.gave,'g',[o.std.c[0],o.std.c[1]],o.std.c[2],o.std&&o.neto?' · para el prom. se necesitan '+f1(Math.round(o.std.c[2]*o.neto/1000))+' kg ('+(o.std.c[2]*o.neto/1000/(+cfg.kgSaco||40)).toFixed(1)+' sacos)':''):(o.gave!=null?`<div class="gau"><div class="t"><span>Alimento por ave</span><b>${o.gave.toFixed(1)} g</b></div></div>`:'');
  $('leGW').innerHTML=o.std?lvGauge('Agua por ave',o.mlave,'ml',[o.std.w[0],o.std.w[1]],o.std.w[2]):'';
- $('leGP').innerHTML=o.std&&o.peso!=null?lvGauge('Peso promedio',o.peso*1000,'g',o.std.p,null,(o.unif!=null?' · uniformidad '+o.unif+'%':'')+(o.cv!=null?' · CV '+o.cv+'%':'')+(o.pesoF?' · pesaje del '+fmtF(o.pesoF)+(o.semP?' (sem '+o.semP+')':''):'')):'';
+ $('leGP').innerHTML=o.std&&o.peso!=null?lvGauge('Peso promedio'+(o.semP&&+o.semP!==+o.edad?' (sem '+o.semP+')':''),o.peso*1000,'g',(stdLev(o.semP||o.edad)||o.std).p,null,(o.unif!=null?' · uniformidad '+o.unif+'%':'')+(o.cv!=null?' · CV '+o.cv+'%':'')+(o.pesoF?' · pesaje del '+fmtF(o.pesoF)+(o.semP?' (sem '+o.semP+')':''):'')):'';
  $('leCalc').innerHTML=c('Saldo final',f1(o.neto),true)+c('Alimento',o.kg!=null?f1(o.kg)+' kg':'—')+c('g / ave',o.gave!=null?o.gave.toFixed(1):'—')+c('Agua',o.agua!=null?f1(o.agua)+' L':'—')+c('ml agua / ave',o.mlave!=null?f1(o.mlave):'—');
  $('leAlert').innerHTML=o.alertas.map(a=>`<div class="palert">⚠️ ${esc(a)}</div>`).join('')}
 $('leDel').onclick=()=>{const f=$('lFecha').value||hoy(),g=leG;if(!(lev[f]&&lev[f].g&&lev[f].g[g])){toast('Este galpón no tiene datos en esta fecha');return}
