@@ -874,7 +874,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Aplicativo Granja v10.17 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Aplicativo Granja v10.18 · Kevin Mendoza Astocaza</div>
 </section>
 
 </main>
@@ -1401,7 +1401,7 @@ function pvGuardar(g,campos){const f=pv.f;prod[f]=prod[f]||{g:{}};prod[f].g=prod
 function pvSes(){if(pv&&cur)store('pvSes',{f:pv.f,u:cur.u,g:pv.g,ok:pv.ok,t:Date.now()})}
 function pvSesPend(){const s=load('pvSes',null);return s&&cur&&s.u===cur.u&&(dnum(hoy())-dnum(s.f))<=1?s:null}
 function pvAbrir(ses){
- const f=ses?ses.f:($('pFecha').value||hoy());if(!puedeDia('prod',f)){toast('Solo puedes llenar el parte de hoy o de ayer');return}
+ const f=ses?ses.f:($('pFecha').value||hoy());if(!puedeDia('prod',f)){toast((cur&&cur.ant&&+cur.antD?'Solo puedes registrar hasta '+cur.antD+' día(s) atrás':'Solo puedes llenar el parte de hoy o de ayer'+'. El administrador puede darte el permiso «fechas anteriores».'));return}
  const gs=pvGs();if(!gs.length){toast('No tienes galpones asignados');return}
  pv={f,g:(ses&&ses.g)||gs.find(g=>!pcalc(f,g).completo)||gs[0],activo:false,fase:'normal',ok:(ses&&ses.ok)||{},hist:[],resaltar:{},ult:''};
  $('pv').classList.remove('hidden');$('pvConf').classList.add('hidden');pvWake();pvRender();pvSes();
@@ -1684,7 +1684,7 @@ $('pDelDia').onclick=()=>{const f=$('pFecha').value||hoy();const gs=Object.keys(
   renderPrd();toast(t.length?'Eliminado: '+t.join(', '):'No se eliminó nada')})};
 $('peCerrar').onclick=()=>{$('pEd').classList.add('hidden');renderPrd()};
 $('peGuardar').onclick=()=>{guGuardarPos();
- const f=$('pFecha').value||hoy();if(!puedeProd(f)){toast('No tienes permiso para esta fecha');return}
+ const f=$('pFecha').value||hoy();if(!puedeProd(f)){toast((cur&&cur.ant&&+cur.antD?'Solo puedes registrar hasta '+cur.antD+' día(s) atrás':'No tienes permiso para esta fecha'+'. El administrador puede darte el permiso «fechas anteriores».'));return}
  const v=edVals();const o=pcalc(f,edG,v);
  if(v.jabas==null&&v.sacos==null){toast('Ingresa al menos jabas o sacos');return}
  v.saldo=v.saldo??(o.saldo!=null?o.saldo:undefined);v.dieta=v.dieta||o.dieta;
@@ -1784,7 +1784,7 @@ function fxInicio(){
  fxPie('<button class="btn ok w" id="fxEmp" style="min-height:64px;font-size:21px">Empezar ▶</button>');
  $('fxModo').querySelectorAll('button').forEach(b=>b.onclick=()=>{fx.modo=b.dataset.m;cfg.fxModo=fx.modo;saveCfg();$('fxModo').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
  $('fxAuto').onchange=e=>{cfg.fxAuto=e.target.checked;saveCfg()};
- $('fxEmp').onclick=()=>{const f=$('fxF').value;if(!f){$('fxErr').textContent='Elige la fecha';return}if(!puedeDia('prod',f)){$('fxErr').textContent='Solo puedes cargar el parte de hoy o de ayer';return}fx.f=f;fxPaso(0)}}
+ $('fxEmp').onclick=()=>{const f=$('fxF').value;if(!f){$('fxErr').textContent='Elige la fecha';return}if(!puedeDia('prod',f)){$('fxErr').textContent=(cur&&cur.ant&&+cur.antD?'Solo puedes registrar hasta '+cur.antD+' día(s) atrás':'Solo puedes cargar el parte de hoy o de ayer'+'. El administrador puede darte el permiso «fechas anteriores».');return}fx.f=f;fxPaso(0)}}
 function fxPaso(i){
  fx.paso=i;const P=fxPasos()[i],foto=fx.fotos[P.k];$('fxSub').textContent=fmtF(fx.f);
  $('fxBody').innerHTML=`<div class="card"><h2>${P.t}</h2>${svgHoja(P.k)}<div class="hint" style="font-size:17px;margin-top:8px">${P.d}</div>${foto?`<img src="${foto}" class="fxprev" alt="Foto tomada">`:FXTIPS}</div>`;
@@ -1859,7 +1859,7 @@ function fxRevision(){
  <div class="card"><h2>🐔 Galpones</h2>${gs.map(g=>{const r=fx.filas[g]||{g,mort:{}};const m=Object.entries(r.mort||{}).map(([c,v])=>c+' '+v).join(' · ');return`<button class="fxg" data-g="${g}"><span class="st">${est(g)}</span><span style="flex:1;text-align:left"><b>Galpón ${g}</b>${r.cod?' · Galponero '+esc(r.cod):''}<br><small>M ${r.mman??'—'} · V ${r.venta??'—'} · ${esc(r.dieta||'—')} · Sacos ${r.sacos??'—'} · Jabas ${r.jabas??'—'} · Saldo ${r.js??'—'} · B ${r.bl??'—'} · Q ${r.gu??'—'} · C ${r.cr??'—'} · Mg ${r.ma??'—'} · DY ${r.dy??'—'}</small><br><small>☠️ ${r.cant??'—'}: ${esc(m||'sin causas')}${r.obs?' · '+esc(r.obs):''}</small></span><span>✏️</span></button>`}).join('')}</div>
  <div class="row"><button class="btn sm" onclick="fxPaso(0)">📷 Ver / cambiar fotos</button><button class="btn sm" id="fxVerFotos">🔍 Ver fotos</button></div>`;
  fxPie(`<button class="btn ok w" id="fxGuardar" style="min-height:64px;font-size:20px">${nE+tE?'⚠️ Guardar con '+(nE+tE)+' alerta(s) roja(s)':'✔ Guardar parte'}</button>`);
- if(fx.fechaHoja)$('fxUsaF').onclick=()=>{if(!puedeDia('prod',fx.fechaHoja)){toast('No tienes permiso para esa fecha');return}fx.f=fx.fechaHoja;fx.fechaHoja=null;fxRevision()};
+ if(fx.fechaHoja)$('fxUsaF').onclick=()=>{if(!puedeDia('prod',fx.fechaHoja)){toast((cur&&cur.ant&&+cur.antD?'Solo puedes registrar hasta '+cur.antD+' día(s) atrás':'No tienes permiso para esa fecha'+'. El administrador puede darte el permiso «fechas anteriores».'));return}fx.f=fx.fechaHoja;fx.fechaHoja=null;fxRevision()};
  $('fxBody').querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>{fx.ok.add(b.dataset.ok);fxRevision()});
  $('fxBody').querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>{const a=pend[+b.dataset.fix];const inp=$('fxIn'+b.dataset.fix);const r=fx.filas[a.g]||(fx.filas[a.g]={g:a.g,mort:{},obs:''});const v=inp.value.trim();
   if(a.campo.startsWith('m:')){const c=a.campo.slice(2);const n=fxN(v);if(n)r.mort[c]=n;else delete r.mort[c]}else if(a.campo==='obs')r.obs=v;else if(a.campo==='dieta'||a.campo==='cod')r[a.campo]=a.campo==='dieta'?v.toUpperCase():v;else r[a.campo]=fxN(v);
@@ -2088,7 +2088,7 @@ function renderGra(){
  $('graTiles').innerHTML=t.map(x=>`<button class="tile" data-t="${x.t}"><i>${x.i}</i><b>${x.n}</b><span>${x.d}</span></button>`).join('');
  $('graTiles').querySelectorAll('.tile').forEach(b=>b.onclick=()=>irA(b.dataset.t));
 }
-function puedeDia(k,f){if(isAdmin())return true;if(!acceso(k))return false;const d=dnum(hoy())-dnum(f);return d>=0&&d<=1}
+function puedeDia(k,f){if(isAdmin())return true;if(!acceso(k))return false;const d=dnum(hoy())-dnum(f);if(d<0)return false;if(cur&&cur.ant){const m=+cur.antD||0;return !m||d<=m}return d<=1}
 
 /* ================== REGISTROS COMPARTIDOS DE LEVANTE (vacunación, hidrómetro, roedores, agua) ================== */
 const REC_H={vac:'Levante · Vacunación',vacl:'Levante · Lotes vacunación',hid:'Levante · Hidrómetro',roe:'Levante · Roedores',roep:'Levante · Programa roedores',agl:'Levante · Tratamiento de agua'};
@@ -2280,7 +2280,7 @@ function renderHid(){if(!hidF)hidF=hoy();const C=hidCfg(),gs=lGalpones(),U=cfg.h
   <div class="row" style="margin-top:10px"><button class="btn sm" id="hiX">⬇ Excel del mes</button>${isAdmin()?'<button class="btn sm" id="hiCfg">⚙️ Ajustes</button>':''}<button class="btn sm" id="hiAct">🔄 Traer</button></div></div>`;
  $('hidBox').innerHTML=h;hiBind();
  $('hidBox').querySelectorAll('.hiIn').forEach(i=>i.onchange=()=>{const g=+i.dataset.g,v=pnum(i.value),id=hidF+'|'+g,x=REC.hid[id]||{id,f:hidF,g};
-  if(!puedeDia('hidL',hidF)){toast('Solo puedes registrar hoy o ayer');renderHid();return}
+  if(!puedeDia('hidL',hidF)){toast((cur&&cur.ant&&+cur.antD?'Solo puedes registrar hasta '+cur.antD+' día(s) atrás':'Solo puedes registrar hoy o ayer'+'. El administrador puede darte el permiso «fechas anteriores».'));renderHid();return}
   if(v==null){if(REC.hid[id]){x.del=1;hidGuardar(x)}renderHid();return}x.del=0;x.lect=v;x.h=new Date().toTimeString().slice(0,5);x.n=cur.nombre;hidGuardar(x);
   const c=hidCons(g,hidF),pr=hidProm(g,hidF);if(c&&pr&&Math.abs((c.l-pr)/pr*100)>(+hidCfg().var||20))appNotificar('🚰 Consumo de agua anormal · galpón '+g,f1(c.l)+' L/día contra '+f1(pr)+' L de promedio. Revisa fugas o bebederos.','agua');renderHid()});
  $('hiX').onclick=hidXlsx;$('hiAct').onclick=()=>recBajar(['hid'],renderHid,true);
@@ -2320,7 +2320,7 @@ function aglEd(x){const C=aglCfg(),n=!x;x=x||{id:recId(),f:aglF,h:new Date().toT
   ${fld('axL','Litros de agua tratados',x.lit)}<div class="row">${fld('axCl',esc(C.cl.n)+' ('+esc(C.cl.u)+')',x.cl)}${fld('axAc',esc(C.ac.n)+' ('+esc(C.ac.u)+')',x.ac)}</div>
   <div class="psec">🧪 Análisis antes de tratar</div><div class="row">${fld('axPh0','pH antes',x.phPre)}${fld('axP0','Cloro antes (ppm)',x.clPre)}</div><div class="psec">🧪 Análisis después</div><div class="row">${fld('axP','Cloro libre medido (ppm)',x.ppm)}${fld('axPh','pH medido',x.ph)}</div><label>Observación</label><input id="axO" value="${esc(x.obs||'')}">
   ${!n&&puedeBorrar()?'<button type="button" class="btn sm danger" id="axDel" style="margin-top:12px">🗑 Eliminar</button>':''}`,()=>{
-  const f=$('axF').value||hoy();if(f>hoy())return'La fecha no puede ser futura';if(n&&!puedeDia('aguaL',f))return'Solo puedes registrar hoy o ayer';
+  const f=$('axF').value||hoy();if(f>hoy())return'La fecha no puede ser futura';if(n&&!puedeDia('aguaL',f))return(cur&&cur.ant&&+cur.antD?'Solo puedes registrar hasta '+cur.antD+' día(s) atrás':'Solo puedes registrar hoy o ayer'+'. El administrador puede darte el permiso «fechas anteriores».');
   const cl=pnum($('axCl').value),ac=pnum($('axAc').value);if(cl==null&&ac==null)return'Escribe la cantidad de '+C.cl.n+' o de '+C.ac.n;
   Object.assign(x,{f,h:$('axH').value||'',tq:lvChipsVal('axT')[0]||C.tq[0],lit:pnum($('axL').value),cl,ac,ppm:pnum($('axP').value),ph:pnum($('axPh').value),phPre:pnum($('axPh0').value),clPre:pnum($('axP0').value),obs:$('axO').value.trim()});if(n)x.n=cur.nombre;
   aglGuardar(x);aglF=f;renderAgl();const pb=x.ppm!=null&&(x.ppm<C.ppm[0]||x.ppm>C.ppm[1]),hb=x.ph!=null&&(x.ph<C.ph[0]||x.ph>C.ph[1]);if(pb||hb)toast('⚠ '+(pb?'Cloro fuera de rango ':'')+(hb?'pH fuera de rango':''));else exito('Dosificación registrada')});
@@ -2468,7 +2468,7 @@ function roeRegEd(p,r){const n=!r;r=r||{id:recId(),gr:pgr(),f:hoy(),h:new Date()
   <label>📷 Fotos de evidencia (obligatoria al menos 1)</label><div id="rrFotos" class="tbths"></div><button type="button" class="btn sm ok" id="rrFoto" style="margin-top:6px">📷 Tomar foto ahora</button><div class="hint">La foto lleva fecha, hora, GPS y tu nombre. No se aceptan fotos antiguas de la galería.</div>
   <label>Observación</label><input id="rrO" value="${esc(r.obs||'')}" placeholder="Huecos, excrementos, focos de larvas, cebaderos dañados…">
   ${!n&&puedeBorrar()?'<button type="button" class="btn sm danger" id="rrDel" style="margin-top:10px">🗑 Eliminar</button>':''}`,()=>{
-  const f=$('rrF').value||hoy();if(f>hoy())return'La fecha no puede ser futura';if(n&&!puedeDia(pkey(),f))return'Solo puedes registrar hoy o ayer';if(!fotos.length)return'Falta la foto de evidencia';
+  const f=$('rrF').value||hoy();if(f>hoy())return'La fecha no puede ser futura';if(n&&!puedeDia(pkey(),f))return(cur&&cur.ant&&+cur.antD?'Solo puedes registrar hasta '+cur.antD+' día(s) atrás':'Solo puedes registrar hoy o ayer'+'. El administrador puede darte el permiso «fechas anteriores».');if(!fotos.length)return'Falta la foto de evidencia';
   const est=pnum($('rrE').value),con=pnum($('rrC').value);let act=lvChipsVal('rrA')[0]||'';if(!act&&est){const pc=(con||0)/est;act=pc===0?'nula':pc<.2?'baja':pc<.5?'media':'alta'}
   const nuevas=fotos.filter(x=>!(r.fotos||[]).some(y=>y.mid===x.mid));
   Object.assign(r,{f,h:$('rrH').value,plaga:lvChipsVal('rrPl')[0]||'roe',tipo:lvChipsVal('rrT')[0]||'apl',gs:lvChipsVal('rrG').map(Number),zona:$('rrZ').value.trim(),est,con,cap:pnum($('rrCap').value),act,prod:$('rrP').value.trim(),dosis:$('rrD').value.trim(),cant:$('rrQ').value.trim()?$('rrQ').value.trim()+' '+(rrUnd||''):'',und:rrUnd||'',prodId:rrPid,conc:rrConc,lote:rrLote,cantN:pnum($('rrQ').value),costo:(()=>{const c=plCosto((plProd(rrPid)||{}).sa,pnum($('rrQ').value));return c==null?null:+c.toFixed(2)})(),lit:pnum($('rrL').value),area:pnum($('rrAr').value),met:$('rrM').value,obs:$('rrO').value.trim(),fotos});if(n)r.n=cur.nombre;
@@ -3108,7 +3108,7 @@ function renderPesLista(){
 $('zEmpezar').onclick=()=>{
  const g=parseInt($('zGal').value),f=$('zFecha').value||hoy(),jx=Math.max(1,Math.min(40,parseInt($('zJxz').value)||defJxz(zT)));const mx=parseInt($('zMax').value)||0;
  if(!g){$('zErr').textContent='Escribe el número de galpón';return}
- if(!puedeDia('pes',f)){$('zErr').textContent='Solo puedes registrar pesajes de hoy o ayer';return}
+ if(!puedeDia('pes',f)){$('zErr').textContent=(cur&&cur.ant&&+cur.antD?'Solo puedes registrar hasta '+cur.antD+' día(s) atrás':'Solo puedes registrar pesajes de hoy o ayer'+'. El administrador puede darte el permiso «fechas anteriores».');return}
  $('zErr').textContent='';if(zT==='prod'){cfg.jxz=jx;cfg.maxAvesP=mx||''}else{cfg.jxzL=jx;cfg.maxAvesL=mx||''}saveCfg();
  let p=pes.find(x=>x.tipo===zT&&+x.galpon===g&&x.fecha===f);
  if(!p){const pc=zT==='prod'?pcfg(g):lgcfg(g);const z={};ZONAS[zT].forEach(n=>z[n]=Array.from({length:jx},()=>({pesos:[]})));
@@ -3271,7 +3271,7 @@ $('lDelDia').onclick=()=>{const f=$('lFecha').value||hoy();const gs=Object.keys(
  confirmarBorrado('Eliminar levante del '+fmtF(f),`Se eliminará el registro de levante de <b>${gs.length}</b> galpón(es) del <b>${fmtF(f)}</b>.`,()=>{gs.forEach(g=>borrarLev(f,+g));renderLev();toast('Registro del día eliminado')})};
 $('leCerrar').onclick=()=>{$('lEd').classList.add('hidden');renderLev()};
 $('lePesar').onclick=()=>{const f=$('lFecha').value||hoy();$('lEd').classList.add('hidden');granja='lev';store('granja','lev');zT='lev';$('zJxz').value=defJxz('lev');$('zMax').value=defMax('lev');$('zGal').value=leG;$('zFecha').value=f;$('zJxz').value=1;irA('pes')};
-$('leGuardar').onclick=()=>{const f=$('lFecha').value||hoy();if(!puedeDia('lev',f)){toast('No tienes permiso para esta fecha');return}
+$('leGuardar').onclick=()=>{const f=$('lFecha').value||hoy();if(!puedeDia('lev',f)){toast((cur&&cur.ant&&+cur.antD?'Solo puedes registrar hasta '+cur.antD+' día(s) atrás':'No tienes permiso para esta fecha'+'. El administrador puede darte el permiso «fechas anteriores».'));return}
  const v=leVals();const o=lcalc(f,leG,v);if(v.kg==null&&v.sacos==null&&v.hfin==null&&v.muertas==null&&v.venta==null&&v.peso==null){toast('Ingresa al menos un dato');return}
  ['saldo','hini','dieta','edad'].forEach(k=>{if(v[k]==null&&o[k]!=null&&o[k]!=='')v[k]=o[k]});
  v.lote=o.lote;v.por=cur.nombre;v.upd=new Date().toISOString();lev[f]=lev[f]||{g:{}};lev[f].g[leG]=v;saveLev();encolar({op:'lev',fila:filaLev(f,leG)});
@@ -4811,20 +4811,23 @@ function userModal(x){const nuevo=!x;
  <div class="switch"><input type="checkbox" id="mBor" ${x&&(x.borrar||x.rol==='admin')?'checked':''} ${x&&x.rol==='admin'?'disabled':''}> <span>Puede eliminar registros en todos los módulos <small style="color:var(--mu)">(si no se marca, solo el administrador elimina)</small></span></div>
  <div class="switch"><input type="checkbox" id="mCroq" ${x&&(x.croq||x.rol==='admin')?'checked':''} ${x&&x.rol==='admin'?'disabled':''}> <span>🗺 Puede editar el croquis y los productos de Control de plagas</span></div>
  <div class="switch"><input type="checkbox" id="mExp" ${x&&(x.exp||x.rol==='admin')?'checked':''} ${x&&x.rol==='admin'?'disabled':''}> <span>📤 Puede exportar registros (Excel) en todos los módulos</span></div>
+ <div class="switch"><input type="checkbox" id="mAnt" ${x&&(x.ant||x.rol==='admin')?'checked':''} ${x&&x.rol==='admin'?'disabled':''}> <span>📅 Puede registrar y modificar fechas anteriores (en todos sus módulos)</span></div>
+ <label id="mAntL" style="margin-top:4px;${x&&x.ant&&x.rol!=='admin'?'':'display:none'}">Hasta cuántos días atrás <small style="color:var(--mu)">(0 = sin límite)</small><input id="mAntD" type="number" inputmode="numeric" min="0" value="${x&&x.antD?x.antD:0}"></label>
  <label>Correo Gmail del usuario (para que la alarma suene con la app cerrada)</label><input id="mMail" type="email" value="${esc(x&&x.mail||'')}" placeholder="usuario@gmail.com">
  <div class="hint">Con correo, recibe las alarmas en su Google Calendar. Sin correo, solo le avisa la app mientras está abierta o en segundo plano.</div>`,
- async()=>{const nombre=$('m2').value.trim(),rol=$('m4').value,mods=Object.fromEntries(MODS.map(m=>[m.k,$('mm_'+m.k).checked])),galps=($('mGal').value.match(/\d+/g)||[]).map(Number),al={luz:$('mAlL').checked,agua:$('mAlA').checked,san:$('mAlS').checked,vac:$('mAlV').checked,roe:$('mAlR').checked},borrar=$('mBor').checked,croq=$('mCroq').checked,exp=$('mExp').checked,mail=$('mMail').value.trim().toLowerCase();
+ async()=>{const nombre=$('m2').value.trim(),rol=$('m4').value,mods=Object.fromEntries(MODS.map(m=>[m.k,$('mm_'+m.k).checked])),galps=($('mGal').value.match(/\d+/g)||[]).map(Number),al={luz:$('mAlL').checked,agua:$('mAlA').checked,san:$('mAlS').checked,vac:$('mAlV').checked,roe:$('mAlR').checked},borrar=$('mBor').checked,croq=$('mCroq').checked,exp=$('mExp').checked,ant=$('mAnt').checked,antD=Math.max(0,Math.round(pnum($('mAntD').value)||0)),mail=$('mMail').value.trim().toLowerCase();
   if(mail&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail))return'Correo no válido';
   if(nuevo){const u=$('m1').value.trim().toLowerCase(),p=$('m3').value;
    if(!/^[a-z0-9._-]{3,20}$/.test(u))return'Usuario: 3 a 20 letras o números, sin espacios';
    if(findU(u))return'Ese usuario ya existe';if(p.length<4)return'La contraseña debe tener al menos 4 caracteres';
-   cfg.usuarios.push({u,nombre:nombre||u,rol,mods,galps,al,borrar,croq,exp,mail,activo:true,h:await hashPw(u,p)});toast('Usuario '+u+' creado')}
+   cfg.usuarios.push({u,nombre:nombre||u,rol,mods,galps,al,borrar,croq,exp,ant,antD,mail,activo:true,h:await hashPw(u,p)});toast('Usuario '+u+' creado')}
   else{if(x.rol==='admin'&&rol!=='admin'&&adminsActivos().length<=1)return'Debe quedar al menos un administrador activo';
-   x.nombre=nombre||x.u;if(x.u!==cur.u)x.rol=rol;x.mods=mods;x.galps=galps;x.al=al;x.borrar=borrar;x.croq=croq;x.exp=exp;x.mail=mail;if(x.u===cur.u)aplicarPermisos();toast('Usuario actualizado')}
+   x.nombre=nombre||x.u;if(x.u!==cur.u)x.rol=rol;x.mods=mods;x.galps=galps;x.al=al;x.borrar=borrar;x.croq=croq;x.exp=exp;x.ant=ant;x.antD=antD;x.mail=mail;if(x.u===cur.u)aplicarPermisos();toast('Usuario actualizado')}
   saveCfg();renderUsers();try{lzCfg().calHash='';agCfg().calHash='';saveCfg()}catch(e){}});
  // al cambiar el tipo: propone módulos y alertas (en un usuario nuevo se aplican solos; al editar, con un botón)
  const pres=k=>{const r=roles().find(z=>z.k===k);if(!r||k==='admin')return;MODS.forEach(m=>{const c=$('mm_'+m.k);if(c)c.checked=r.m.includes(m.k)});if(r.al){$('mAlL').checked=!!r.al.luz;$('mAlA').checked=!!r.al.agua;$('mAlS').checked=!!r.al.san;$('mAlV').checked=!!r.al.vac;$('mAlR').checked=!!r.al.roe}};
  const hint=()=>{const k=$('m4').value,r=roles().find(z=>z.k===k);$('m4h').innerHTML=k==='admin'?'Acceso total a todos los módulos y ajustes.':nuevo?'Se marcaron los módulos sugeridos para '+r.n+'; puedes cambiarlos.':'<button class="btn sm" id="m4p" type="button">Marcar módulos sugeridos para '+r.n+'</button>';if($('m4p'))$('m4p').onclick=()=>pres(k)};
+ $('mAnt').onchange=()=>{$('mAntL').style.display=$('mAnt').checked&&!$('mAnt').disabled?'':'none'};
  $('m4').onchange=()=>{if(nuevo)pres($('m4').value);hint()};if(nuevo)pres($('m4').value);hint()}
 function renderUsers(){
  $('uList').innerHTML=cfg.usuarios.map((x,i)=>`<div class="ent"><div class="h"><span>${esc(x.nombre)} <span style="color:var(--mu);font-weight:400">(${esc(x.u)})</span></span><span class="tag">${rolTxt(x.rol)}</span></div><div class="d">${x.activo?'Activo':'<b style="color:#a11">Desactivado</b>'}${x.al&&(x.al.luz||x.al.agua)?' · 🔔 '+[x.al.luz?'luces':'',x.al.agua?'agua':''].filter(Boolean).join(' y ')+(x.mail?' 📅':''):''} · ${x.rol==='admin'?'Acceso a todos los módulos':(MODS.filter(m=>accesoU(x,m.k)).map(m=>m.i+' '+m.n).join(', ')||'Sin módulos')}${x.galps&&x.galps.length&&x.rol!=='admin'?' · 🏠 Galpones: '+x.galps.join(', '):''}${x.u===cur.u?' · (tú)':''}</div><div class="a" style="flex-wrap:wrap"><button class="btn sm" data-a="ed" data-i="${i}">Editar</button><button class="btn sm" data-a="pw" data-i="${i}">Cambiar clave</button>${x.u!==cur.u?`<button class="btn sm" data-a="ac" data-i="${i}">${x.activo?'Desactivar':'Activar'}</button><button class="btn sm danger" data-a="del" data-i="${i}">Eliminar</button>`:''}</div></div>`).join('');
