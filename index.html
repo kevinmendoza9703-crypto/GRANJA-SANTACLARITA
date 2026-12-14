@@ -782,12 +782,14 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <h2>Total por casuística</h2>
   <div id="repCausas"></div>
  </div>
+ <button class="btn p w" id="btnSis" style="min-height:58px;font-size:17px;margin-bottom:10px">🗂 Exportar al Sistema Avícola (elegir qué)</button>
  <button class="btn ok w" id="btnXlsx">⬇ Excel de mortalidad</button>
  <button class="btn p w" id="btnBD" style="margin-top:10px">⬇ Exportar para el Sistema de Producción</button>
  <div class="hint" style="text-align:center">Una fila por fecha y galpón: muertas, venta, dieta, sacos, jabas, saldo, blanco, quiñado, cremoso, margarita, doble Y. y casuística por código.</div>
  </div>
  <div id="repLev" class="hidden">
   <div class="card"><h2>🐣 Granja de Levante</h2><div class="hint" style="font-size:16px">Registro diario (alimento, agua, mortalidad) y pesajes de pollitas del rango elegido.</div></div>
+  <button class="btn p w" id="btnSis2" style="min-height:58px;font-size:17px;margin-bottom:10px">🗂 Exportar al Sistema Avícola (elegir qué)</button>
   <button class="btn p w" id="btnLevBD">⬇ Exportar levante para el Sistema</button>
  </div>
 </section>
@@ -874,7 +876,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Aplicativo Granja v10.19 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Aplicativo Granja v10.20 · Kevin Mendoza Astocaza</div>
 </section>
 
 </main>
@@ -1572,7 +1574,8 @@ function exportarXlsx(){
  const sh=[['Resumen galpón',sheetXml(r1,[10,...d.usadas.map(()=>13),9,10,13])],['Detalle',sheetXml(r2,[11,7,8,18,...d.usadas.map(()=>12),8,50])],['Por día',sheetXml(r3,[11,...d.gs.map(()=>7),8])],['Casuística por día',sheetXml(r4,[11,...d.usadas.map(()=>13),8])]];
  descargarXlsx('Mortalidad_SantaClarita_'+d.a+(d.a!==d.b?'_al_'+d.b:'')+'.xlsx',sh);
 }
-function descargarXlsx(nombre,sh){if(!puedeExportar()){expNo();return}
+let XCAP=null;
+function descargarXlsx(nombre,sh){if(XCAP){XCAP.push(...sh);return}if(!puedeExportar()){expNo();return}
  const styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="4"><numFmt numFmtId="164" formatCode="0.000%"/><numFmt numFmtId="165" formatCode="0.0%"/><numFmt numFmtId="166" formatCode="0.0"/><numFmt numFmtId="167" formatCode="dd/mm/yyyy"/></numFmts><fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><color rgb="FF7A1F2B"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF7A1F2B"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF6E7E0"/></patternFill></fill></fills><borders count="2"><border/><border><left style="thin"><color rgb="FFBBBBBB"/></left><right style="thin"><color rgb="FFBBBBBB"/></right><top style="thin"><color rgb="FFBBBBBB"/></top><bottom style="thin"><color rgb="FFBBBBBB"/></bottom></border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="8"><xf borderId="1" applyBorder="1"/><xf fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="center" wrapText="1"/></xf><xf fontId="2" fillId="3" borderId="1" applyFont="1" applyFill="1" applyBorder="1"/><xf fontId="3" applyFont="1"/><xf numFmtId="164" borderId="1" applyNumberFormat="1" applyBorder="1"/><xf numFmtId="165" borderId="1" applyNumberFormat="1" applyBorder="1"/><xf numFmtId="166" borderId="1" applyNumberFormat="1" applyBorder="1"/><xf numFmtId="167" borderId="1" applyNumberFormat="1" applyBorder="1"/></cellXfs></styleSheet>';
  const files=[
   {name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+sh.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')+'</Types>'},
@@ -2016,16 +2019,16 @@ function exportParteDia(){
  descargarXlsx('Parte_SantaClarita_'+f+'.xlsx',[['Parte',sheetXml(r1,PC.map(()=>9))],['Mortalidad',sheetXml(r2,[8,...cods.map(()=>6),11,11,12,26])],['BD_Sistema',sheetXml(r4,BDCOLS.map(()=>11).concat(cods.map(()=>6),[26]),1)]]);
 }
 $('pXlsx').onclick=exportParteDia;
-function exportarBD(){
- const[a,b]=rango();const fechas=new Set();Object.keys(prod).forEach(f=>{if(f>=a&&f<=b)fechas.add(f)});regs.forEach(r=>{if(r.fecha>=a&&r.fecha<=b)fechas.add(r.fecha)});
- const fs=[...fechas].sort();const lp=[];Object.keys(lev).filter(f=>f>=a&&f<=b).sort().forEach(f=>Object.keys(lev[f].g||{}).map(Number).sort((x,y)=>x-y).forEach(g=>lp.push([f,g])));const pz=pes.filter(p=>p.tipo==='prod'&&p.fecha>=a&&p.fecha<=b).sort((x,y)=>x.fecha.localeCompare(y.fecha)||x.galpon-y.galpon);if(!fs.length&&!lp.length&&!pz.length){toast('No hay datos en el rango');return}
+function exportarBD(){const[a,b]=rango();const H=bdHojas(a,b,true);if(!H){toast('No hay datos en el rango');return}descargarXlsx('BD_SistemaProduccion_'+a+(a!==b?'_al_'+b:'')+'.xlsx',H)}
+function bdHojas(a,b,conPes){const fechas=new Set();Object.keys(prod).forEach(f=>{if(f>=a&&f<=b)fechas.add(f)});regs.forEach(r=>{if(r.fecha>=a&&r.fecha<=b)fechas.add(r.fecha)});
+ const fs=[...fechas].sort();const lp=[];Object.keys(lev).filter(f=>f>=a&&f<=b).sort().forEach(f=>Object.keys(lev[f].g||{}).map(Number).sort((x,y)=>x-y).forEach(g=>lp.push([f,g])));const pz=pes.filter(p=>p.tipo==='prod'&&p.fecha>=a&&p.fecha<=b).sort((x,y)=>x.fecha.localeCompare(y.fecha)||x.galpon-y.galpon);if(!fs.length&&(!conPes||!pz.length))return null;
  const pares=[];fs.forEach(f=>{const gs=new Set(pGalpones().filter(g=>pcalc(f,g).existe));regs.filter(r=>r.fecha===f).forEach(r=>gs.add(+r.galpon));[...gs].sort((x,y)=>x-y).forEach(g=>pares.push([f,g]))});
  const extra=[];pares.forEach(([f,g])=>Object.keys(mortParte(f,g)).forEach(c=>extra.push(c)));const cods=codigosTodos(extra);
  const r=[{c:BDCOLS.concat(cods,['Observación mortalidad']),s:1}];pares.forEach(([f,g])=>r.push({c:celdasBD(f,g,cods)}));
  const leg=[{c:['Código','Casuística'],s:1}].concat(cfg.causas.map(c=>({c:[c.c||'',c.obs?c.n+' → se suma en '+c.c+' y se anota “'+c.obs+'” en observación':c.n]})));
- descargarXlsx('BD_SistemaProduccion_'+a+(a!==b?'_al_'+b:'')+'.xlsx',[['BD_Sistema',sheetXml(r,BDCOLS.map(()=>11).concat(cods.map(()=>6),[26]),1)],...(pz.length?hojasPes(pz):[]),['Leyenda casuística',sheetXml(leg,[10,28],1)]]);
+ return[...(fs.length?[['BD_Sistema',sheetXml(r,BDCOLS.map(()=>11).concat(cods.map(()=>6),[26]),1)]]:[]),...(conPes&&pz.length?hojasPes(pz):[]),['Leyenda casuística',sheetXml(leg,[10,28],1)]];
 }
-$('btnBD').onclick=exportarBD;
+$('btnBD').onclick=exportarBD;$('btnSis').onclick=()=>sisExport();$('btnSis2').onclick=()=>sisExport();
 $('btnLevBD').onclick=()=>{const[a,b]=rango();const lp=[];Object.keys(lev).filter(f=>f>=a&&f<=b).sort().forEach(f=>Object.keys(lev[f].g||{}).map(Number).sort((x,y)=>x-y).forEach(g=>lp.push([f,g])));const pz=pes.filter(p=>p.tipo==='lev'&&p.fecha>=a&&p.fecha<=b).sort((x,y)=>x.fecha.localeCompare(y.fecha)||x.galpon-y.galpon);if(!lp.length&&!pz.length){toast('No hay datos de levante en el rango');return}descargarXlsx('BD_Levante_'+a+(a!==b?'_al_'+b:'')+'.xlsx',[...(lp.length?[hojaLev(lp)]:[]),...(pz.length?hojasPes(pz):[])])};
 
 /* ---------- ELIMINACIÓN (solo administrador) ---------- */
@@ -3061,6 +3064,46 @@ function phcTick(){if(!cur)return;const d=new Date(),h=d.getHours(),hm=d.toTimeS
   if(P.ant&&P.dias.includes(new Date(mn+'T12:00:00').getDay())&&h>=16&&h<21&&!lvAvisado('pha|'+gr+mn)){appNotificar('🧪 Mañana toca medir pH y cloro',nom+' · '+PHC_DN[new Date(mn+'T12:00:00').getDay()]+' desde las '+P.h+'. Ten listo el medidor y el celular.','phc');return}}}
 setInterval(phcTick,60000);setTimeout(phcTick,13000);
 function rgFilasPhc(gr,d1,d2){return recList('phc').filter(x=>(x.gr||'prod')===gr&&x.f>=d1&&x.f<=d2).sort((a,b)=>(a.f+(a.h||'')).localeCompare(b.f+(b.h||''))||a.g-b.g).map(x=>{const r=phcOk(x);return{A:fmtF(x.f),C:'G'+x.g+(x.punto?' · '+x.punto:''),H:x.h||'',O:x.ph??(x.foto?'Ver foto':''),W:x.cl??(x.foto?'Ver foto':''),AA:x.ph==null&&x.cl==null?'PENDIENTE':r.ok?'CONFORME':'NO CONFORME',AE:(x.n||'').toUpperCase(),AI:[r.ph?'':'pH fuera de rango',r.cl?'':'Cloro fuera de rango',x.obs].filter(Boolean).join(' · ')}})}
+/* ---------- EXPORTAR AL SISTEMA AVÍCOLA (el administrador elige qué va) ---------- */
+const SIS_SEC=[{k:'bd',i:'🥚',n:'Producción · parte diario (BD_Sistema con casuística)'},{k:'pesP',i:'⚖️',n:'Producción · pesajes'},{k:'lev',i:'🐣',n:'Levante · registro diario (alimento, agua, mortalidad, peso)'},{k:'pesL',i:'⚖️',n:'Levante · pesajes'},
+ {k:'san',i:'💊',n:'Sanidad · aplicaciones y costo'},{k:'vac',i:'💉',n:'Vacunación · salidas del almacén sanitario'},{k:'pla',i:'🪤',n:'Control de plagas · aplicaciones y costo'},{k:'agua',i:'💧',n:'Tratamiento de agua'},{k:'phc',i:'🧪',n:'pH y cloro en galpones'},{k:'alm',i:'📦',n:'Almacén · total de productos usados (sanidad, plagas y vacunas)'}];
+function sisSel(){return Array.isArray(cfg.sisExp)&&cfg.sisExp.length?cfg.sisExp:SIS_SEC.map(x=>x.k)}
+function sisDentro(f,a,b){return f&&f>=a&&f<=b}
+function sisSanFilas(a,b){return Object.values(typeof saReg!=='undefined'?saReg:{}).filter(x=>x&&!x.del&&saFechasX(x).some(f=>sisDentro(f,a,b)))}
+function sisHojas(keys,a,b){const H=[],nombres=new Set(),add=(n,x)=>{let m=n.slice(0,31),i=2;while(nombres.has(m)){const s=' ('+(i++)+')';m=n.slice(0,31-s.length)+s}nombres.add(m);H.push([m,x])},res=[];
+ const tab=(t,C,R,w)=>[{c:[t],s:3},{c:['Del '+fmtF(a)+' al '+fmtF(b)+' · exportado por '+cur.nombre]},{c:C,s:1}].concat(R.map(c=>({c})));
+ for(const k of keys){let n=0;
+  if(k==='bd'){const X=bdHojas(a,b,false);if(X){X.forEach(([m,x])=>add(m,x));n=Object.keys(prod).filter(f=>sisDentro(f,a,b)).length}}
+  else if(k==='pesP'||k==='pesL'){const t=k==='pesP'?'prod':'lev',pz=pes.filter(p=>p.tipo===t&&sisDentro(p.fecha,a,b)).sort((x,y)=>x.fecha.localeCompare(y.fecha)||x.galpon-y.galpon);if(pz.length)hojasPes(pz).forEach(([m,x])=>add((t==='prod'?'Prod ':'Lev ')+m,x));n=pz.length}
+  else if(k==='lev'){const lp=[];Object.keys(lev).filter(f=>sisDentro(f,a,b)).sort().forEach(f=>Object.keys(lev[f].g||{}).map(Number).sort((x,y)=>x-y).forEach(g=>lp.push([f,g])));if(lp.length){const[m,x]=hojaLev(lp);add('Levante '+m,x)}n=lp.length}
+  else if(k==='san'){const L=sisSanFilas(a,b).sort((x,y)=>x.f.localeCompare(y.f)),C=['Granja','Fecha inicio','Fechas de aplicación','Galpones','Aves','Tipo','Producto','Principio activo','Vía','Dosis','Unidad','Total producto','Unidad total','Costo S/','Registrado por','Observaciones'];
+   if(L.length)add('Sanidad',sheetXml(tab('SANIDAD · APLICACIONES',C,L.map(x=>[pgrN(x.gr||'prod'),x.f,saFechasX(x).filter(f=>sisDentro(f,a,b)).map(f=>f.slice(8,10)+'/'+f.slice(5,7)).join(' '),(x.gs||[]).join(', '),x.aves??'',x.tipo||'',x.prod||'',x.pa||'',x.via||'',x.d??'',x.u||'',x.tot??'',x.m||'',x.costo??'',x.n||'',x.obs||''])),C.map(()=>13),3));n=L.length}
+  else if(k==='vac'){const R=recList('vac').filter(x=>sisDentro(x.f,a,b));if(R.length){const cap=[];XCAP=cap;try{vacExportar(R,false)}finally{XCAP=null}cap.forEach(([m,x])=>add('Vacunas '+m,x))}n=R.length}
+  else if(k==='pla'){const L=recList('roe').filter(r=>sisDentro(r.f,a,b)).sort((x,y)=>(x.f+x.h).localeCompare(y.f+y.h)),C=['Granja','Fecha','Hora','Plaga','Tipo','Producto','Principio activo','Galpones','Zona','Dosis','Cantidad usada','Unidad','Costo S/','Estaciones','Con consumo','Capturas','Responsable','Observaciones'];
+   if(L.length)add('Plagas',sheetXml(tab('CONTROL DE PLAGAS',C,L.map(r=>{const p=rgProdPl(r);return[pgrN(r.gr||'lev'),r.f,r.h||'',(PLAGAS[r.plaga]||PLAGAS.roe).n,r.tipo==='apl'?'Aplicación':'Revisión',r.prod||'',r.conc||p.conc||'',(r.gs||[]).join(', '),r.zona||'',r.dosis||'',r.cantN??r.cant??'',r.und||p.und||'',r.costo??'',r.st?Object.keys(r.st).length:(r.est??''),r.con??'',r.cap??'',r.n||'',r.obs||'']})),C.map(()=>12),3));n=L.length}
+  else if(k==='agua'){const R=[];Object.keys(agua).filter(f=>sisDentro(f,a,b)).sort().forEach(f=>agLista(f).forEach(x=>R.push(['Producción',f,x.hcl||x.hac||'',x.tq||'',x.cl??'',x.clu||'',x.ac??'',x.acu||'',x.an&&x.an.phPre!=null?x.an.phPre:'',x.an&&x.an.clPre!=null?x.an.clPre:'',x.an&&x.an.phPost!=null?x.an.phPost:'',x.an&&x.an.clPost!=null?x.an.clPost:'',x.n||''])));
+   const C2=aglCfg();recList('agl').filter(x=>sisDentro(x.f,a,b)).sort((x,y)=>(x.f+x.h).localeCompare(y.f+y.h)).forEach(x=>R.push(['Levante',x.f,x.h||'',x.tq||'',x.cl??'',C2.cl.u,x.ac??'',C2.ac.u,x.phPre??'',x.clPre??'',x.ph??'',x.ppm??'',x.n||'']));
+   const C=['Granja','Fecha','Hora','Tanque','Cloro','Unidad','Acidificante','Unidad','pH antes','Cloro antes','pH después','Cloro después','Registrado por'];if(R.length)add('Agua',sheetXml(tab('TRATAMIENTO DE AGUA',C,R),C.map(()=>12),3));n=R.length}
+  else if(k==='phc'){const L=recList('phc').filter(x=>sisDentro(x.f,a,b)).sort((x,y)=>(x.f+(x.h||'')).localeCompare(y.f+(y.h||''))||x.g-y.g),C=['Granja','Fecha','Hora','Galpón','Punto','pH','Cloro (ppm)','Resultado','Responsable','Observaciones'];
+   if(L.length)add('pH y cloro',sheetXml(tab('pH Y CLORO EN GALPONES',C,L.map(x=>{const r=phcOk(x);return[pgrN(x.gr||'prod'),x.f,x.h||'',x.g,x.punto||'',x.ph??'',x.cl??'',r.ok?'Conforme':'No conforme',x.n||'',x.obs||'']})),C.map(()=>12),3));n=L.length}
+  else if(k==='alm'){const T={},put=(o,prod,u,q,c)=>{if(!prod)return;const key=o+'|'+prod+'|'+(u||'');const z=T[key]=T[key]||{o,prod,u:u||'',q:0,c:0,n:0};z.q+=+q||0;z.c+=+c||0;z.n++};
+   sisSanFilas(a,b).forEach(x=>{const F=saFechasX(x),fr=F.length?F.filter(f=>sisDentro(f,a,b)).length/F.length:1;put('Sanidad',x.prod,x.m,(+x.tot||0)*fr,(+x.costo||0)*fr)});
+   recList('roe').filter(r=>sisDentro(r.f,a,b)&&r.prod).forEach(r=>put('Plagas',r.prod,r.und||'',r.cantN??pnum(r.cant),r.costo));
+   recList('vac').filter(x=>sisDentro(x.f,a,b)).forEach(x=>(x.lin||[]).forEach(z=>put('Vacunación',(z.cod?z.cod+' · ':'')+z.prod,z.und,z.cant,0)));
+   const L=Object.values(T).sort((x,y)=>x.o.localeCompare(y.o)||x.prod.localeCompare(y.prod)),C=['Origen','Producto','Unidad','Cantidad usada','Costo S/','N° registros'];
+   if(L.length)add('Almacén',sheetXml(tab('TOTAL DE PRODUCTOS USADOS',C,L.map(z=>[z.o,z.prod,z.u,+z.q.toFixed(3),z.c?+z.c.toFixed(2):'',z.n])),[13,40,10,14,11,11],3));n=L.length}
+  res.push([k,n])}
+ const R0=[{c:['SISTEMA DE PRODUCCIÓN AVÍCOLA · DATOS DEL APLICATIVO GRANJA'],s:3},{c:['Del '+fmtF(a)+' al '+fmtF(b)+' · exportado el '+fmtF(hoy())+' por '+cur.nombre]},{c:['Contenido','Registros'],s:1}].concat(res.map(([k,n])=>({c:[(SIS_SEC.find(x=>x.k===k)||{}).n||k,n]})));
+ H.unshift(['Resumen',sheetXml(R0,[60,12],3)]);return{H,res}}
+function sisExport(){if(!puedeExportar())return expNo();let[a,b]=(()=>{try{return rango()}catch(e){return[hoy().slice(0,8)+'01',hoy()]}})();const sel=new Set(sisSel());
+ modal('🗂 Exportar al Sistema Avícola',`<div class="row"><label>Desde<input type="date" id="siA" value="${a}"></label><label>Hasta<input type="date" id="siB" value="${b}"></label></div>
+  <div class="hint" style="margin:6px 0">Marca lo que va al archivo. Sale un solo Excel con una hoja por cada cosa${isAdmin()?'; puedes dejar esta selección como la predeterminada para todos':''}.</div>
+  ${SIS_SEC.map(x=>`<label class="switch" style="margin-top:8px"><input type="checkbox" data-sk="${x.k}" ${sel.has(x.k)?'checked':''}> <span>${x.i} ${esc(x.n)}</span></label>`).join('')}
+  ${isAdmin()?'<div class="switch" style="margin-top:14px"><input type="checkbox" id="siG" checked> <span>💾 Guardar como selección predeterminada</span></div>':''}`,()=>{
+  a=$('siA').value;b=$('siB').value;if(!a||!b)return'Elige las fechas';if(a>b)[a,b]=[b,a];const keys=[...document.querySelectorAll('[data-sk]')].filter(c=>c.checked).map(c=>c.dataset.sk);if(!keys.length)return'Marca al menos una opción';
+  if(isAdmin()&&$('siG')&&$('siG').checked){cfg.sisExp=keys;saveCfg();try{compRevisar()}catch(e){}}
+  let o;try{o=sisHojas(keys,a,b)}catch(e){console.error(e);return'No se pudo armar el archivo: '+e.message}if(!o.res.some(([,n])=>n))return'No hay datos en esas fechas para lo que marcaste';
+  descargarXlsx('Sistema_Avicola_'+a+(a!==b?'_al_'+b:'')+'.xlsx',o.H)})}
 /* ---------- PESAJE (peso individual de cada ave) ---------- */
 let pes=load('pes',[]);function savePes(){store('pes',pes)}
 const ZONAS={prod:['Tanque','Medio','Fondo'],lev:['A','B','C','D','E','F','G','H']};
@@ -4627,7 +4670,7 @@ $('agAct').onclick=()=>agBajar(true);
 
 /* ---------- USUARIOS Y CONFIGURACIÓN COMPARTIDA ENTRE TODOS LOS CELULARES (vía la hoja de Drive) ---------- */
 // lo que el administrador configura y todos los celulares deben tener igual
-const COMP=['fcm','sanProd','sanArea','sanTC','sanTqG','sanTqP','usuarios','roles','pgal','lgal','causas','causasVer','galpones','kgSaco','aves','maxAvesP','maxAvesL','hxj','jxz','jxzL','hidU','aliGr','aliBalde','aliG','sisGalp','sisCod','vacTpl','hidCfg','aglCfg','regCfg','phcCfg','plMet','saVias'];
+const COMP=['fcm','sanProd','sanArea','sanTC','sanTqG','sanTqP','usuarios','roles','pgal','lgal','causas','causasVer','galpones','kgSaco','aves','maxAvesP','maxAvesL','hxj','jxz','jxzL','hidU','aliGr','aliBalde','aliG','sisGalp','sisCod','vacTpl','hidCfg','aglCfg','regCfg','phcCfg','plMet','saVias','sisExp'];
 function compDatos(){const o={};COMP.forEach(k=>{if(cfg[k]!==undefined)o[k]=cfg[k]});return o}
 function compFirma(){try{return JSON.stringify(compDatos())}catch(e){return''}}
 let compT=null;
