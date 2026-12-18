@@ -876,7 +876,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Aplicativo Granja v10.24 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Aplicativo Granja v10.25 · Kevin Mendoza Astocaza</div>
 </section>
 
 </main>
@@ -3277,16 +3277,33 @@ const LV_CAUSAS=[['IT',''],['RQ',''],['DT',''],['CN',''],['GL',''],['OT','otros'
 const LV_DIETAS=['PIC','PREP','IPH','CREC'];
 function semNac(nac,f){const d=Math.round((dnum(f)-dnum(nac)));return d<=0?0:Math.ceil(d/7)}
 function stdLev(sem){const x=STD_LEV[Math.max(1,Math.min(27,+sem||0))];return x?{p:[x[0],x[1]],c:[x[2],x[3],x[4]],w:[x[5],x[6],x[7]],m:x[8]}:null}
-let lev=load('lev',{});function saveLev(){store('lev',lev)}
+let lev=load('lev',{});function saveLev(){store('lev',lev);LC_MEMO=null;LV_IDX=null}
+/* En el historial importado de tu Excel, los días donde el saldo salta (traslados entre galpones, conteos)
+   quedan como corrección fija; los demás se recalculan en cadena. */
+function lvAnclas(subir){const G={};Object.keys(lev).sort().forEach(f=>Object.entries(lev[f].g||{}).forEach(([g,r])=>(G[g]=G[g]||[]).push([f,r])));let n=0;
+ Object.values(G).forEach(L=>{let pv=null,pvSal=null;L.forEach(([f,r])=>{const sal=pnum(r.saldo);
+  if(r.por==='Hoja de levante'&&sal!=null&&pv&&pvSal!=null&&(pv.lote||'')===(r.lote||'')){const esp=pvSal-(pnum(pv.muertas)||0)-(pnum(pv.venta)||0)-(pnum(pv.env)||0);if(Math.abs(sal-esp)>=1&&!r.saldoMan){r.saldoMan=1;n++;if(subir){r.upd=new Date().toISOString();try{encolar({op:'lev',fila:{clave:f+'|'+(+r.g||0),fecha:f}})}catch(e){}}}}
+  pvSal=r.por==='Hoja de levante'||r.saldoMan||pvSal==null?(sal??(pvSal!=null&&pv?pvSal-(pnum(pv.muertas)||0)-(pnum(pv.venta)||0)-(pnum(pv.env)||0):null)):pvSal-(pnum(pv.muertas)||0)-(pnum(pv.venta)||0)-(pnum(pv.env)||0);pv=r})});
+ if(n)saveLev();return n}
+setTimeout(()=>{try{if(localStorage.getItem('mortgalpon_fixSaldo1'))return;const n=lvAnclas(false);localStorage.setItem('mortgalpon_fixSaldo1','1');if(n)Object.keys(lev).forEach(f=>Object.entries(lev[f].g||{}).forEach(([g,r])=>{if(r.saldoMan&&r.por==='Hoja de levante'){try{encolar({op:'lev',fila:filaLev(f,+g)})}catch(e){}}}))}catch(e){console.error(e)}},3000);
 function lgcfg(g){return(cfg.lgal||[]).find(x=>+x.g===+g)||{g:+g}}
 function lGalpones(f){const d=f||hoy();return(cfg.lgal||[]).filter(x=>!x.tras||d<=x.tras).map(x=>+x.g).filter(Boolean)}
-function prevLev(g,f){const fs=Object.keys(lev).filter(x=>x<f&&lev[x]&&lev[x].g&&lev[x].g[g]).sort();return fs.length?fs[fs.length-1]:null}
+let LV_IDX=null;
+function prevLev(g,f){if(!LV_IDX){LV_IDX={};setTimeout(()=>{LV_IDX=null},0)}let fs=LV_IDX[g];if(!fs)fs=LV_IDX[g]=Object.keys(lev).filter(x=>lev[x]&&lev[x].g&&lev[x].g[g]).sort();let lo=0,hi=fs.length-1,r=null;while(lo<=hi){const m=(lo+hi)>>1;if(fs[m]<f){r=fs[m];lo=m+1}else hi=m-1}return r}
 function ultPesaje(g,f){const l=pes.filter(p=>p.tipo==='lev'&&+p.galpon===+g&&p.fecha<=f).sort((a,b)=>b.fecha.localeCompare(a.fecha));return l[0]||null}
+/* El saldo de cada día sale SIEMPRE del saldo final del día anterior (cadena completa), así cualquier cambio
+   de mortalidad, descarte o aves enviadas a producción se descuenta en todos los días siguientes.
+   Solo manda un saldo guardado si es una corrección manual (saldoMan) o el primer día del galpón. */
+let LC_MEMO=null;
 function lcalc(f,g,over,depth){
- depth=depth||0;const row=over||(lev[f]&&lev[f].g&&lev[f].g[g])||null;const r=row||{};const pc=lgcfg(g);
- let prev=null;if(depth<4&&(pnum(r.saldo)==null||pnum(r.hini)==null||!r.dieta)){const pf=prevLev(g,f);if(pf)prev=lcalc(pf,g,null,depth+1)}
+ if(!over){if(!LC_MEMO){LC_MEMO={};setTimeout(()=>{LC_MEMO=null},0)}const k=f+'|'+g;if(LC_MEMO[k])return LC_MEMO[k];const o=lcalc0(f,g,null);LC_MEMO[k]=o;return o}
+ return lcalc0(f,g,over)}
+function lcalc0(f,g,over){
+ const row=over||(lev[f]&&lev[f].g&&lev[f].g[g])||null;const r=row||{};const pc=lgcfg(g);
+ let prev=null;{const pf=prevLev(g,f);if(pf)prev=lcalc(pf,g)}
+ const salMan=pnum(r.saldo)!=null&&(r.saldoMan||!prev||(prev&&prev.lote&&r.lote&&prev.lote!==r.lote));
  const o={g:+g,f,lote:r.lote||pc.lote||'',edad:pnum(r.edad)??(pc.nac?semNac(pc.nac,f):edadEn(pc,f)),dieta:r.dieta||(prev&&prev.dieta)||pc.dieta||'',
-  saldo:pnum(r.saldo)??(prev?prev.neto:pnum(pc.aves)),muertas:pnum(r.muertas)||0,venta:pnum(r.venta)||0,env:pnum(r.env)||0,sacos:pnum(r.sacos),
+  saldo:salMan?pnum(r.saldo):(prev?prev.neto:(pnum(r.saldo)??pnum(pc.aves))),saldoMan:salMan&&!!prev,muertas:pnum(r.muertas)||0,venta:pnum(r.venta)||0,env:pnum(r.env)||0,sacos:pnum(r.sacos),
   kg:pnum(r.kg)??(pnum(r.sacos)!=null?pnum(r.sacos)*(+cfg.kgSaco||40):null),hini:pnum(r.hini)??(prev?prev.hfin:null)??(()=>{const a=hidAnt(g,f);return a?+a.lect:null})(),hfin:pnum(r.hfin)??hidLect(g,f),existe:!!row,por:r.por||''};
  o.neto=o.saldo!=null?o.saldo-o.muertas-o.venta-o.env:null;o.tras=pc.tras===f;
  o.gave=o.kg!=null&&o.neto?o.kg*1000/o.neto:null;
@@ -3315,7 +3332,7 @@ function renderLev(){
 }
 $('lFecha').onchange=renderLev;
 let leG=null;
-function leVals(){const o={},m={};let hayM=false;$('lEd').querySelectorAll('input[data-k]').forEach(i=>{const k=i.dataset.k,v=i.value.trim();if(v==='')return;
+function leVals(){const o={},m={};let hayM=false;$('lEd').querySelectorAll('input[data-k]').forEach(i=>{const k=i.dataset.k,v=i.value.trim();if(v==='')return;if(i.classList.contains('auto'))return;
   if(k.startsWith('m_')){const n=pnum(v);if(n){m[k.slice(2)]=n}hayM=true;return}
   o[k]=k==='dieta'?v.toUpperCase():k==='obs'?v:v});
  if(hayM){o.m=m;o.muertas=String(Object.values(m).reduce((a,b)=>a+b,0))}
@@ -3366,7 +3383,7 @@ $('lePesar').onclick=()=>{const f=$('lFecha').value||hoy();$('lEd').classList.ad
 $('leGuardar').onclick=()=>{const f=$('lFecha').value||hoy();if(!puedeDia('lev',f)){toast((cur&&cur.ant&&+cur.antD?'Solo puedes registrar hasta '+cur.antD+' día(s) atrás':'No tienes permiso para esta fecha'+'. El administrador puede darte el permiso «fechas anteriores».'));return}
  const v=leVals();const o=lcalc(f,leG,v);if(v.kg==null&&v.sacos==null&&v.hfin==null&&v.muertas==null&&v.venta==null&&v.env==null&&v.peso==null&&!$('leTrC').checked){toast('Ingresa al menos un dato');return}
  if($('leTrC').checked&&o.neto>0&&!confirm('Quedarían '+f1(o.neto)+' aves en el galpón. ¿Cerrarlo igual?'))return;
- ['saldo','hini','dieta','edad'].forEach(k=>{if(v[k]==null&&o[k]!=null&&o[k]!=='')v[k]=o[k]});
+ ['hini','dieta','edad'].forEach(k=>{if(v[k]==null&&o[k]!=null&&o[k]!=='')v[k]=o[k]});if(v.saldo!=null)v.saldoMan=1;
  v.lote=o.lote;v.por=cur.nombre;v.upd=new Date().toISOString();lev[f]=lev[f]||{g:{}};lev[f].g[leG]=v;saveLev();encolar({op:'lev',fila:filaLev(f,leG)});
  {const e=(cfg.lgal||[]).find(x=>+x.g===+leG);if(e){const antes=e.tras;if($('leTrC').checked)e.tras=f;else if(e.tras===f)delete e.tras;if(antes!==e.tras){saveCfg();try{compRevisar()}catch(er){}}}}
  exito($('leTrC').checked?'Galpón '+leG+' trasladado a producción':'Galpón '+leG+' guardado');const gs=lGalpones(f);const i=gs.indexOf(leG);const sig=gs.slice(i+1).find(g=>!lcalc(f,g).completo)??gs.find(g=>!lcalc(f,g).completo);
@@ -3375,7 +3392,7 @@ $('leGuardar').onclick=()=>{const f=$('lFecha').value||hoy();if(!puedeDia('lev',
 function lvAplicar(pk,silencio){let n=0;cfg.lgal=cfg.lgal||[];
  Object.keys(pk.dias).sort().forEach(f=>Object.entries(pk.dias[f]).forEach(([g,r])=>{lev[f]=lev[f]||{g:{}};const l=lev[f].g[g];
   if(!l||l.por==='Hoja de levante'){lev[f].g[g]=Object.assign({upd:'2000-01-01T00:00:00.000Z'},r);n++;try{encolar({op:'lev',fila:filaLev(f,+g)})}catch(e){}}}));
- saveLev();
+ saveLev();try{lvAnclas(false)}catch(e){}
  const ultF=Object.keys(pk.dias).sort().pop(),gs=new Set(Object.keys(pk.dias[ultF]||{}).map(Number));
  gs.forEach(g=>{const fs=Object.keys(pk.dias).filter(f=>pk.dias[f][g]).sort();const u=pk.dias[fs[fs.length-1]][g],pr=pk.dias[fs[0]][g];
   let x=cfg.lgal.find(y=>+y.g===g);if(!x){x={g};cfg.lgal.push(x)}x.lote=pk.lote;x.nac=pk.nac;x.edad='';x.ref=hoy();x.dieta=u.dieta||x.dieta||'';if(!x.aves)x.aves=pr.saldo});
