@@ -876,7 +876,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Aplicativo Granja v10.20 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Aplicativo Granja v10.22 · Kevin Mendoza Astocaza</div>
 </section>
 
 </main>
@@ -2065,7 +2065,7 @@ function irA(t){
  renderNav(t);admVis();
  const G=granja&&t!=='ini'&&t!=='aju'?GRANJAS[granja]:null;
  $('hdrSub').textContent=G?G.i+' '+G.n:'';$('hdrSub').style.display=G?'block':'none';
- ({ini:renderIni,gra:renderGra,reg:renderReg,prd:renderPrd,ali:renderAli,ruta:renderRuta,lev:renderLev,luz:()=>{lzAbrirV7()},asi:()=>{renderAsi();asBajar(false)},insp:()=>{renderInsp();inBajar(false)},agua:()=>{renderAgua();agBajar(false)},san:()=>{saC=null;renderSan();saBajar(false)},trab:()=>{renderTrab();tbBajar(true)},pes:renderPes,lgr:renderLgr,vac:()=>{renderVac();recBajar(['vacl','vac'],()=>{if(!$('t-vac').classList.contains('hidden'))renderVac()})},hid:()=>{renderHid();recBajar(['hid'],()=>{if(!$('t-hid').classList.contains('hidden'))renderHid()})},agl:()=>{renderAgl();recBajar(['agl','vacl','vac'],()=>{if(!$('t-agl').classList.contains('hidden'))renderAgl()})},roe:()=>{renderRoe();recBajar(['roep','roe','roem','plpr'],()=>{if(!$('t-roe').classList.contains('hidden'))renderRoe()})},pyv:()=>{renderPyv();recBajar(['pyv'],()=>{if(!$('t-pyv').classList.contains('hidden'))renderPyv()})},lim:()=>{renderLim();recBajar(['lim'],()=>{if(!$('t-lim').classList.contains('hidden'))renderLim()})},phc:()=>{renderPhc();recBajar(['phc'],()=>{if(!$('t-phc').classList.contains('hidden'))renderPhc()})},rgo:()=>{renderRgo();recBajar(['pyv','lim','roe','roem','plpr','vac','agl','phc'],()=>{if(!$('t-rgo').classList.contains('hidden'))renderRgo()})},his:renderHis,rep:renderRep,aju:renderAju}[t]||(()=>{}))();
+ ({ini:renderIni,gra:renderGra,reg:renderReg,prd:renderPrd,ali:renderAli,ruta:renderRuta,lev:renderLev,luz:()=>{lzAbrirV7()},asi:()=>{renderAsi();asBajar(false)},insp:()=>{renderInsp();inBajar(false)},agua:()=>{renderAgua();agBajar(false)},san:()=>{saC=null;renderSan();saBajar(false)},trab:()=>{renderTrab();tbBajar(true)},pes:renderPes,lgr:renderLgr,vac:()=>{renderVac();recBajar(['vacl','vac'],()=>{if(!$('t-vac').classList.contains('hidden'))renderVac()})},hid:()=>{renderHid();recBajar(['hid'],()=>{if(!$('t-hid').classList.contains('hidden'))renderHid()})},agl:()=>{renderAgl();recBajar(['agl','vacl','vac'],()=>{if(!$('t-agl').classList.contains('hidden'))renderAgl()})},roe:()=>{renderRoe();recBajar(['roep','roe','roem','plpr'],()=>{if(!$('t-roe').classList.contains('hidden'))renderRoe()})},pyv:()=>{renderPyv();recBajar(['pyv','pyp'],()=>{if(!$('t-pyv').classList.contains('hidden'))renderPyv()})},lim:()=>{renderLim();recBajar(['lim'],()=>{if(!$('t-lim').classList.contains('hidden'))renderLim()})},phc:()=>{renderPhc();recBajar(['phc'],()=>{if(!$('t-phc').classList.contains('hidden'))renderPhc()})},rgo:()=>{renderRgo();recBajar(['pyv','lim','roe','roem','plpr','vac','agl','phc'],()=>{if(!$('t-rgo').classList.contains('hidden'))renderRgo()})},his:renderHis,rep:renderRep,aju:renderAju}[t]||(()=>{}))();
  window.scrollTo(0,0);
 }
 function renderNav(t){
@@ -2816,7 +2816,7 @@ function rgLista(W,hoja,rows,o){const per=o.rN-o.r0+1,pages=Math.max(1,Math.ceil
  return names}
 
 /* ---- filas de cada registro ---- */
-function rgFilasPyv(gr,d1,d2){return recList('pyv').filter(x=>(x.gr||'prod')===gr&&x.f>=d1&&x.f<=d2).sort((a,b)=>(a.f+a.hi).localeCompare(b.f+b.hi)).map(x=>({A:fmtF(x.f),C:x.hi||'',F:x.nom||'',R:(x.placa||'').toUpperCase(),U:x.proc||'',Y:x.mot||'',AB:x.hs||'',AI:[x.bio&&x.bio.length?'✔ '+x.bio.join(', '):'',x.obs].filter(Boolean).join(' · '),_firma:x.firma}))}
+function rgFilasPyv(gr,d1,d2){return recList('pyv').filter(x=>(x.gr||'prod')===gr&&x.f>=d1&&x.f<=d2).sort((a,b)=>(a.f+a.hi).localeCompare(b.f+b.hi)).map(x=>({A:fmtF(x.f),C:x.hi||'',F:(x.nom||'')+(x.dni?' · DNI '+x.dni:''),R:(x.placa||'').toUpperCase(),U:x.proc||'',Y:x.mot||'',AB:x.hs||'',AI:[x.bio&&x.bio.length?'✔ '+x.bio.join(', '):'',x.obs].filter(Boolean).join(' · '),_firma:x.firma}))}
 function rgFilasMed(gr,d1,d2,vac){const out=[];
  Object.values(typeof saReg!=='undefined'?saReg:{}).forEach(x=>{if(!x||x.del)return;if((x.gr||'prod')!==gr)return;if(!!vac!==/vacun/i.test(x.tipo||''))return;if(!vac&&rgEsPla(x))return;
   const F=(x.fechas&&x.fechas.length?x.fechas:[x.f]).filter(f=>f&&f>=d1&&f<=d2).sort();if(!F.length)return;const p=saProds().find(z=>z.id===x.pid)||{},venc=x.venc||p.venc;
@@ -2881,7 +2881,7 @@ function rgLim(W,k,gr,R){const F=LIM_F[k],DIAS3=['DOM','LUN','MAR','MIÉ','JUE',
  [[n1,1,16],[n2,17,R.u]].forEach(([nm,a,b])=>{const S=new XS(W,nm),obs=[];S.set('H6',RG_MES[R.m-1]+' '+R.y);
   for(let d=a;d<a+16;d++){const i=d-a,cs=xlColL(8+2*i),cn=xlColL(9+2*i);if(d>b)continue;const f=R.d1.slice(0,8)+String(d).padStart(2,'0'),dt=new Date(f+'T12:00:00');S.set(cs+7,String(d).padStart(2,'0')+'/'+String(R.m).padStart(2,'0')).set(cs+8,DIAS3[dt.getDay()]);
    const x=recs[d];if(!x)continue;limItems(k).forEach(it=>{const v=(x.it||{})[it.r];if(v==='si')S.set(cs+it.r,'X');else if(v==='no')S.set(cn+it.r,'X')});
-   if(F.prodRow&&x.prodD)S.set(cs+F.prodRow,x.prodD);S.set(cs+F.hr,x.h||'').set(cs+F.resp,(x.resp||'').toUpperCase()).set(cs+F.sup,(x.sup||'').toUpperCase());if(x.obs)obs.push(String(d).padStart(2,'0')+': '+x.obs)}
+   if(F.prodRow&&x.prodD)S.set(cs+F.prodRow,x.prodD);S.set(cs+F.hr,x.h||'').set(cs+F.resp,(x.resp||'').toUpperCase()).set(cs+F.sup,(x.sup||'').toUpperCase());if(x.obs||(x.pers||[]).length)obs.push(String(d).padStart(2,'0')+': '+[(x.pers||[]).length?'Personal: '+x.pers.join(', '):'',x.obs].filter(Boolean).join(' – '))}
   S.set('A'+F.obs,'Detallar condiciones y/o recomendaciones (si aplica)'+(obs.length?': '+obs.join(' · '):''))});
  return[n1,n2]}
 
@@ -2948,41 +2948,75 @@ function firmaPad(cv){const x=cv.getContext('2d');let dn=false,last=null,n=0;cv.
 REC_H.pyv='Registros · Ingreso personas y vehículos';REC.pyv=load('rec_pyv',{});REC_H.lim='Registros · Limpieza y desinfección';REC.lim=load('rec_lim',{});
 const PYV_MOT=['Visita técnica','Proveedor','Entrega de alimento','Recojo de huevos','Mantenimiento','Personal de la granja','Vacunación','Otro'],PYV_BIO=['Ducha','Cambio de ropa','Pediluvio','Desinfección del vehículo'];
 let pyF=null;
-function pyGuardar(x){recPut('pyv',x,['Granja','Fecha','Hora ingreso','Nombres y apellidos','Placa','Procedencia','Motivo','Hora salida','Bioseguridad','Observaciones','Registró'],[pgrN(x.gr),fmtF(x.f),x.hi,x.nom,x.placa||'',x.proc||'',x.mot||'',x.hs||'',(x.bio||[]).join(', '),x.obs||'',x.n||''])}
-function renderPyv(){const gr=pgr();if(!pyF)pyF=hoy();const L=recList('pyv').filter(x=>(x.gr||'prod')===gr&&x.f===pyF).sort((a,b)=>(b.hi||'').localeCompare(a.hi||'')),dentro=L.filter(x=>!x.hs).length;
+function pyKey(){return pgr()==='prod'?'pyvP':'pyvL'}
+function pyGuardar(x){recPut('pyv',x,['Granja','Fecha','Hora ingreso','Nombres y apellidos','DNI','Placa','Procedencia','Motivo','Hora salida','Bioseguridad','Observaciones','Registró'],[pgrN(x.gr),fmtF(x.f),x.hi,x.nom,x.dni||'',x.placa||'',x.proc||'',x.mot||'',x.hs||'',(x.bio||[]).join(', '),x.obs||'',x.n||''])}
+/* ---- personas registradas (lista para elegir al registrar el ingreso) ---- */
+REC_H.pyp='Registros · Personas registradas';REC.pyp=load('rec_pyp',{});
+function pypList(){return recList('pyp').sort((a,b)=>(a.nom||'').localeCompare(b.nom||''))}
+function pypGuardar(x){recPut('pyp',x,['Nombres y apellidos','DNI','Empresa / procedencia','Cargo','Placa','Teléfono','Motivo habitual','Registró'],[x.nom,x.dni||'',x.proc||'',x.cargo||'',x.placa||'',x.tel||'',x.mot||'',x.n||''])}
+function pypEd(x,luego){const n=!x;x=x||{id:recId()};const ed=n||isAdmin()||puedeBorrar()||x.n===cur.nombre;
+ modal(n?'👤 Registrar persona':'👤 '+x.nom,`<label>Nombres y apellidos</label><input id="ppN" value="${esc(x.nom||'')}" style="text-transform:uppercase">
+  <div class="row"><label>DNI<input id="ppD" inputmode="numeric" value="${esc(x.dni||'')}"></label><label>Teléfono<input id="ppT" inputmode="tel" value="${esc(x.tel||'')}"></label></div>
+  <label>Empresa / procedencia</label><input id="ppPr" value="${esc(x.proc||'')}">
+  <div class="row"><label>Cargo<input id="ppC" value="${esc(x.cargo||'')}"></label><label>Placa habitual<input id="ppPl" value="${esc(x.placa||'')}" style="text-transform:uppercase"></label></div>
+  <label>Motivo habitual</label><select id="ppM"><option value=""></option>${PYV_MOT.filter(m=>m!=='Otro').map(m=>`<option ${x.mot===m?'selected':''}>${m}</option>`).join('')}</select>
+  ${!n&&(isAdmin()||puedeBorrar())?'<button type="button" class="btn sm danger" id="ppDel" style="margin-top:10px">🗑 Quitar de la lista</button>':''}`,()=>{
+  if(!ed)return'Solo el administrador o quien la registró puede modificarla';const nom=$('ppN').value.trim().toUpperCase();if(nom.length<3)return'Escribe los nombres y apellidos';
+  const dni=$('ppD').value.trim();if(dni&&!/^\d{8}$/.test(dni)&&!/^[A-Z0-9]{6,12}$/i.test(dni))return'Revisa el DNI (8 dígitos) o carné';
+  if(pypList().some(z=>z.id!==x.id&&((dni&&z.dni===dni)||z.nom===nom)))return'Esa persona ya está en la lista';
+  Object.assign(x,{nom,dni,tel:$('ppT').value.trim(),proc:$('ppPr').value.trim(),cargo:$('ppC').value.trim(),placa:$('ppPl').value.trim().toUpperCase(),mot:$('ppM').value});if(n)x.n=cur.nombre;pypGuardar(x);toast(n?'Persona registrada':'Guardado');if(luego)setTimeout(()=>luego(x),60)});
+ if($('ppDel'))$('ppDel').onclick=()=>{$('modal').classList.add('hidden');confirmarBorrado('Quitar persona','Se quitará a <b>'+esc(x.nom)+'</b> de la lista (sus ingresos se mantienen).',()=>{x.del=1;pypGuardar(x);toast('Quitada');if(luego)luego(null)})}}
+function pypLista(){const L=pypList(),f=it=>`<button class="lzrow" data-pp="${it.id}" style="margin-top:6px;text-align:left"><span style="flex:1"><b>${esc(it.nom)}</b><br><small style="color:var(--mu)">${esc([it.dni?'DNI '+it.dni:'',it.proc,it.cargo,it.placa?'🚗 '+it.placa:''].filter(Boolean).join(' · '))}</small></span></button>`;
+ modal('👥 Personas registradas ('+L.length+')',`<input id="ppQ" placeholder="🔍 Buscar por nombre, DNI o empresa"><div id="ppLs">${L.map(f).join('')||'<div class="hint" style="margin-top:8px">Aún no hay personas registradas.</div>'}</div><button type="button" class="btn ok w" id="ppNew" style="margin-top:10px">➕ Registrar persona</button>`,()=>{});
+ $('ppQ').oninput=()=>{const q=$('ppQ').value.trim().toUpperCase();document.querySelectorAll('#ppLs [data-pp]').forEach(b=>{b.style.display=!q||b.textContent.toUpperCase().includes(q)?'':'none'})};
+ document.querySelectorAll('#ppLs [data-pp]').forEach(b=>b.onclick=()=>{$('modal').classList.add('hidden');setTimeout(()=>pypEd(REC.pyp[b.dataset.pp],()=>pypLista()),50)});
+ $('ppNew').onclick=()=>{$('modal').classList.add('hidden');setTimeout(()=>pypEd(null,()=>pypLista()),50)}}
+function renderPyv(){const gr=pgr();if(!pyF)pyF=hoy();const L=recList('pyv').filter(x=>(x.gr||'prod')===gr&&x.f===pyF).sort((a,b)=>(b.hi||'').localeCompare(a.hi||'')),dentro=L.filter(x=>!x.hs).length,puede=puedeDia(pyKey(),pyF);
  $('pyvBox').innerHTML=`<div class="card"><div style="display:flex;align-items:center;gap:8px"><button class="btn sm" id="pyA">◀</button><b style="flex:1;text-align:center;font-size:17px">${esc(fechaLarga(pyF))}</b><button class="btn sm" id="pyS" ${pyF>=hoy()?'disabled':''}>▶</button></div>
-  ${pyF===hoy()?'<button class="btn ok w" id="pyN" style="min-height:64px;font-size:19px;margin-top:10px">➕ Registrar ingreso</button>':''}<div class="hint" style="margin-top:6px">${L.length} ingreso(s)${dentro?' · <b style="color:var(--no)">'+dentro+' sin marcar salida</b>':''}. La persona firma en la pantalla del celular.</div></div>
-  ${L.map(x=>`<div class="card" style="padding:10px 12px"><div style="display:flex;gap:10px;align-items:center"><div style="flex:1"><b style="font-size:16px">${esc(x.nom)}</b><div class="hint">${esc([x.placa?'🚗 '+x.placa.toUpperCase():'',x.proc,x.mot].filter(Boolean).join(' · '))}</div><div style="font-weight:800;font-size:14px;margin-top:2px">⬇ ${esc(x.hi||'')} ${x.hs?' · ⬆ '+esc(x.hs):''}</div></div>${x.firma?`<img src="${x.firma}" alt="firma" style="width:96px;height:36px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:6px">`:''}</div>
+  ${puede?`<button class="btn ok w" id="pyN" style="min-height:64px;font-size:19px;margin-top:10px">➕ Registrar ingreso${pyF<hoy()?' (día anterior)':''}</button>`:pyF<hoy()?'<div class="hint" style="margin-top:8px">🔒 Para registrar días anteriores, el administrador debe activarte «fechas anteriores» en tu usuario.</div>':''}
+  <button class="btn w" id="pyP" style="margin-top:8px">👥 Personas registradas (${pypList().length})</button>
+  <div class="hint" style="margin-top:6px">${L.length} ingreso(s)${dentro?' · <b style="color:var(--no)">'+dentro+' sin marcar salida</b>':''}. La persona firma en la pantalla del celular.</div></div>
+  ${L.map(x=>`<div class="card" style="padding:10px 12px"><div style="display:flex;gap:10px;align-items:center"><div style="flex:1"><b style="font-size:16px">${esc(x.nom)}</b><div class="hint">${esc([x.dni?'DNI '+x.dni:'',x.placa?'🚗 '+x.placa.toUpperCase():'',x.proc,x.mot].filter(Boolean).join(' · '))}</div><div style="font-weight:800;font-size:14px;margin-top:2px">⬇ ${esc(x.hi||'')} ${x.hs?' · ⬆ '+esc(x.hs):''}</div></div>${x.firma?`<img src="${x.firma}" alt="firma" style="width:96px;height:36px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:6px">`:'<span style="color:var(--no);font-weight:800;font-size:13px">sin firma</span>'}</div>
   <div class="row" style="margin-top:8px">${x.hs?'':`<button class="btn sm ok" data-sal="${x.id}">⬆ Marcar salida</button>`}<button class="btn sm" data-ed="${x.id}">Ver / editar</button></div></div>`).join('')}`;
- $('pyA').onclick=()=>{pyF=lzMas(pyF,-1);renderPyv()};$('pyS').onclick=()=>{if(pyF<hoy()){pyF=lzMas(pyF,1);renderPyv()}};if($('pyN'))$('pyN').onclick=()=>pyEd(null);
- $('pyvBox').querySelectorAll('[data-sal]').forEach(b=>b.onclick=()=>{const x=REC.pyv[b.dataset.sal];modal('⬆ Salida · '+x.nom,`<label>Hora de salida</label><input type="time" id="pyHs" value="${new Date().toTimeString().slice(0,5)}">`,()=>{const h=$('pyHs').value;if(!h)return'Indica la hora';if(x.f===hoy()&&h<x.hi)return'La salida no puede ser antes del ingreso ('+x.hi+')';x.hs=h;pyGuardar(x);renderPyv();exito('Salida registrada')})});
+ $('pyA').onclick=()=>{pyF=lzMas(pyF,-1);renderPyv()};$('pyS').onclick=()=>{if(pyF<hoy()){pyF=lzMas(pyF,1);renderPyv()}};if($('pyN'))$('pyN').onclick=()=>pyEd(null);$('pyP').onclick=pypLista;
+ $('pyvBox').querySelectorAll('[data-sal]').forEach(b=>b.onclick=()=>{const x=REC.pyv[b.dataset.sal];modal('⬆ Salida · '+x.nom,`<label>Hora de salida</label><input type="time" id="pyHs" value="${x.f===hoy()?new Date().toTimeString().slice(0,5):''}">`,()=>{const h=$('pyHs').value;if(!h)return'Indica la hora';if(h<x.hi)return'La salida no puede ser antes del ingreso ('+x.hi+')';x.hs=h;pyGuardar(x);renderPyv();exito('Salida registrada')})});
  $('pyvBox').querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>pyEd(REC.pyv[b.dataset.ed]))}
-function pyEd(x){const n=!x,gr=pgr();x=x||{id:recId(),gr,f:hoy(),hi:new Date().toTimeString().slice(0,5),bio:[]};const soloVer=!n&&!puedeBorrar()&&x.n!==cur.nombre;
- const prev={};recList('pyv').filter(z=>(z.gr||'prod')===gr).sort((a,b)=>a.f.localeCompare(b.f)).forEach(z=>prev[(z.nom||'').toUpperCase()]=z);
- modal(n?'🚗 Nuevo ingreso':'🚗 '+x.nom,`<label>Nombres y apellidos</label><input id="pyNom" list="pyL" value="${esc(x.nom||'')}" autocomplete="off"><datalist id="pyL">${Object.values(prev).map(z=>`<option value="${esc(z.nom)}">`).join('')}</datalist>
-  <div class="row"><label>Placa del vehículo<input id="pyPl" value="${esc(x.placa||'')}" placeholder="Si llegó en vehículo" style="text-transform:uppercase"></label><label>Hora de ingreso<input type="time" id="pyHi" value="${x.hi||''}"></label></div>
+function pyEd(x){const n=!x,gr=pgr();x=x||{id:recId(),gr,f:pyF||hoy(),hi:pyF&&pyF<hoy()?'':new Date().toTimeString().slice(0,5),bio:[]};
+ const soloVer=!n&&!isAdmin()&&!puedeBorrar()&&x.n!==cur.nombre,P=pypList();let pad=null;
+ const canvas='<canvas id="pyCv" style="width:100%;height:150px;background:#fff;border:2px dashed var(--line);border-radius:12px;touch-action:none;display:block"></canvas><button type="button" class="btn sm" id="pyBo" style="margin-top:6px">Borrar firma</button>';
+ modal(n?'🚗 Nuevo ingreso · '+fmtF(x.f):'🚗 '+x.nom+' · '+fmtF(x.f),`<label>Persona registrada</label><select id="pySel"><option value="">— Elegir de la lista (${P.length}) —</option>${P.map(z=>`<option value="${z.id}">${esc(z.nom)}${z.dni?' · '+z.dni:''}${z.proc?' · '+esc(z.proc):''}</option>`).join('')}</select>
+  <label>Nombres y apellidos</label><input id="pyNom" value="${esc(x.nom||'')}" autocomplete="off" style="text-transform:uppercase">
+  <div class="row"><label>DNI<input id="pyDni" inputmode="numeric" value="${esc(x.dni||'')}"></label><label>Hora de ingreso<input type="time" id="pyHi" value="${x.hi||''}"></label></div>
+  <div class="row"><label>Placa del vehículo<input id="pyPl" value="${esc(x.placa||'')}" placeholder="Si llegó en vehículo" style="text-transform:uppercase"></label></div>
   <label>Procedencia</label><input id="pyPr" value="${esc(x.proc||'')}" placeholder="Empresa o lugar de donde viene">
   <label>Motivo del ingreso</label>${lvChips('pyMo',PYV_MOT.map(m=>[m,m]),PYV_MOT.includes(x.mot)?[x.mot]:x.mot?['Otro']:[])}<input id="pyMoT" value="${esc(PYV_MOT.includes(x.mot)?'':x.mot||'')}" placeholder="Detalle del motivo (opcional)" style="margin-top:6px">
   <label>Bioseguridad cumplida</label>${lvChips('pyBi',PYV_BIO.map(m=>[m,m]),x.bio||[])}
   ${n?'':`<label>Hora de salida</label><input type="time" id="pyHs2" value="${x.hs||''}">`}
-  <label>Firma de la persona</label>${x.firma&&!n?`<img src="${x.firma}" style="width:100%;max-width:300px;background:#fff;border:1px solid var(--line);border-radius:10px;display:block">`:`<canvas id="pyCv" style="width:100%;height:150px;background:#fff;border:2px dashed var(--line);border-radius:12px;touch-action:none;display:block"></canvas><button type="button" class="btn sm" id="pyBo" style="margin-top:6px">Borrar firma</button>`}
+  <label>Firma de la persona</label><div id="pyFir">${x.firma&&!n?`<img src="${x.firma}" style="width:100%;max-width:300px;background:#fff;border:1px solid var(--line);border-radius:10px;display:block">${soloVer?'':'<button type="button" class="btn sm" id="pyReF" style="margin-top:6px">✍️ Cambiar firma</button>'}`:canvas}</div>
   <label>Observaciones</label><input id="pyOb" value="${esc(x.obs||'')}" placeholder="Opcional">
+  ${n?'<div class="switch" style="margin-top:10px"><input type="checkbox" id="pyAdd" checked> <span>👥 Guardar en la lista de personas (si no está)</span></div>':''}
   ${!n&&puedeBorrar()?'<button type="button" class="btn sm danger" id="pyDel" style="margin-top:10px">🗑 Eliminar</button>':''}`,()=>{
-  if(soloVer)return'Solo quien lo registró o el administrador puede modificarlo';const nom=$('pyNom').value.trim();if(nom.length<3)return'Escribe los nombres y apellidos';
-  if(pad&&pad.vacia())return'Falta la firma de la persona';const mo=lvChipsVal('pyMo')[0]||'',mt=$('pyMoT').value.trim();
-  Object.assign(x,{nom:nom.toUpperCase(),placa:$('pyPl').value.trim().toUpperCase(),hi:$('pyHi').value,proc:$('pyPr').value.trim(),mot:mo==='Otro'||!mo?(mt||mo):mo+(mt?' – '+mt:''),bio:lvChipsVal('pyBi'),obs:$('pyOb').value.trim()});
-  if($('pyHs2'))x.hs=$('pyHs2').value;if(pad)x.firma=pad.png();if(n)x.n=cur.nombre;pyGuardar(x);pyF=x.f;renderPyv();exito(n?'Ingreso registrado':'Guardado')});
- lvChipsToggle('pyMo',false);lvChipsToggle('pyBi',true);const cv=$('pyCv'),pad=cv?firmaPad(cv):null;if($('pyBo'))$('pyBo').onclick=()=>pad.borrar();
- $('pyNom').onchange=()=>{const z=prev[$('pyNom').value.trim().toUpperCase()];if(z&&n){if(!$('pyPl').value)$('pyPl').value=z.placa||'';if(!$('pyPr').value)$('pyPr').value=z.proc||''}};
+  if(soloVer)return'Solo quien lo registró o el administrador puede modificarlo';if(!puedeDia(pyKey(),x.f))return'No tienes permiso para registrar esa fecha';
+  const nom=$('pyNom').value.trim().toUpperCase();if(nom.length<3)return'Escribe los nombres y apellidos o elige de la lista';if(!$('pyHi').value)return'Indica la hora de ingreso';
+  if(pad&&pad.vacia())return'Falta la firma de la persona';if(!pad&&!x.firma)return'Falta la firma de la persona';const mo=lvChipsVal('pyMo')[0]||'',mt=$('pyMoT').value.trim();
+  Object.assign(x,{nom,dni:$('pyDni').value.trim(),placa:$('pyPl').value.trim().toUpperCase(),hi:$('pyHi').value,proc:$('pyPr').value.trim(),mot:mo==='Otro'||!mo?(mt||mo):mo+(mt?' – '+mt:''),bio:lvChipsVal('pyBi'),obs:$('pyOb').value.trim()});
+  if($('pyHs2'))x.hs=$('pyHs2').value;if(pad)x.firma=pad.png();if(n)x.n=cur.nombre;
+  if(n&&$('pyAdd')&&$('pyAdd').checked&&!P.some(z=>z.nom===x.nom||(x.dni&&z.dni===x.dni)))pypGuardar({id:recId(),nom:x.nom,dni:x.dni,proc:x.proc,placa:x.placa,mot:PYV_MOT.includes(mo)&&mo!=='Otro'?mo:'',n:cur.nombre});
+  pyGuardar(x);pyF=x.f;renderPyv();exito(n?'Ingreso registrado':'Guardado')});
+ lvChipsToggle('pyMo',false);lvChipsToggle('pyBi',true);
+ const iniPad=()=>{const cv=$('pyCv');if(!cv)return;pad=firmaPad(cv);$('pyBo').onclick=()=>pad.borrar()};iniPad();
+ if($('pyReF'))$('pyReF').onclick=()=>{$('pyFir').innerHTML=canvas+'<div class="hint">La nueva firma reemplaza a la anterior al guardar.</div>';iniPad()};
+ $('pySel').onchange=()=>{const z=REC.pyp[$('pySel').value];if(!z)return;$('pyNom').value=z.nom||'';$('pyDni').value=z.dni||'';$('pyPl').value=z.placa||'';$('pyPr').value=z.proc||'';
+  if(z.mot){document.querySelectorAll('#pyMo [data-v]').forEach(b=>{if((b.dataset.v===z.mot)!==b.classList.contains('on'))b.click()})}};
  if($('pyDel'))$('pyDel').onclick=()=>{$('modal').classList.add('hidden');confirmarBorrado('Eliminar ingreso','Se eliminará el ingreso de <b>'+esc(x.nom)+'</b>.',()=>{x.del=1;pyGuardar(x);renderPyv();toast('Eliminado')})}}
 
 /* ---- CONTROL DE LIMPIEZA Y DESINFECCIÓN ---- */
 let lmF=null,lmK='ban';
-function lmGuardar(x){const F=LIM_F[x.fmt],L=limItems(x.fmt),no=L.filter(it=>(x.it||{})[it.r]==='no');recPut('lim',x,['Granja','Formato','Fecha','Hora','Cumple','No cumple','Detalle NO','Productos','Responsable','Supervisor','Observaciones'],[pgrN(x.gr),F.n,fmtF(x.f),x.h||'',L.length-no.length,no.length,no.map(i=>i.n).join(', '),x.prodD||'',x.resp||'',x.sup||'',x.obs||''])}
+function lmGuardar(x){const F=LIM_F[x.fmt],L=limItems(x.fmt),no=L.filter(it=>(x.it||{})[it.r]==='no');recPut('lim',x,['Granja','Formato','Fecha','Hora','Cumple','No cumple','Detalle NO','Productos','Personal que realizó','Responsable','Supervisor','Observaciones'],[pgrN(x.gr),F.n,fmtF(x.f),x.h||'',L.length-no.length,no.length,no.map(i=>i.n).join(', '),x.prodD||'',(x.pers||[]).join(', '),x.resp||'',x.sup||'',x.obs||''])}
 function renderLim(){const gr=pgr();if(!lmF)lmF=hoy();const mes=lmF.slice(0,7),M=recList('lim').filter(x=>(x.gr||'prod')===gr&&x.fmt===lmK&&x.f.slice(0,7)===mes).sort((a,b)=>b.f.localeCompare(a.f)),dia=M.find(x=>x.f===lmF);
  const nNo=x=>limItems(x.fmt).filter(it=>(x.it||{})[it.r]==='no').length;
  $('limBox').innerHTML=lvTabs('lmT',Object.keys(LIM_F).map(k=>[k,LIM_F[k].n]),lmK)+`<div class="card"><div style="display:flex;align-items:center;gap:8px"><button class="btn sm" id="lmA">◀</button><b style="flex:1;text-align:center;font-size:17px">${esc(fechaLarga(lmF))}</b><button class="btn sm" id="lmS" ${lmF>=hoy()?'disabled':''}>▶</button></div>
-  ${dia?`<div style="margin-top:10px;font-size:16px;font-weight:800;color:${nNo(dia)?'var(--no)':'var(--ok)'}">${nNo(dia)?'⚠ '+nNo(dia)+' punto(s) NO cumplen':'✔ Todo cumple'} · ${esc(dia.h||'')}</div><div class="hint">Responsable: ${esc(dia.resp||'')}</div><button class="btn w" id="lmEd" style="margin-top:8px">Ver / editar</button>`:(puedeDia(pkeyLim(),lmF)?'<button class="btn ok w" id="lmN" style="min-height:64px;font-size:19px;margin-top:10px">🧽 Registrar limpieza del día</button>':'<div class="hint" style="margin-top:8px">Sin registro este día.</div>')}</div>
+  ${dia?`<div style="margin-top:10px;font-size:16px;font-weight:800;color:${nNo(dia)?'var(--no)':'var(--ok)'}">${nNo(dia)?'⚠ '+nNo(dia)+' punto(s) NO cumplen':'✔ Todo cumple'} · ${esc(dia.h||'')}</div><div class="hint">Personal: ${esc((dia.pers||[]).join(', ')||'—')} · Responsable: ${esc(dia.resp||'')}</div><button class="btn w" id="lmEd" style="margin-top:8px">Ver / editar</button>`:(puedeDia(pkeyLim(),lmF)?'<button class="btn ok w" id="lmN" style="min-height:64px;font-size:19px;margin-top:10px">🧽 Registrar limpieza del día</button>':'<div class="hint" style="margin-top:8px">Sin registro este día.</div>')}</div>
   <div class="card"><b>${RG_MES[+mes.slice(5,7)-1]} · ${M.length} día(s) registrados</b>${M.map(x=>`<button class="lzrow hecho" data-f="${x.f}" style="margin-top:6px"><span style="flex:1;font-weight:800">${fmtF(x.f)} · ${esc(x.h||'')}</span><span style="font-weight:800;color:${nNo(x)?'var(--no)':'var(--ok)'}">${nNo(x)?nNo(x)+' NO':'✔'}</span></button>`).join('')}</div>`;
  $('lmT').querySelectorAll('button').forEach(b=>b.onclick=()=>{lmK=b.dataset.v;renderLim()});
  $('lmA').onclick=()=>{lmF=lzMas(lmF,-1);renderLim()};$('lmS').onclick=()=>{if(lmF<hoy()){lmF=lzMas(lmF,1);renderLim()}};
@@ -2993,10 +3027,13 @@ function lmEd(x){const n=!x,gr=pgr(),C=rgCfg(gr);x=x||{id:recId(),gr,fmt:lmK,f:l
  const fila=it=>`<div class="lmIt" data-r="${it.r}" style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)"><span style="flex:1;font-size:15px">${esc(it.n)}</span><button type="button" data-v="si" class="btn sm" style="min-width:58px">SI</button><button type="button" data-v="no" class="btn sm" style="min-width:58px">NO</button></div>`;
  modal('🧽 '+F.n+' · '+fmtF(x.f),F.sec.map(([s])=>`<div class="psec">${esc(s)}</div>`+L.filter(it=>it.s===s).map(fila).join('')).join('')+
   (F.prodRow?`<label>Productos de desinfección usados</label><input id="lmPd" value="${esc(x.prodD||'')}" placeholder="Ej.: cloro, amonio cuaternario">`:'')+
-  `<div class="row"><label>Hora de limpieza<input type="time" id="lmH" value="${x.h||''}"></label></div><label>Responsable</label><input id="lmR" value="${esc(x.resp||'')}"><label>Supervisor</label><input id="lmSu" value="${esc(x.sup||'')}">
+  `<div class="psec">👷 Personal que realizó la ${x.fmt==='gen'?'limpieza y desinfección':'limpieza'}</div>${(()=>{let N=[];try{N=asPers().map(p=>p.nom).filter(Boolean)}catch(e){}const ex=(x.pers||[]).filter(v=>!N.includes(v));N=N.concat(ex);return N.length?`<input id="lmPq" placeholder="🔍 Buscar personal" style="margin-bottom:6px">`+lvChips('lmPe',N.map(v=>[v,v]),x.pers||[]):''})()}<input id="lmPo" placeholder="Otros (separa con comas)" style="margin-top:6px">
+  <div class="row"><label>Hora de limpieza<input type="time" id="lmH" value="${x.h||''}"></label></div><label>Responsable</label><input id="lmR" value="${esc(x.resp||'')}"><label>Supervisor</label><input id="lmSu" value="${esc(x.sup||'')}">
   <label>Condiciones / recomendaciones</label><input id="lmO" value="${esc(x.obs||'')}" placeholder="Opcional">${!n&&puedeBorrar()?'<button type="button" class="btn sm danger" id="lmDel" style="margin-top:10px">🗑 Eliminar</button>':''}`,()=>{
   if(!n&&!puedeBorrar()&&x.n!==cur.nombre)return'Solo quien lo registró o el administrador puede modificarlo';
-  Object.assign(x,{it:v,h:$('lmH').value,resp:$('lmR').value.trim(),sup:$('lmSu').value.trim(),obs:$('lmO').value.trim()});if($('lmPd'))x.prodD=$('lmPd').value.trim();if(n)x.n=cur.nombre;lmGuardar(x);renderLim();exito('Limpieza registrada')});
+  const pe=($('lmPe')?lvChipsVal('lmPe'):[]).concat($('lmPo').value.split(',').map(z=>z.trim().toUpperCase()).filter(Boolean));if(!pe.length)return'Indica el personal que realizó la labor';
+  Object.assign(x,{pers:[...new Set(pe)],it:v,h:$('lmH').value,resp:$('lmR').value.trim(),sup:$('lmSu').value.trim(),obs:$('lmO').value.trim()});if($('lmPd'))x.prodD=$('lmPd').value.trim();if(n)x.n=cur.nombre;lmGuardar(x);renderLim();exito('Limpieza registrada')});
+ if($('lmPe')){lvChipsToggle('lmPe',true);$('lmPq').oninput=()=>{const q=$('lmPq').value.trim().toUpperCase();$('lmPe').querySelectorAll('[data-v]').forEach(b=>{b.style.display=!q||b.dataset.v.toUpperCase().includes(q)||b.classList.contains('on')?'':'none'})}}
  const pinta=()=>document.querySelectorAll('.lmIt').forEach(d=>{const r=+d.dataset.r;d.querySelectorAll('button').forEach(b=>{const on=v[r]===b.dataset.v;b.style.background=on?(b.dataset.v==='si'?'var(--ok)':'var(--no)'):'';b.style.color=on?'#fff':''})});
  document.querySelectorAll('.lmIt button').forEach(b=>b.onclick=()=>{v[+b.closest('.lmIt').dataset.r]=b.dataset.v;pinta()});pinta();
  if($('lmDel'))$('lmDel').onclick=()=>{$('modal').classList.add('hidden');confirmarBorrado('Eliminar registro','Se eliminará la limpieza del '+fmtF(x.f)+'.',()=>{x.del=1;lmGuardar(x);renderLim();toast('Eliminado')})}}
