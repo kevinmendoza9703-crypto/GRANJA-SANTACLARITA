@@ -876,7 +876,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Aplicativo Granja v10.22 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Aplicativo Granja v10.24 · Kevin Mendoza Astocaza</div>
 </section>
 
 </main>
@@ -910,6 +910,9 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <div class="lvTop" id="leTop"></div>
   <div class="psec">💀 Mortalidad del día <span id="leMTot" style="float:right"></span></div>
   <div class="lvMg" id="leM"></div>
+  <div class="psec">🚚 Traslado a producción</div>
+  <div class="stp big" data-st="env" data-paso="1"><span class="nm">Enviadas a producción<small>aves que salieron hoy</small></span><button class="menos" type="button">−</button><input data-k="env" inputmode="numeric" placeholder="0"><button class="mas" type="button">+</button></div>
+  <div class="switch" style="margin-top:8px"><input type="checkbox" id="leTrC"> <span>✅ Traslado completo: el galpón queda vacío y ya no se registra más información</span></div><div class="hint" id="leTrH"></div>
   <div class="psec">🌾 Alimento</div>
   <div class="chips" id="leDieta" style="margin-top:0"></div>
   <div class="stp big" style="margin-top:8px" data-st="sacos" data-paso="1"><span class="nm">Sacos<small id="leKgS">de 40 kg</small></span><button class="menos" type="button">−</button><input data-k="sacos" inputmode="decimal"><button class="mas" type="button">+</button></div>
@@ -2984,8 +2987,8 @@ function renderPyv(){const gr=pgr();if(!pyF)pyF=hoy();const L=recList('pyv').fil
 function pyEd(x){const n=!x,gr=pgr();x=x||{id:recId(),gr,f:pyF||hoy(),hi:pyF&&pyF<hoy()?'':new Date().toTimeString().slice(0,5),bio:[]};
  const soloVer=!n&&!isAdmin()&&!puedeBorrar()&&x.n!==cur.nombre,P=pypList();let pad=null;
  const canvas='<canvas id="pyCv" style="width:100%;height:150px;background:#fff;border:2px dashed var(--line);border-radius:12px;touch-action:none;display:block"></canvas><button type="button" class="btn sm" id="pyBo" style="margin-top:6px">Borrar firma</button>';
- modal(n?'🚗 Nuevo ingreso · '+fmtF(x.f):'🚗 '+x.nom+' · '+fmtF(x.f),`<label>Persona registrada</label><select id="pySel"><option value="">— Elegir de la lista (${P.length}) —</option>${P.map(z=>`<option value="${z.id}">${esc(z.nom)}${z.dni?' · '+z.dni:''}${z.proc?' · '+esc(z.proc):''}</option>`).join('')}</select>
-  <label>Nombres y apellidos</label><input id="pyNom" value="${esc(x.nom||'')}" autocomplete="off" style="text-transform:uppercase">
+ modal(n?'🚗 Nuevo ingreso · '+fmtF(x.f):'🚗 '+x.nom+' · '+fmtF(x.f),`<label>Nombres y apellidos</label><div style="display:flex;gap:6px"><input id="pyNom" value="${esc(x.nom||'')}" autocomplete="off" placeholder="Escribe o elige de la lista (${P.length})" style="text-transform:uppercase;flex:1"><button type="button" class="btn sm" id="pyLst" style="min-width:54px">▼</button></div>
+  <div id="pySug" style="display:none;border:2px solid var(--line);border-radius:12px;max-height:260px;overflow:auto;margin-top:4px;background:var(--card,#fff)"></div>
   <div class="row"><label>DNI<input id="pyDni" inputmode="numeric" value="${esc(x.dni||'')}"></label><label>Hora de ingreso<input type="time" id="pyHi" value="${x.hi||''}"></label></div>
   <div class="row"><label>Placa del vehículo<input id="pyPl" value="${esc(x.placa||'')}" placeholder="Si llegó en vehículo" style="text-transform:uppercase"></label></div>
   <label>Procedencia</label><input id="pyPr" value="${esc(x.proc||'')}" placeholder="Empresa o lugar de donde viene">
@@ -3006,8 +3009,13 @@ function pyEd(x){const n=!x,gr=pgr();x=x||{id:recId(),gr,f:pyF||hoy(),hi:pyF&&py
  lvChipsToggle('pyMo',false);lvChipsToggle('pyBi',true);
  const iniPad=()=>{const cv=$('pyCv');if(!cv)return;pad=firmaPad(cv);$('pyBo').onclick=()=>pad.borrar()};iniPad();
  if($('pyReF'))$('pyReF').onclick=()=>{$('pyFir').innerHTML=canvas+'<div class="hint">La nueva firma reemplaza a la anterior al guardar.</div>';iniPad()};
- $('pySel').onchange=()=>{const z=REC.pyp[$('pySel').value];if(!z)return;$('pyNom').value=z.nom||'';$('pyDni').value=z.dni||'';$('pyPl').value=z.placa||'';$('pyPr').value=z.proc||'';
-  if(z.mot){document.querySelectorAll('#pyMo [data-v]').forEach(b=>{if((b.dataset.v===z.mot)!==b.classList.contains('on'))b.click()})}};
+ const elegir=z=>{$('pyNom').value=z.nom||'';$('pyDni').value=z.dni||'';$('pyPl').value=z.placa||'';$('pyPr').value=z.proc||'';
+  if(z.mot){document.querySelectorAll('#pyMo [data-v]').forEach(b=>{if((b.dataset.v===z.mot)!==b.classList.contains('on'))b.click()})}$('pySug').style.display='none';toast('Datos llenados · puedes editarlos')};
+ const sug=todos=>{const q=$('pyNom').value.trim().toUpperCase(),L=P.filter(z=>todos||!q||(z.nom+' '+(z.dni||'')+' '+(z.proc||'')).toUpperCase().includes(q)).slice(0,todos?500:8),box=$('pySug');
+  if(!L.length||(!todos&&q.length<1)){box.style.display='none';return}
+  box.innerHTML=L.map(z=>`<button type="button" data-pz="${z.id}" style="display:block;width:100%;text-align:left;padding:10px 12px;border:0;border-bottom:1px solid var(--line);background:none;font-size:16px"><b>${esc(z.nom)}</b><br><small style="color:var(--mu)">${esc([z.dni?'DNI '+z.dni:'',z.proc,z.placa?'🚗 '+z.placa:''].filter(Boolean).join(' · '))}</small></button>`).join('');box.style.display='';
+  box.querySelectorAll('[data-pz]').forEach(b=>b.onclick=()=>elegir(REC.pyp[b.dataset.pz]))};
+ $('pyNom').oninput=()=>sug(false);$('pyNom').onfocus=()=>sug(false);$('pyLst').onclick=()=>{$('pySug').style.display==='none'?sug(true):($('pySug').style.display='none')};
  if($('pyDel'))$('pyDel').onclick=()=>{$('modal').classList.add('hidden');confirmarBorrado('Eliminar ingreso','Se eliminará el ingreso de <b>'+esc(x.nom)+'</b>.',()=>{x.del=1;pyGuardar(x);renderPyv();toast('Eliminado')})}}
 
 /* ---- CONTROL DE LIMPIEZA Y DESINFECCIÓN ---- */
@@ -3271,16 +3279,16 @@ function semNac(nac,f){const d=Math.round((dnum(f)-dnum(nac)));return d<=0?0:Mat
 function stdLev(sem){const x=STD_LEV[Math.max(1,Math.min(27,+sem||0))];return x?{p:[x[0],x[1]],c:[x[2],x[3],x[4]],w:[x[5],x[6],x[7]],m:x[8]}:null}
 let lev=load('lev',{});function saveLev(){store('lev',lev)}
 function lgcfg(g){return(cfg.lgal||[]).find(x=>+x.g===+g)||{g:+g}}
-function lGalpones(){return(cfg.lgal||[]).map(x=>+x.g).filter(Boolean)}
+function lGalpones(f){const d=f||hoy();return(cfg.lgal||[]).filter(x=>!x.tras||d<=x.tras).map(x=>+x.g).filter(Boolean)}
 function prevLev(g,f){const fs=Object.keys(lev).filter(x=>x<f&&lev[x]&&lev[x].g&&lev[x].g[g]).sort();return fs.length?fs[fs.length-1]:null}
 function ultPesaje(g,f){const l=pes.filter(p=>p.tipo==='lev'&&+p.galpon===+g&&p.fecha<=f).sort((a,b)=>b.fecha.localeCompare(a.fecha));return l[0]||null}
 function lcalc(f,g,over,depth){
  depth=depth||0;const row=over||(lev[f]&&lev[f].g&&lev[f].g[g])||null;const r=row||{};const pc=lgcfg(g);
  let prev=null;if(depth<4&&(pnum(r.saldo)==null||pnum(r.hini)==null||!r.dieta)){const pf=prevLev(g,f);if(pf)prev=lcalc(pf,g,null,depth+1)}
  const o={g:+g,f,lote:r.lote||pc.lote||'',edad:pnum(r.edad)??(pc.nac?semNac(pc.nac,f):edadEn(pc,f)),dieta:r.dieta||(prev&&prev.dieta)||pc.dieta||'',
-  saldo:pnum(r.saldo)??(prev?prev.neto:pnum(pc.aves)),muertas:pnum(r.muertas)||0,venta:pnum(r.venta)||0,sacos:pnum(r.sacos),
+  saldo:pnum(r.saldo)??(prev?prev.neto:pnum(pc.aves)),muertas:pnum(r.muertas)||0,venta:pnum(r.venta)||0,env:pnum(r.env)||0,sacos:pnum(r.sacos),
   kg:pnum(r.kg)??(pnum(r.sacos)!=null?pnum(r.sacos)*(+cfg.kgSaco||40):null),hini:pnum(r.hini)??(prev?prev.hfin:null)??(()=>{const a=hidAnt(g,f);return a?+a.lect:null})(),hfin:pnum(r.hfin)??hidLect(g,f),existe:!!row,por:r.por||''};
- o.neto=o.saldo!=null?o.saldo-o.muertas-o.venta:null;
+ o.neto=o.saldo!=null?o.saldo-o.muertas-o.venta-o.env:null;o.tras=pc.tras===f;
  o.gave=o.kg!=null&&o.neto?o.kg*1000/o.neto:null;
  o.agua=o.hini!=null&&o.hfin!=null?(o.hfin-o.hini)*(cfg.hidU==='L'?1:1000):null;
  o.mlave=o.agua!=null&&o.neto?o.agua*1000/o.neto:null;
@@ -3295,12 +3303,14 @@ function lcalc(f,g,over,depth){
  o.alertas=A;o.completo=!!row&&o.kg!=null;return o}
 function renderLev(){
  if(!$('lFecha').value)$('lFecha').value=hoy();const f=$('lFecha').value;$('lFechaTxt').textContent=fechaLarga(f);
- const gs=lGalpones();let T={n:0,ok:0,aves:0,m:0,kg:0,agua:0};gs.forEach(g=>{const o=lcalc(f,g);T.n++;if(o.completo)T.ok++;T.aves+=o.neto||0;T.m+=o.muertas;T.kg+=o.kg||0;T.agua+=o.agua||0});
+ const gs=lGalpones(f);let T={n:0,ok:0,aves:0,m:0,kg:0,agua:0};gs.forEach(g=>{const o=lcalc(f,g);T.n++;if(o.completo)T.ok++;T.aves+=o.neto||0;T.m+=o.muertas;T.kg+=o.kg||0;T.agua+=o.agua||0});
  $('lResumen').innerHTML=`<div><b>${T.ok}/${T.n}</b><span>galpones listos</span></div><div><b>${f1(T.aves)}</b><span>saldo de aves</span></div><div><b>${f1(T.m)}</b><span>muertas</span></div><div><b>${f1(T.kg)}</b><span>kg alimento</span></div>`;
  lvSeedCard();
  $('lLista').innerHTML=gs.length?gs.map(g=>{const o=lcalc(f,g);const cls=o.completo?(o.alertas.length?'al':'ok'):'';const st=o.completo?(o.alertas.length?'⚠️':'✅'):'✏️';
   const ga=o.gave!=null?`<span>🌾 <b>${o.gave.toFixed(1)} g</b>/ave${o.std?' (std '+o.std.c[0]+'–'+o.std.c[1]+')':''}</span>`:`<span>🌾 <b>pendiente</b></span>`;
-  return`<button class="pit ${cls}" data-g="${g}"><span class="st">${st}</span><span style="flex:1;min-width:0"><span class="pg">Galpón ${g}</span><br><span class="pl">Lote ${esc(o.lote||'—')}${o.edad!==''?' · '+o.edad+' sem':''}</span><div class="lvMini"><span>💀 <b>${o.existe?o.muertas:'—'}</b></span>${ga}</div></span><span class="lvSal">${f1(o.neto)}<small>aves</small></span></button>`}).join(''):'<div class="card hint" style="font-size:17px">No hay galpones de levante configurados. El administrador puede <b>📥 Importar la hoja de levante</b> o agregarlos en <b>Ajustes → Levante</b>.</div>';
+  return`<button class="pit ${cls}" data-g="${g}"><span class="st">${st}</span><span style="flex:1;min-width:0"><span class="pg">Galpón ${g}</span><br><span class="pl">Lote ${esc(o.lote||'—')}${o.edad!==''?' · '+o.edad+' sem':''}</span><div class="lvMini"><span>💀 <b>${o.existe?o.muertas:'—'}</b></span>${o.env?`<span>🚚 <b>${f1(o.env)}</b> a prod.${o.tras?' · cierre':''}</span>`:''}${ga}</div></span><span class="lvSal">${f1(o.neto)}<small>aves</small></span></button>`}).join(''):'<div class="card hint" style="font-size:17px">No hay galpones de levante configurados. El administrador puede <b>📥 Importar la hoja de levante</b> o agregarlos en <b>Ajustes → Levante</b>.</div>';
+ const TR=(cfg.lgal||[]).filter(x=>x.tras&&x.tras<f);if(TR.length)$('lLista').insertAdjacentHTML('beforeend',`<div class="card hint" style="font-size:15px">🚚 Trasladados a producción: ${TR.map(x=>'<b>G'+x.g+'</b> ('+fmtF(x.tras)+')'+(isAdmin()?` <button class="btn sm" data-reab="${x.g}">Reabrir</button>`:'')).join(' · ')}</div>`);
+ $('lLista').querySelectorAll('[data-reab]').forEach(b=>b.onclick=()=>{const e=(cfg.lgal||[]).find(x=>+x.g===+b.dataset.reab);if(!e||!confirm('¿Reabrir el galpón '+e.g+'? Volverá a aparecer en el registro diario.'))return;delete e.tras;saveCfg();try{compRevisar()}catch(er){}renderLev()});
  $('lLista').querySelectorAll('.pit').forEach(b=>b.onclick=()=>abrirLEd(+b.dataset.g));
 }
 $('lFecha').onchange=renderLev;
@@ -3331,13 +3341,15 @@ function abrirLEd(g){const f=$('lFecha').value||hoy();leG=g;const o=lcalc(f,g);c
   st.querySelector('.mas').onclick=()=>{if(!ok)return;i.value=(pnum(i.value)||0)+paso;i.oninput()}});
  const ay=lvAyer(f,g);$('leAyer').disabled=!ok||!ay||(ay.sacos==null&&ay.kg==null);
  $('leAyer').onclick=()=>{const y=lvAyer(f,g);if(!y)return;const s=$('lEd').querySelector('[data-k="sacos"]'),k=$('lEd').querySelector('[data-k="kg"]');s.value=y.sacos!=null?y.sacos:'';k.value=y.sacos==null&&y.kg!=null?y.kg:'';if(!leDieta&&y.dieta){leDieta=y.dieta;marcaD()}leCalc()};
+ const pcg=lgcfg(g);$('leTrC').checked=pcg.tras===f;$('leTrC').disabled=!ok;$('leTrH').textContent=pcg.tras&&pcg.tras!==f?'Este galpón figura trasladado el '+fmtF(pcg.tras)+'.':'';
+ $('leTrC').onchange=()=>{if($('leTrC').checked){const v=leVals(),o2=lcalc(f,g,Object.assign({},v,{env:0}));const rest=o2.neto;if(rest>0&&!(pnum(v.env)>0)){$('lEd').querySelector('[data-k="env"]').value=rest}$('leTrH').textContent='Al guardar, el galpón '+g+' se cierra desde el '+fmtF(f)+'. Las aves que queden se registran como enviadas.'}else $('leTrH').textContent='';leCalc()};
  $('leGuardar').disabled=!ok;$('lEd').classList.remove('hidden');$('lEd').querySelector('.pedb').scrollTop=0;leCalc()}
 function lvGauge(tit,val,uni,rng,prom,extra){if(val==null)return'';const lo=rng[0],hi=rng[1],min=Math.min(lo*0.7,val),max=Math.max(hi*1.3,val),pc=x=>((x-min)/(max-min)*100).toFixed(1);
  const bien=val>=lo&&val<=hi,cls=bien?'bien':(val<lo*0.9||val>hi*1.1)?'mal':'';
  return`<div class="gau ${cls}"><div class="t"><span>${tit}</span><b>${val.toFixed(uni==='g'||uni==='ml'?1:0)} ${uni}</b></div><div class="bar"><div class="okz" style="left:${pc(lo)}%;width:${(pc(hi)-pc(lo)).toFixed(1)}%"></div><div class="pt" style="left:${pc(val)}%"></div></div><div class="s">${bien?'✅ Dentro':'⚠️ Fuera'} del estándar Hy-Line: ${lo}–${hi} ${uni}${prom?' (prom. '+prom+')':''}${extra||''}</div></div>`}
 function leCalc(){const f=$('lFecha').value||hoy();const v=leVals();const o=lcalc(f,leG,v);const c=(l,x,big)=>`<div class="${big?'big':''}"><span>${l}</span><b>${x}</b></div>`;
  const kgI=$('lEd').querySelector('[data-k="kg"]');kgI.placeholder=o.kg!=null&&v.kg==null?f1(o.kg)+' (auto)':'auto';
- $('leTop').innerHTML=`<div class="k">SALDO DE AVES AL CIERRE</div><div class="sal">${f1(o.neto)}</div><div class="fl"><span>Saldo inicial<b>${f1(o.saldo)}</b></span><span>Muertas<b>${o.muertas}</b></span><span>Descarte<b>${o.venta}</b></span><span>Edad<b>${o.edad!==''?o.edad+' sem':'—'}</b></span></div>`;
+ $('leTop').innerHTML=`<div class="k">SALDO DE AVES AL CIERRE</div><div class="sal">${f1(o.neto)}</div><div class="fl"><span>Saldo inicial<b>${f1(o.saldo)}</b></span><span>Muertas<b>${o.muertas}</b></span><span>Descarte<b>${o.venta}</b></span>${o.env?`<span>A producción<b>${f1(o.env)}</b></span>`:''}<span>Edad<b>${o.edad!==''?o.edad+' sem':'—'}</b></span></div>`;
  $('leMTot').innerHTML=o.muertas?`<span style="color:var(--no)">Total ${o.muertas}${o.mort!=null?' · '+o.mort.toFixed(3)+'%':''}</span>`:'<span class="hint">sin muertas</span>';
  $('leM').querySelectorAll('.stp').forEach(st=>st.classList.toggle('on',(pnum(st.querySelector('input').value)||0)>0));
  $('leGA').innerHTML=o.std?lvGauge('Alimento por ave',o.gave,'g',[o.std.c[0],o.std.c[1]],o.std.c[2],o.std&&o.neto?' · para el prom. se necesitan '+f1(Math.round(o.std.c[2]*o.neto/1000))+' kg ('+(o.std.c[2]*o.neto/1000/(+cfg.kgSaco||40)).toFixed(1)+' sacos)':''):(o.gave!=null?`<div class="gau"><div class="t"><span>Alimento por ave</span><b>${o.gave.toFixed(1)} g</b></div></div>`:'');
@@ -3352,10 +3364,12 @@ $('lDelDia').onclick=()=>{const f=$('lFecha').value||hoy();const gs=Object.keys(
 $('leCerrar').onclick=()=>{$('lEd').classList.add('hidden');renderLev()};
 $('lePesar').onclick=()=>{const f=$('lFecha').value||hoy();$('lEd').classList.add('hidden');granja='lev';store('granja','lev');zT='lev';$('zJxz').value=defJxz('lev');$('zMax').value=defMax('lev');$('zGal').value=leG;$('zFecha').value=f;$('zJxz').value=1;irA('pes')};
 $('leGuardar').onclick=()=>{const f=$('lFecha').value||hoy();if(!puedeDia('lev',f)){toast((cur&&cur.ant&&+cur.antD?'Solo puedes registrar hasta '+cur.antD+' día(s) atrás':'No tienes permiso para esta fecha'+'. El administrador puede darte el permiso «fechas anteriores».'));return}
- const v=leVals();const o=lcalc(f,leG,v);if(v.kg==null&&v.sacos==null&&v.hfin==null&&v.muertas==null&&v.venta==null&&v.peso==null){toast('Ingresa al menos un dato');return}
+ const v=leVals();const o=lcalc(f,leG,v);if(v.kg==null&&v.sacos==null&&v.hfin==null&&v.muertas==null&&v.venta==null&&v.env==null&&v.peso==null&&!$('leTrC').checked){toast('Ingresa al menos un dato');return}
+ if($('leTrC').checked&&o.neto>0&&!confirm('Quedarían '+f1(o.neto)+' aves en el galpón. ¿Cerrarlo igual?'))return;
  ['saldo','hini','dieta','edad'].forEach(k=>{if(v[k]==null&&o[k]!=null&&o[k]!=='')v[k]=o[k]});
  v.lote=o.lote;v.por=cur.nombre;v.upd=new Date().toISOString();lev[f]=lev[f]||{g:{}};lev[f].g[leG]=v;saveLev();encolar({op:'lev',fila:filaLev(f,leG)});
- exito('Galpón '+leG+' guardado');const gs=lGalpones();const i=gs.indexOf(leG);const sig=gs.slice(i+1).find(g=>!lcalc(f,g).completo)??gs.find(g=>!lcalc(f,g).completo);
+ {const e=(cfg.lgal||[]).find(x=>+x.g===+leG);if(e){const antes=e.tras;if($('leTrC').checked)e.tras=f;else if(e.tras===f)delete e.tras;if(antes!==e.tras){saveCfg();try{compRevisar()}catch(er){}}}}
+ exito($('leTrC').checked?'Galpón '+leG+' trasladado a producción':'Galpón '+leG+' guardado');const gs=lGalpones(f);const i=gs.indexOf(leG);const sig=gs.slice(i+1).find(g=>!lcalc(f,g).completo)??gs.find(g=>!lcalc(f,g).completo);
  if(sig!=null&&sig!==leG)abrirLEd(sig);else{$('lEd').classList.add('hidden');renderLev()}};
 /* importar saldos de la hoja "Lotes Levante" (Diario Lxx-x) */
 function lvAplicar(pk,silencio){let n=0;cfg.lgal=cfg.lgal||[];
@@ -3392,7 +3406,7 @@ $('lImpF').onchange=async e=>{const fl=e.target.files[0];e.target.value='';if(!f
 const LCOLS=['Fecha','Lote','Galpón','Edad (sem)','Saldo','Mortalidad','Descarte/venta','Neto','Alimento','Kg alimento','g alimento/ave','Hidrómetro inicial','Hidrómetro final','Agua (L)','ml agua/ave','Agua/alimento (L/kg)','Peso prom. kg (último)','Uniformidad %','CV %','Semana pesaje','Registrado por'];
 function filaLev(f,g){const o=lcalc(f,g);const r=(lev[f]&&lev[f].g&&lev[f].g[g])||{};return{clave:f+'|'+g,fecha:f,galpon:+g,datos:r,v:[f,o.lote,+g,o.edad,o.saldo,o.muertas,o.venta,o.neto,o.dieta,o.kg,o.gave!=null?+o.gave.toFixed(1):null,o.hini,o.hfin,o.agua!=null?+o.agua.toFixed(1):null,o.mlave!=null?+o.mlave.toFixed(0):null,o.ratio!=null?+o.ratio.toFixed(2):null,o.peso!=null?+o.peso.toFixed(3):null,o.pesoHoy||pnum(r.unif)!=null?o.unif:null,o.pesoHoy||pnum(r.cv)!=null?o.cv:null,o.pesoHoy||pnum(r.peso)!=null?o.semP:null,o.por]}}
 function celdasLev(f,g){return filaLev(f,g).v.map((x,i)=>i===0?{v:serial(f),s:7}:x)}
-function hojaLev(pares){const ex=LV_CAUSAS.map(c=>'Mort. '+c[0]).concat(['Peso (g)','Observaciones']);const r=[{c:LCOLS.concat(ex),s:1}];pares.forEach(([f,g])=>{const o=lcalc(f,g);r.push({c:celdasLev(f,g).concat(LV_CAUSAS.map(c=>o.m[c[0]]||null),[o.peso!=null?Math.round(o.peso*1000):null,o.obs||''])})});return['Levante',sheetXml(r,LCOLS.concat(ex).map(()=>11),1)]}
+function hojaLev(pares){const ex=LV_CAUSAS.map(c=>'Mort. '+c[0]).concat(['Enviadas a producción','Traslado completo','Peso (g)','Observaciones']);const r=[{c:LCOLS.concat(ex),s:1}];pares.forEach(([f,g])=>{const o=lcalc(f,g);r.push({c:celdasLev(f,g).concat(LV_CAUSAS.map(c=>o.m[c[0]]||null),[o.env||null,o.tras?'SÍ':'',o.peso!=null?Math.round(o.peso*1000):null,o.obs||''])})});return['Levante',sheetXml(r,LCOLS.concat(ex).map(()=>11),1)]}
 $('lXlsx').onclick=()=>{const f=$('lFecha').value||hoy();const gs=lGalpones().filter(g=>lcalc(f,g).existe);if(!gs.length){toast('No hay datos de levante para '+fmtF(f));return}
  const ps=pes.filter(p=>p.tipo==='lev'&&p.fecha===f);descargarXlsx('Levante_SantaClarita_'+f+'.xlsx',[hojaLev(gs.map(g=>[f,g]))].concat(ps.length?hojasPes(ps):[]))};
 
