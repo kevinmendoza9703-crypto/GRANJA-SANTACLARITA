@@ -613,6 +613,8 @@ tr.tot td{font-weight:900;background:#faf1ec}
 
 <!-- LUCES DE GALPONES -->
 <section id="t-luz" class="hidden">
+ <iframe id="lzFrame" title="Luces de galpones" style="display:block;width:100%;height:70vh;border:0;border-radius:14px;background:#fff"></iframe>
+ <div id="lzViejo" style="display:none">
  <div class="card"><h2>💡 Luces de galpones</h2>
   <div class="row lznoc"><button class="btn sm" id="lzAnt">◀</button><div id="lzNocT"></div><button class="btn sm" id="lzSig">▶</button></div>
   <button class="btn sm w hidden" id="lzHoy" style="margin-top:6px">Ir a esta noche</button>
@@ -629,6 +631,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
  <div id="lzVcfg"></div>
  <div class="row" style="margin:10px 0"><button class="btn sm" id="lzAct">🔄 Traer de otros celulares</button><button class="btn sm" id="lzXlsx">⬇ Excel</button></div>
  <div class="hint" id="lzSync" style="text-align:center"></div>
+ </div>
 </section>
 
 <!-- ASISTENCIA Y LABORES -->
@@ -877,7 +880,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Aplicativo Granja v11.0 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Aplicativo Granja v11.2 · Kevin Mendoza Astocaza</div>
 </section>
 
 </main>
@@ -2072,7 +2075,7 @@ function irA(t){
  renderNav(t);admVis();
  const G=granja&&t!=='ini'&&t!=='aju'?GRANJAS[granja]:null;
  $('hdrSub').textContent=G?G.i+' '+G.n:'';$('hdrSub').style.display=G?'block':'none';
- ({ini:renderIni,gra:renderGra,reg:renderReg,prd:renderPrd,ali:renderAli,ruta:renderRuta,lev:renderLev,luz:()=>{lzAbrirV7()},asi:()=>{renderAsi();asBajar(false)},insp:()=>{renderInsp();inBajar(false)},agua:()=>{renderAgua();agBajar(false)},san:()=>{saC=null;renderSan();saBajar(false)},trab:()=>{renderTrab();tbBajar(true)},pes:renderPes,lgr:renderLgr,vac:()=>{renderVac();recBajar(['vacl','vac'],()=>{if(!$('t-vac').classList.contains('hidden'))renderVac()})},hid:()=>{renderHid();recBajar(['hid'],()=>{if(!$('t-hid').classList.contains('hidden'))renderHid()})},agl:()=>{renderAgl();recBajar(['agl','vacl','vac'],()=>{if(!$('t-agl').classList.contains('hidden'))renderAgl()})},roe:()=>{renderRoe();recBajar(['roep','roe','roem','plpr'],()=>{if(!$('t-roe').classList.contains('hidden'))renderRoe()})},pyv:()=>{renderPyv();recBajar(['pyv','pyp','pyo'],()=>{if(!$('t-pyv').classList.contains('hidden'))renderPyv()})},lim:()=>{renderLim();recBajar(['lim'],()=>{if(!$('t-lim').classList.contains('hidden'))renderLim()})},per:()=>{renderPer()},phc:()=>{renderPhc();recBajar(['phc'],()=>{if(!$('t-phc').classList.contains('hidden'))renderPhc()})},rgo:()=>{renderRgo();recBajar(['pyv','lim','roe','roem','plpr','vac','agl','phc'],()=>{if(!$('t-rgo').classList.contains('hidden'))renderRgo()})},his:renderHis,rep:renderRep,aju:renderAju}[t]||(()=>{}))();
+ ({ini:renderIni,gra:renderGra,reg:renderReg,prd:renderPrd,ali:renderAli,ruta:renderRuta,lev:renderLev,luz:()=>{lzAbrirMarco()},asi:()=>{renderAsi();asBajar(false)},insp:()=>{renderInsp();inBajar(false)},agua:()=>{renderAgua();agBajar(false)},san:()=>{saC=null;renderSan();saBajar(false)},trab:()=>{renderTrab();tbBajar(true)},pes:renderPes,lgr:renderLgr,vac:()=>{renderVac();recBajar(['vacl','vac'],()=>{if(!$('t-vac').classList.contains('hidden'))renderVac()})},hid:()=>{renderHid();recBajar(['hid'],()=>{if(!$('t-hid').classList.contains('hidden'))renderHid()})},agl:()=>{renderAgl();recBajar(['agl','vacl','vac'],()=>{if(!$('t-agl').classList.contains('hidden'))renderAgl()})},roe:()=>{renderRoe();recBajar(['roep','roe','roem','plpr'],()=>{if(!$('t-roe').classList.contains('hidden'))renderRoe()})},pyv:()=>{renderPyv();recBajar(['pyv','pyp','pyo'],()=>{if(!$('t-pyv').classList.contains('hidden'))renderPyv()})},lim:()=>{renderLim();recBajar(['lim'],()=>{if(!$('t-lim').classList.contains('hidden'))renderLim()})},per:()=>{renderPer()},phc:()=>{renderPhc();recBajar(['phc'],()=>{if(!$('t-phc').classList.contains('hidden'))renderPhc()})},rgo:()=>{renderRgo();recBajar(['pyv','lim','roe','roem','plpr','vac','agl','phc'],()=>{if(!$('t-rgo').classList.contains('hidden'))renderRgo()})},his:renderHis,rep:renderRep,aju:renderAju}[t]||(()=>{}))();
  window.scrollTo(0,0);
 }
 function renderNav(t){
@@ -3223,7 +3226,7 @@ function perEd(pid,catIni){const P=asPers(),p=pid?P.find(x=>x.id===pid):{id:'',n
 const FB_CFG={apiKey:'AIzaSyBAt62fhjvADEwJg-1qLLGVK95xYTC6V0k',authDomain:'aplicativo-granja.firebaseapp.com',projectId:'aplicativo-granja',storageBucket:'aplicativo-granja.firebasestorage.app',messagingSenderId:'117811252954',appId:'1:117811252954:web:2fe9bc1dc93eea7a501fe3'};
 var FS={db:null,ok:false,err:'',pend:0,cola:load('fsCola',[]),apl:false,dev:load('devId',null),subs:[],t:null,ultRx:''};
 if(!FS.dev){FS.dev=Math.random().toString(36).slice(2,10);store('devId',FS.dev)}
-const FS_COL=['reg','prod','lev','pes'];
+const FS_COL=['reg','prod','lev','pes','otros','luces'];
 function fbCargar(mods){const add=u=>new Promise((ok,no)=>{if(document.querySelector('script[src="'+u+'"]'))return ok();const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('sin internet'));document.head.appendChild(s)});
  const B='https://www.gstatic.com/firebasejs/10.12.2/';return(window.firebase&&firebase.apps?Promise.resolve():add(B+'firebase-app-compat.js')).then(()=>Promise.all(mods.filter(m=>!(window.firebase&&firebase[m])).map(m=>add(B+'firebase-'+m+'-compat.js'))))}
 function fsId(k){return String(k).replace(/\//g,'∕')}
@@ -3250,14 +3253,71 @@ function fsAplicar(c,x){let d=null;try{d=x.j?JSON.parse(x.j):null}catch(e){retur
  if(c==='pes'){const i=pes.findIndex(p=>p.id===k);if(x.del||!d){if(i<0)return 0;pes.splice(i,1);borrMarca('pes|'+k);return 1}
   if(i>=0&&(pes[i].upd||'')>(d.upd||''))return 0;if(borrEs('pes|'+k))delete BORR['pes|'+k];if(i<0)pes.push(d);else pes[i]=d;return 1}
  return 0}
-let FS_REF=null;function fsRefrescar(){clearTimeout(FS_REF);FS_REF=setTimeout(()=>{try{refrescarVista()}catch(e){}try{if(typeof renderReg==='function'&&!$('t-reg').classList.contains('hidden'))renderReg()}catch(e){}},400)}
+/* resto de módulos: van a la colección «otros» (sanidad, inspección, agua, asistencia, labores, personal, luces,
+   trabajos, registros oficiales y configuración compartida) */
+const FS_OTROS={rec:o=>o.k,san:o=>o.k,insp:o=>o.k,agua:o=>o.k,asis:o=>o.k,lab:o=>o.k,pers:()=>'pers',compartida:()=>'compartida',aguacfg:()=>'aguacfg',luzcfg:()=>'luzcfg',luz:o=>'luz|'+o.n+'|'+o.g,trab:o=>'trab|'+o.t.id,trabdel:o=>'trab|'+o.id};
+function fsEspejoO(op){if(FS.apl||!op||!FS_OTROS[op.op])return;let k;try{k=FS_OTROS[op.op](op)}catch(e){return}if(!k)return;
+ const o=Object.assign({},op);delete o._f;delete o._e;const j=JSON.stringify(o);if(j.length>900000)return;   // límite de Firestore (1 MB por documento)
+ k=op.op.slice(0,3)+'§'+k;FS.cola=FS.cola.filter(x=>!(x.c==='otros'&&x.k===k));FS.cola.push({c:'otros',k,j,del:false});store('fsCola',FS.cola);fsSubir()}
+const vmas=(a,b)=>(a||'')>(b||'');
+function fsAplicarO(x){let o;try{o=JSON.parse(x.j)}catch(e){return 0}if(!o||!o.op)return 0;const op=o.op;
+ if(op==='rec'){const c=o.col,v=o.x;if(!REC[c]||!v||!v.id)return 0;const a=REC[c][v.id];if(a&&!vmas(v.upd,a.upd))return 0;REC[c][v.id]=v;recSave(c);return 1}
+ if(op==='san'){const v=o.x;if(!v||!v.id)return 0;const a=saReg[v.id];if(a&&!vmas(v.upd,a.upd))return 0;saReg[v.id]=v;saveSan();return 1}
+ if(op==='insp'){const v=o.x;if(!v||!v.id||!v.f)return 0;const a=(insp[v.f]||{})[v.id];if(a&&!vmas(v.upd,a.upd))return 0;insp[v.f]=insp[v.f]||{};insp[v.f][v.id]=v;saveInsp();return 1}
+ if(op==='agua'){const v=o.x;if(!v||!v.id||!v.f)return 0;const a=(agua[v.f]||{})[v.id];if(a&&!vmas(v.upd,a.upd))return 0;agua[v.f]=agua[v.f]||{};agua[v.f][v.id]=v;saveAgua();return 1}
+ if(op==='asis'){const r=o.r;if(!r||!r.f||!r.pid)return 0;const a=(asis[r.f]||{})[r.pid];if(a&&!vmas(r.t,a.t))return 0;const v=Object.assign({},r);['f','pid','nom','cod','galps','hrs','tard'].forEach(z=>delete v[z]);asis[r.f]=asis[r.f]||{};asis[r.f][r.pid]=v;saveAsis();return 1}
+ if(op==='lab'){const l=o.l;if(!l||!l.id||!l.f)return 0;const a=(labs[l.f]||{})[l.id];if(a&&!vmas(l.upd,a.upd))return 0;labs[l.f]=labs[l.f]||{};labs[l.f][l.id]=l;saveLab();return 1}
+ if(op==='pers'){const p=o.p;if(!p||!Array.isArray(p.l)||!vmas(p.upd,cfg.persUpd))return 0;cfg.pers=p.l;cfg.persUpd=p.upd;saveCfg();return 1}
+ if(op==='compartida'){try{return compAplicar({d:o.d,upd:o.upd})?1:0}catch(e){return 0}}
+ if(op==='aguacfg'){const c=o.c;if(!c||!vmas(c.upd,(cfg.agua||{}).upd))return 0;cfg.agua=c;saveCfg();return 1}
+ if(op==='luzcfg'){const c=o.c;if(!c||!c.groups||!vmas(c.upd,(cfg.luz||{}).upd))return 0;cfg.luz=c;saveCfg();return 1}
+ if(op==='luz'){if(!o.n||!o.g||!o.rec)return 0;let n=0;luzReg[o.n]=luzReg[o.n]||{};const l=luzReg[o.n][o.g]=luzReg[o.n][o.g]||{};['on','off'].forEach(a=>{const r=o.rec[a];if(r&&vmas(r.t,(l[a]||{}).t)){l[a]=r;n++}});if(n)saveLuz();return n}
+ if(op==='trab'){const t=o.t;if(!t||!t.id)return 0;const l=trab.find(z=>z.id===t.id);if(!l)trab.push(t);else if(vmas(t.upd,l.upd)){Object.assign(l,t);if(t.est!=='ok')delete l.fin}else return 0;saveTrab();return 1}
+ if(op==='trabdel'){const i=trab.findIndex(z=>z.id===o.id);if(i<0)return 0;trab.splice(i,1);saveTrab();return 1}
+ return 0}
+function fsPintarTab(){const R={asi:'renderAsi',insp:'renderInsp',trab:'renderTrab',luz:'renderLuz',san:'renderSan',agua:'renderAgua'};
+ Object.entries(R).forEach(([t,f])=>{try{const e=$('t-'+t);if(e&&!e.classList.contains('hidden')&&typeof window[f]==='function'&&$('modal').classList.contains('hidden')){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;window[f]()}}catch(e){}})}
+/* --- LUCES dentro del aplicativo: la pantalla de luces corre dentro de esta página (marco) y su información
+   viaja en vivo por Firestore (colección «luces») igual que los demás módulos --- */
+const FS_LZ={env:{}};
+function lzQ(){try{return JSON.parse(localStorage.getItem('lg_queue')||'null')||{}}catch(e){return{}}}
+function fsLucesEspejo(){if(!FS||!FS.db)return;const Q=lzQ();let n=0;
+ (Q.ev||[]).forEach(e=>{const s=e.n+'|'+e.g+'|'+e.k+'|'+e.ts;if(FS_LZ.env[s])return;FS_LZ.env[s]=1;const k='ev§'+e.n+'|'+e.g+'|'+e.k;
+  FS.cola=FS.cola.filter(x=>!(x.c==='luces'&&x.k===k));FS.cola.push({c:'luces',k,j:JSON.stringify({ev:e}),del:false});n++});
+ (Q.tur||[]).forEach(t=>{const k='tu§'+t.u+'|'+t.t;if(FS_LZ.env[k])return;FS_LZ.env[k]=1;FS.cola.push({c:'luces',k,j:JSON.stringify({tur:t}),del:false});n++});
+ if(Q.cfgDirty&&Q.cfgTs&&!FS_LZ.env['cfg'+Q.cfgTs]){let S=null;try{S=JSON.parse(localStorage.getItem('luces_galpones_v1')||'null')}catch(e){}
+  if(S){FS_LZ.env['cfg'+Q.cfgTs]=1;const data={inicio:S.inicio,tol:S.tol,resp:S.resp,groups:S.groups,sheds:S.sheds,route:S.route,lotes:S.lotes,geo:S.geo,alert:S.alert,warnMin:S.warnMin};
+   FS.cola=FS.cola.filter(x=>!(x.c==='luces'&&x.k==='cfg'));FS.cola.push({c:'luces',k:'cfg',j:JSON.stringify({cfg:{ts:Q.cfgTs,data}}),del:false});n++}}
+ if(n){store('fsCola',FS.cola);fsSubir()}}
+window.addEventListener('storage',e=>{if(e.key==='lg_queue')fsLucesEspejo()});
+// misma lógica que la pantalla de luces (setReg) para cuando el marco no está abierto
+function lzSetReg(S,night,g,k,v,loc,man,usr,corr){S.reg[night]=S.reg[night]||{};const r=S.reg[night][g]=S.reg[night][g]||{on:'',off:''};r[k]=v||'';
+ if(v){if(loc!==undefined)r[k+'L']=loc;if(man!==undefined){if(man)r[k+'M']=1;else delete r[k+'M']}if(usr!==undefined)r[k+'U']=usr;if(corr!==undefined)r[k+'C']=corr}
+ else{delete r[k+'L'];delete r[k+'M'];delete r[k+'U'];delete r[k+'C']}if(!r.on&&!r.off)delete S.reg[night][g];if(!Object.keys(S.reg[night]).length)delete S.reg[night]}
+function fsAplicarLuces(L){if(!L.length)return 0;const r={events:[],turnos:[],cfg:null};
+ L.forEach(o=>{if(o.ev)r.events.push(o.ev);if(o.tur)r.turnos.push(o.tur);if(o.cfg&&(!r.cfg||o.cfg.ts>r.cfg.ts))r.cfg=o.cfg});
+ const w=lzMarcoVentana();if(w&&typeof w.lzRemoto==='function'){try{return w.lzRemoto(r)?1:0}catch(e){}}
+ let S=null;try{S=JSON.parse(localStorage.getItem('luces_galpones_v1')||'null')}catch(e){}if(!S)return 0;S.reg=S.reg||{};S.turnos=S.turnos||[];
+ const Q=lzQ(),pend={};(Q.ev||[]).forEach(e=>{pend[e.n+'|'+e.g+'|'+e.k]=1});
+ r.events.forEach(e=>{if(!e.n||!e.g||pend[e.n+'|'+e.g+'|'+e.k])return;lzSetReg(S,e.n,e.g,e.k,'');if(e.v)lzSetReg(S,e.n,e.g,e.k,e.v,e.L,!!e.M,e.U||'',e.C||'')});
+ const seen={};S.turnos.forEach(t=>{seen[t.u+'|'+t.t]=1});r.turnos.forEach(t=>{if(!seen[t.u+'|'+t.t]){seen[t.u+'|'+t.t]=1;S.turnos.push({u:t.u,t:t.t,n:t.n})}});S.turnos.sort((a,b)=>a.t-b.t);if(S.turnos.length>500)S.turnos=S.turnos.slice(-500);
+ if(r.cfg&&r.cfg.data&&r.cfg.ts>(Q.cfgTs||0)&&!Q.cfgDirty){Object.assign(S,r.cfg.data);Q.cfgTs=r.cfg.ts;try{localStorage.setItem('lg_queue',JSON.stringify(Q))}catch(e){}}
+ try{localStorage.setItem('luces_galpones_v1',JSON.stringify(S))}catch(e){}return 1}
+function lzMarcoVentana(){const f=$('lzFrame');try{return f&&f.src&&f.contentWindow&&f.contentWindow.document.readyState==='complete'?f.contentWindow:null}catch(e){return null}}
+function lzMarcoAjustar(){const f=$('lzFrame');if(!f||$('t-luz').classList.contains('hidden'))return;const nv=document.querySelector('nav'),top=f.getBoundingClientRect().top+window.scrollY,nh=nv?nv.getBoundingClientRect().height:0;
+ f.style.height=Math.max(320,window.innerHeight-top-nh-4)+'px'}
+function lzAbrirMarco(){try{lzDesdeV7();lzCalendario()}catch(e){}const f=$('lzFrame');
+ const u='luces/index.html?granja=1&embed=1&n='+encodeURIComponent(cur?cur.nombre:'');if(!f.src||f.dataset.u!==(cur?cur.u:'')){f.dataset.u=cur?cur.u:'';f.src=u}
+ window.scrollTo(0,0);setTimeout(lzMarcoAjustar,50);setTimeout(lzMarcoAjustar,600);fsLucesEspejo()}
+window.addEventListener('resize',lzMarcoAjustar);
+let FS_REF=null;function fsRefrescar(){clearTimeout(FS_REF);FS_REF=setTimeout(()=>{try{refrescarVista()}catch(e){}fsPintarTab();try{if(typeof renderReg==='function'&&!$('t-reg').classList.contains('hidden'))renderReg()}catch(e){}},400)}
 function fsEscuchar(){FS.subs.forEach(u=>{try{u()}catch(e){}});FS.subs=[];
  FS_COL.forEach(c=>{const kL='fsUlt_'+c;let ult=+load(kL,0);if(!ult)ult=Date.now()-3*86400000;   // la primera vez solo los últimos 3 días: lo anterior ya viene de la hoja
   const q=FS.db.collection(c).where('t','>',firebase.firestore.Timestamp.fromMillis(ult));
-  FS.subs.push(q.onSnapshot(sn=>{let n=0,mx=+load(kL,0)||ult;FS.apl=true;
-   try{sn.docChanges().forEach(ch=>{if(ch.type==='removed')return;const x=ch.doc.data();const tm=x.t&&x.t.toMillis?x.t.toMillis():0;if(tm>mx)mx=tm;if(x.dev===FS.dev)return;n+=fsAplicar(c,x)})}finally{FS.apl=false}
+  FS.subs.push(q.onSnapshot(sn=>{let n=0,mx=+load(kL,0)||ult;FS.apl=true;const LZ=[];
+   try{sn.docChanges().forEach(ch=>{if(ch.type==='removed')return;const x=ch.doc.data();const tm=x.t&&x.t.toMillis?x.t.toMillis():0;if(tm>mx)mx=tm;if(x.dev===FS.dev)return;if(c==='luces'){try{LZ.push(JSON.parse(x.j))}catch(e){}return}n+=c==='otros'?fsAplicarO(x):fsAplicar(c,x)});if(LZ.length&&fsAplicarLuces(LZ)){FS.ultRx=new Date().toTimeString().slice(0,5)}}finally{FS.apl=false}
    if(mx>ult)store(kL,mx);FS.ok=true;FS.err='';
-   if(n){if(c==='reg')saveRegs();else if(c==='prod')saveProd();else if(c==='lev')saveLev();else savePes();store('borr',BORR);FS.ultRx=new Date().toTimeString().slice(0,5);fsRefrescar()}pintaSync()},
+   if(n){if(c==='reg')saveRegs();else if(c==='prod')saveProd();else if(c==='lev')saveLev();else if(c==='pes')savePes();store('borr',BORR);FS.ultRx=new Date().toTimeString().slice(0,5);fsRefrescar()}pintaSync()},
    e=>{FS.ok=false;FS.err=e.code||e.message;pintaSync();clearTimeout(FS.t);FS.t=setTimeout(fsEscuchar,20000)}))})}
 async function fsIniciar(){if(FS.db||FS.cargando||!cur)return;FS.cargando=true;
  try{await fbCargar(['auth','firestore']);if(!firebase.apps.length)firebase.initializeApp(FB_CFG);
@@ -3721,7 +3781,7 @@ async function syncTodo(forzar){if(!cfg.gsUrl||!cur||navigator.onLine===false){p
  catch(e){auto.err=e.message||'error'}finally{auto.on=false;auto.sub=false;auto.baj=false;pintaSync()}}
 $('hdrSync').onclick=()=>{syncTodo(true);syncDiag()};
 /* revisión periódica: cada 20 s (con la app abierta) pregunta a la hoja si otro celular subió algo y, si hubo cambios, lo trae */
-setInterval(()=>{if(cur&&!document.hidden)syncTodo(false)},20000);setInterval(()=>{if(cur&&!FS.db)fsIniciar();else if(FS.cola.length)fsSubir()},5000);setTimeout(()=>{if(cur)syncTodo(true)},3000);
+setInterval(()=>{if(cur&&!document.hidden)syncTodo(false)},20000);setInterval(()=>{if(cur&&!FS.db)fsIniciar();else{fsLucesEspejo();if(FS.cola.length)fsSubir()}},5000);setTimeout(()=>{if(cur)syncTodo(true)},3000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cur)setTimeout(()=>syncTodo(false),800)});
 function refrescarVista(){try{if(document.hidden||!$('modal').classList.contains('hidden'))return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;
  const t=TABS.find(t=>$('t-'+t)&&!$('t-'+t).classList.contains('hidden'));if(!t||!['ini','gra','his','rep','lgr','vac','roe','pyv','lim','san','agua','hid','agl','rgo','phc'].includes(t))return;const y=window.scrollY;irA(t);window.scrollTo(0,y)}catch(e){}}
@@ -3860,7 +3920,7 @@ $('tbXlsx').onclick=()=>{const l=trab.filter(t=>tbDe(t)&&tbGalpones().includes(+
  descargarXlsx('Trabajos_'+(tbGr()==='prod'?'Produccion_':'Levante_')+hoy()+'.xlsx',[['Trabajos',sheetXml(r,[8,6,7,40,11,16,13,16,13,30,6])]])};
 
 /* --- sincronización propia (no frena el resto de registros) --- */
-function encolarT(op){if(op.op==='trab')colaT=colaT.filter(o=>!(o.op==='trab'&&o.t.id===op.t.id));if(op.op==='trabdel')colaT=colaT.filter(o=>!((o.op==='trab'&&o.t.id===op.id)||(o.op==='trabmed'&&o.tid===op.id&&!trab.some(x=>x.id===op.id))));const ix=op.op==='trab'?colaT.findIndex(o=>o.op==='trabmed'&&o.tid===op.t.id):-1;if(ix>=0)colaT.splice(ix,0,op);else colaT.push(op);store('colaT',colaT);sincTrab()}
+function encolarT(op){try{if(FS)fsEspejoO(op)}catch(e){}if(op.op==='trab')colaT=colaT.filter(o=>!(o.op==='trab'&&o.t.id===op.t.id));if(op.op==='trabdel')colaT=colaT.filter(o=>!((o.op==='trab'&&o.t.id===op.id)||(o.op==='trabmed'&&o.tid===op.id&&!trab.some(x=>x.id===op.id))));const ix=op.op==='trab'?colaT.findIndex(o=>o.op==='trabmed'&&o.tid===op.t.id):-1;if(ix>=0)colaT.splice(ix,0,op);else colaT.push(op);store('colaT',colaT);sincTrab()}
 async function sincTrab(){
  if(!cfg.gsUrl||tbSync||!colaT.length||navigator.onLine===false){tbEstado();return}
  tbSync=true;tbEstado();let seguir=false;
@@ -4065,7 +4125,7 @@ $('lzXlsx').onclick=()=>{const n=lzNoc,ev=lzEventos(),tol=+lzCfg().tol||15,dias=
 /* --- Drive: un registro por galpón y noche; los 3 celulares ven lo mismo --- */
 function lzSubir(n,g){const L=lzCfg(),rec=(luzReg[n]||{})[g]||{},pOn=lzProg(g,'on'),pOff=lzProg(g,'off'),on=lzRec(n,g,'on'),off=lzRec(n,g,'off');
  lzEncolar({op:'luz',n,g:+g,rec,info:{gr:(L.sheds[g]||{}).g||'',pOn,pOff,dOn:on?lzDesv(on.h,pOn):'',dOff:off?lzDesv(off.h,pOff):''}})}
-function lzEncolar(op){if(op.k)colaL=colaL.filter(o=>o.k!==op.k);if(op.op==='luz')colaL=colaL.filter(o=>!(o.op==='luz'&&o.n===op.n&&o.g===op.g));if(op.op==='luzcfg')colaL=colaL.filter(o=>o.op!=='luzcfg');colaL.push(op);store('colaL',colaL);clearTimeout(lzEncolar._t);lzEncolar._t=setTimeout(lzSinc,300)}
+function lzEncolar(op){try{if(FS)fsEspejoO(op)}catch(e){}if(op.k)colaL=colaL.filter(o=>o.k!==op.k);if(op.op==='luz')colaL=colaL.filter(o=>!(o.op==='luz'&&o.n===op.n&&o.g===op.g));if(op.op==='luzcfg')colaL=colaL.filter(o=>o.op!=='luzcfg');colaL.push(op);store('colaL',colaL);clearTimeout(lzEncolar._t);lzEncolar._t=setTimeout(lzSinc,300)}
 async function lzSinc(){if(!cfg.gsUrl||lzSyncOn||!colaL.length||navigator.onLine===false){lzEstado();return}lzSyncOn=true;lzEstado();let seguir=false;
  try{if(!lzVerOk){const p=await gsPost({action:'ping'});if(!p.version||p.version<'5.0')throw new Error('Actualiza el código de la hoja (v5.0) para compartir usuarios y subir luces, asistencia, inspecciones y agua');lzVerOk=true}
   const lote=colaL.slice(0,40),R=await enviarLote(lote,'L');const s=new Set(R.done);colaL=colaL.filter(o=>!s.has(o));store('colaL',colaL);lzErr=R.err;seguir=colaL.length>0&&R.done.length>0}
