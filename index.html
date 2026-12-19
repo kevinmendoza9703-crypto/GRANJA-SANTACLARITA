@@ -877,7 +877,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Aplicativo Granja v10.33 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Aplicativo Granja v10.34 · Kevin Mendoza Astocaza</div>
 </section>
 
 </main>
@@ -3007,11 +3007,9 @@ function renderPyv(){const gr=pgr();if(!pyF)pyF=hoy();const L=recList('pyv').fil
  $('pyvBox').innerHTML=`<div class="card"><div style="display:flex;align-items:center;gap:8px"><button class="btn sm" id="pyA">◀</button><b style="flex:1;text-align:center;font-size:17px">${esc(fechaLarga(pyF))}</b><button class="btn sm" id="pyS" ${pyF>=hoy()?'disabled':''}>▶</button></div>
   ${puede?`<button class="btn ok w" id="pyN" style="min-height:64px;font-size:19px;margin-top:10px">➕ Registrar ingreso${pyF<hoy()?' (día anterior)':''}</button>`:pyF<hoy()?'<div class="hint" style="margin-top:8px">🔒 Para registrar días anteriores, el administrador debe activarte «fechas anteriores» en tu usuario.</div>':''}
   <button class="btn w" id="pyP" style="margin-top:8px">👥 Personas registradas (${pypList().length})</button>
-  <label style="margin-top:10px">📝 Observación del día (sale en el cuadro de observaciones del registro)</label><textarea id="pyOD" rows="2" style="width:100%;font-size:16px;border-radius:12px;padding:10px" ${puede?'':'disabled'} placeholder="Ej.: arco de desinfección en mantenimiento">${esc((REC.pyo[gr+'|'+pyF]||{}).txt||'')}</textarea>
-  <div class="hint" style="margin-top:6px">${L.length} ingreso(s)${dentro?' · <b style="color:var(--no)">'+dentro+' sin marcar salida</b>':''}. La persona firma en la pantalla del celular.</div></div>
+    <div class="hint" style="margin-top:6px">${L.length} ingreso(s)${dentro?' · <b style="color:var(--no)">'+dentro+' sin marcar salida</b>':''}. La persona firma en la pantalla del celular.</div></div>
   ${L.map(x=>`<div class="card" style="padding:10px 12px"><div style="display:flex;gap:10px;align-items:center"><div style="flex:1"><b style="font-size:16px">${esc(x.nom)}</b><div class="hint">${esc([x.dni?'DNI '+x.dni:'',x.placa?'🚗 '+x.placa.toUpperCase():'',x.proc,x.mot].filter(Boolean).join(' · '))}</div><div style="font-weight:800;font-size:14px;margin-top:2px">⬇ ${esc(x.hi||'')} ${x.hs?' · ⬆ '+esc(x.hs):''}</div></div>${x.firma?`<img src="${x.firma}" alt="firma" style="width:96px;height:36px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:6px">`:'<span style="color:var(--no);font-weight:800;font-size:13px">sin firma</span>'}</div>
   <div class="row" style="margin-top:8px">${x.hs?'':`<button class="btn sm ok" data-sal="${x.id}">⬆ Marcar salida</button>`}<button class="btn sm" data-ed="${x.id}">Ver / editar</button></div></div>`).join('')}`;
- $('pyOD').onchange=()=>{const id=gr+'|'+pyF,x=REC.pyo[id]||{id,gr,f:pyF};x.txt=$('pyOD').value.trim();x.n=cur.nombre;recPut('pyo',x,['Granja','Fecha','Observación','Registró'],[pgrN(gr),fmtF(pyF),x.txt,x.n]);toast('Observación guardada')};
  $('pyA').onclick=()=>{pyF=lzMas(pyF,-1);renderPyv()};$('pyS').onclick=()=>{if(pyF<hoy()){pyF=lzMas(pyF,1);renderPyv()}};if($('pyN'))$('pyN').onclick=()=>pyEd(null);$('pyP').onclick=pypLista;
  $('pyvBox').querySelectorAll('[data-sal]').forEach(b=>b.onclick=()=>{const x=REC.pyv[b.dataset.sal];modal('⬆ Salida · '+x.nom,`<label>Hora de salida</label><input type="time" id="pyHs" value="${x.f===hoy()?new Date().toTimeString().slice(0,5):''}">`,()=>{const h=$('pyHs').value;if(!h)return'Indica la hora';if(h<x.hi)return'La salida no puede ser antes del ingreso ('+x.hi+')';x.hs=h;pyGuardar(x);renderPyv();exito('Salida registrada')})});
  $('pyvBox').querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>pyEd(REC.pyv[b.dataset.ed]))}
