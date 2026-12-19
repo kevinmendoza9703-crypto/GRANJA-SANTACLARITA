@@ -552,7 +552,7 @@ let Q = { ev: [], tur: [], cfgDirty: false, cfgTs: 0, last: 0, err: '' }; try { 
 const saveQ = () => { try { localStorage.setItem(QKEY, JSON.stringify(Q)); } catch (e) {} };
 const saveSY = () => { try { localStorage.setItem(SKEY, JSON.stringify(SY)); } catch (e) {} };
 // dentro del Aplicativo Granja: usa la misma hoja y clave de la app principal (sin configurar nada)
-let SY_NUEVO = false;
+let SY_NUEVO = false; const EN_GRANJA = /[?&]granja=/.test(location.search);
 try { if (/[?&]granja=/.test(location.search)) { const gc = JSON.parse(localStorage.getItem('mortgalpon_cfg') || 'null');
   if (gc && gc.gsUrl && (SY.url !== gc.gsUrl || SY.key !== (gc.gsKey || '') || !SY.auto)) { SY_NUEVO = SY.url !== gc.gsUrl; SY = { url: gc.gsUrl, key: gc.gsKey || '', auto: 1 }; saveSY(); Q.last = 0; Q.err = ''; } } } catch (e) {}
 const syncOn = () => !!(SY.url && SY.key);
@@ -571,7 +571,7 @@ const enqueueReg = (n, g, k) => enqueueEv(evFrom(n, g, k));
 function enqueueAll() { Object.keys(S.reg).forEach(n => Object.keys(S.reg[n]).forEach(g => ['on', 'off'].forEach(k => { if (S.reg[n][g][k]) enqueueReg(n, g, k); }))); S.turnos.forEach(t => { if (!Q.tur.some(x => x.u === t.u && x.t === t.t)) Q.tur.push(t); }); Q.cfgDirty = true; Q.cfgTs = Date.now(); saveQ(); }
 function scheduleFlush(ms) { clearTimeout(flushT); flushT = setTimeout(() => flush(), ms || 1500); }
 async function post(body) {
-  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 30000);
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 90000);
   try { const res = await fetch(SY.url, { method: 'POST', body: JSON.stringify(Object.assign({ key: SY.key }, body)), signal: ctl.signal, redirect: 'follow' }); return await res.json(); }
   finally { clearTimeout(to); }
 }
@@ -610,12 +610,13 @@ async function flush(force) {
     if (cfgSend && Q.cfgTs === cfgSend.ts) Q.cfgDirty = false;
     changed = applyRemote(r); Q.last = Date.now(); Q.err = ''; okk = true; saveQ();
     if (evs.length || cfgSend || force) await pushRender();
-  } catch (e) { Q.err = e.name === 'AbortError' ? 'Tiempo agotado' : String(e.message || e); if (e instanceof TypeError) Q.err = 'Sin conexión con Drive'; saveQ(); }
+  } catch (e) { Q.err = e.name === 'AbortError' ? 'reintentando' : String(e.message || e); if (e instanceof TypeError) Q.err = 'Sin conexión con Drive'; saveQ(); }
   finally { flushing = false; renderBadge(); }
   if (changed && (tab === 'hoy' || tab === 'croq' || tab === 'sem') && !document.querySelector('.ov')) render(true);
   if (!okk || Q.ev.length || Q.tur.length || Q.cfgDirty) { clearTimeout(retryT); retryT = setTimeout(() => flush(), 20000); }
   return okk;
 }
+if (EN_GRANJA && Q.rend) { Q.rend = 0; saveQ(); setTimeout(() => { if (syncOn()) pushRender().catch(() => {}); }, 4000); }
 function syncBadge() {
   if (!syncOn()) return '';
   const pend = Q.ev.length + Q.tur.length + (Q.cfgDirty ? 1 : 0);
@@ -632,6 +633,7 @@ function readHashConfig() {
   try { SY.url = decodeURIComponent(m[1]); SY.key = decodeURIComponent(m[2]); saveSY(); history.replaceState(null, '', location.pathname + location.search); setTimeout(() => { toast('Sincronización con Drive configurada'); flush(true); }, 600); } catch (e) {}
 }
 function syncSection() {
+  if (EN_GRANJA) return `<details open><summary>☁ Sincronización</summary><div class="note" style="margin:6px 0">Estado: <span id="sst">${syncStatusHtml()}</span><br>✔ Usa la misma conexión del <b>Aplicativo Granja</b>: no hay que configurar nada aquí. Lo que registres se envía solo, igual que en los demás módulos (también al volver al menú del aplicativo).</div></details>`;
   return `<details><summary>☁ Sincronización con Google Drive</summary><div class="note" style="margin:6px 0">Estado: <span id="sst">${syncStatusHtml()}</span>${SY.auto?"<br>✔ Conectado automáticamente con la hoja del Aplicativo Granja (…"+esc(String(SY.url).replace(/\/exec$/,"").slice(-6))+").":""}<br>Los registros de todos los celulares se juntan en una sola hoja de Drive con el mismo formato del Excel.</div>
     <label class="f">Dirección del script (URL de la aplicación web)</label><input type="text" data-f="syurl" value="${esc(SY.url)}" placeholder="https://script.google.com/macros/s/.../exec" autocapitalize="none" autocorrect="off" spellcheck="false">
     <label class="f">Clave</label><input type="text" data-f="sykey" value="${esc(SY.key)}" autocapitalize="none" autocorrect="off" spellcheck="false">

@@ -877,7 +877,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Aplicativo Granja v10.34 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Aplicativo Granja v10.36 · Kevin Mendoza Astocaza</div>
 </section>
 
 </main>
@@ -2108,8 +2108,8 @@ function recId(){return Date.now().toString(36)+Math.random().toString(36).slice
 function recPut(c,x,cols,v){x.upd=new Date().toISOString();if(!x.n&&cur)x.n=cur.nombre;REC[c][x.id]=x;recSave(c);lzEncolar({op:'rec',k:'rec|'+c+'|'+x.id,col:c,hoja:REC_H[c],cols:cols||[],v:v||[],x})}
 function recList(c){return Object.values(REC[c]||{}).filter(x=>x&&!x.del)}
 async function recBajar(cs,cb,aviso){if(!cfg.gsUrl||navigator.onLine===false){if(aviso)toast('Sin conexión');return}let n=0;
- try{await lzSinc();for(const c of cs){const j=await gsPost({action:'listRec',hoja:REC_H[c]});if(!Array.isArray(j.rec))continue;
-  j.rec.forEach(x=>{const a=REC[c][x.id];if(!a||(x.upd||'')>(a.upd||'')){REC[c][x.id]=x;n++}});recSave(c)}
+ try{await lzSinc();const R={},L=cs.slice();await Promise.all(Array.from({length:Math.min(6,L.length)},async()=>{while(L.length){const c=L.shift();try{R[c]=await gsPost({action:'listRec',hoja:REC_H[c]})}catch(e){if(cs.length===1)throw e}}}));
+  for(const c of cs){const j=R[c];if(!j||!Array.isArray(j.rec))continue;j.rec.forEach(x=>{const a=REC[c][x.id];if(!a||(x.upd||'')>(a.upd||'')){REC[c][x.id]=x;n++}});recSave(c)}
   if(n&&cb)cb();if(aviso)toast(n?'Actualizado: '+n+' registro(s)':'Sin novedades')}catch(e){if(aviso)toast('No se pudo actualizar: '+e.message)}}
 function lvTabs(id,L,v){return`<div class="sanTabs" id="${id}" style="grid-template-columns:repeat(${L.length},1fr);margin-top:10px">${L.map(x=>`<button data-v="${x[0]}" class="${v===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`}
 function lvChips(id,L,sel){return`<div class="chips" id="${id}">${L.map(o=>`<button type="button" data-v="${esc(o[0])}" class="${sel.map(String).includes(String(o[0]))?'on':''}">${esc(o[1])}</button>`).join('')}</div>`}
@@ -3560,6 +3560,16 @@ async function gsPost0(body,modo){const txt=JSON.stringify(Object.assign({key:cf
  if(!r){if(modo==='post')throw e1||new Error('Failed to fetch');if(txt.length>6000)throw new Error('Failed to fetch (envío por POST)');try{r=await fetch(U+'?d='+encodeURIComponent(txt),{redirect:'follow',credentials:'omit',cache:'no-store'})}catch(e2){throw new Error('Failed to fetch (POST y GET)')}}
  const t=await r.text();let j;try{j=JSON.parse(t)}catch(e){throw new Error(/<title>([^<]*)/i.test(t)?'Google respondió: '+t.match(/<title>([^<]*)/i)[1]:'Respuesta no válida del servidor')}
  if(!j.ok){const er=new Error(j.error||'Error del servidor');er.srv=j.n!==undefined;throw er}return j}
+/* luces (pantalla v7): lo pendiente de esa pantalla lo sube la sincronización general del aplicativo */
+async function lucesV7Subir(){if(!cfg.gsUrl||navigator.onLine===false)return;let Q;try{Q=JSON.parse(localStorage.getItem('lg_queue')||'null')}catch(e){}if(!Q)return;
+ const evs=(Q.ev||[]).slice(),tur=(Q.tur||[]).slice();let cfgSend=null;
+ if(Q.cfgDirty){try{const S=JSON.parse(localStorage.getItem('luces_galpones_v1')||'null');if(S)cfgSend={ts:Q.cfgTs,data:{inicio:S.inicio,tol:S.tol,resp:S.resp,groups:S.groups,sheds:S.sheds,route:S.route,lotes:S.lotes,geo:S.geo,alert:S.alert,warnMin:S.warnMin}}}catch(e){}}
+ if(!evs.length&&!tur.length&&!cfgSend)return;
+ const p=GS_COLA.then(()=>gsPost0({a:'sync',events:evs,turnos:tur,cfg:cfgSend},'post').catch(e=>{if(/clave|acción/i.test(e.message||''))throw e;throw e}));GS_COLA=p.catch(()=>{});
+ let r;try{r=await p}catch(e){return}
+ let q;try{q=JSON.parse(localStorage.getItem('lg_queue')||'{}')}catch(e){q={}}
+ q.ev=(q.ev||[]).filter(e=>!evs.some(x=>x.n===e.n&&x.g===e.g&&x.k===e.k&&x.ts===e.ts));q.tur=(q.tur||[]).filter(t=>!tur.some(x=>x.u===t.u&&x.t===t.t));
+ if(cfgSend&&q.cfgTs===cfgSend.ts)q.cfgDirty=false;q.last=Date.now();q.err='';q.rend=1;try{localStorage.setItem('lg_queue',JSON.stringify(q))}catch(e){}}
 async function sincronizar(){
  if(!cfg.gsUrl||sincronizando||!cola.length){updSync();return}
  if(navigator.onLine===false){syncErr='';updSync();return}
@@ -3647,16 +3657,19 @@ $('pushVer').onclick=async()=>{$('pushVerRes').textContent='Consultando…';try{
 let auto={on:false,t:null,ult:'',ok:'',err:'',vueltas:0};
 function autoPend(){return(cola?cola.length:0)+(typeof colaT!=='undefined'?colaT.length:0)+(typeof colaL!=='undefined'?colaL.length:0)}
 function pintaSync(){const e=$('hdrSync');if(!e)return;if(!cfg.gsUrl||!cur){e.classList.add('hidden');return}e.classList.remove('hidden');const n=autoPend();
- e.textContent=(colaX&&colaX.length&&navigator.onLine!==false&&!auto.on&&!sincronizando)?'🔴 '+colaX.length+' rechazado(s) · toca aquí':navigator.onLine===false?'⚪ Sin internet'+(n?' · '+n+' por subir':''):auto.on||sincronizando?'🔄 Sincronizando…':auto.err&&n?'🟠 '+n+' por subir · reintentando':n?'🟡 '+n+' por subir':auto.ok?'🟢 Sincronizado '+auto.ok:'🟡 Conectando…'}
+ e.textContent=(colaX&&colaX.length&&navigator.onLine!==false&&!auto.on&&!sincronizando)?'🔴 '+colaX.length+' rechazado(s) · toca aquí':navigator.onLine===false?'⚪ Sin internet'+(n?' · '+n+' por subir':''):auto.sub&&n||sincronizando?'🔄 Subiendo '+n+'…':auto.baj&&!auto.ok?'🔄 Sincronizando…':auto.err&&n?'🟠 '+n+' por subir · reintentando':n?'🟡 '+n+' por subir':auto.ok?'🟢 Sincronizado '+auto.ok:'🟡 Conectando…'}
 function autoSubir(){clearTimeout(auto.t);auto.t=setTimeout(()=>syncTodo(false),1500);setTimeout(pintaSync,0)}
-async function syncTodo(forzar){if(!cfg.gsUrl||!cur||navigator.onLine===false){pintaSync();return}if(auto.on)return;auto.on=true;pintaSync();
- try{await sincronizar();await sincTrab();await lzSinc();
+async function syncTodo(forzar){if(!cfg.gsUrl||!cur||navigator.onLine===false){pintaSync();return}if(auto.on)return;auto.on=true;auto.sub=true;pintaSync();
+ try{await sincronizar();await sincTrab();await lzSinc();try{await lucesV7Subir()}catch(e){}
+  auto.sub=false;if(!autoPend()&&!syncErr&&!tbErr&&!lzErr)auto.ok=new Date().toTimeString().slice(0,5);pintaSync();
   let bajar=forzar||auto.vueltas%20===0,st=null;
   if(!bajar){try{st=await gsPost({action:'estado'},'post')}catch(e){st=null}bajar=!st||st.upd===undefined?auto.vueltas%4===0:st.upd!==auto.ult}
   else{try{st=await gsPost({action:'estado'},'post')}catch(e){}}
-  if(bajar){await compBajar(false);let rb=null;try{rb=await bajarRegs()}catch(e){auto.err=e.message}await tbBajar(true);await lzBajar(false);await asBajar(false);await inBajar(false);await agBajar(false);try{await saBajar(false)}catch(e){}try{await recBajar(Object.keys(REC_H),null,false)}catch(e){}if(st&&st.upd&&rb)auto.ult=st.upd;refrescarVista()}
+  if(bajar){auto.baj=true;await compBajar(false);let rb=null;const q=f=>Promise.resolve().then(f).catch(()=>{});
+   await Promise.all([bajarRegs().then(x=>{rb=x}).catch(e=>{auto.err=e.message}),q(()=>tbBajar(true)),q(()=>lzBajar(false)),q(()=>asBajar(false)),q(()=>inBajar(false)),q(()=>agBajar(false)),q(()=>saBajar(false)),q(()=>recBajar(Object.keys(REC_H),null,false))]);
+   auto.baj=false;if(st&&st.upd&&rb)auto.ult=st.upd;refrescarVista()}
   auto.vueltas++;auto.err=syncErr||tbErr||lzErr||'';if(!auto.err||!autoPend())auto.ok=new Date().toTimeString().slice(0,5)}
- catch(e){auto.err=e.message||'error'}finally{auto.on=false;pintaSync()}}
+ catch(e){auto.err=e.message||'error'}finally{auto.on=false;auto.sub=false;auto.baj=false;pintaSync()}}
 $('hdrSync').onclick=()=>{syncTodo(true);syncDiag()};
 /* revisión periódica: cada 20 s (con la app abierta) pregunta a la hoja si otro celular subió algo y, si hubo cambios, lo trae */
 setInterval(()=>{if(cur&&!document.hidden)syncTodo(false)},20000);setTimeout(()=>{if(cur)syncTodo(true)},3000);
