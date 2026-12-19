@@ -880,9 +880,9 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Aplicativo Granja v11.8 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Aplicativo Granja v12.0 · Kevin Mendoza Astocaza</div>
 </section>
-<div id="verPie" style="text-align:center;font-size:13px;color:#8a8079;padding:14px 0 6px">Aplicativo Granja v11.8</div>
+<div id="verPie" style="text-align:center;font-size:13px;color:#8a8079;padding:14px 0 6px">Aplicativo Granja v12.0</div>
 
 </main>
 <div id="zEd" class="hidden" role="dialog" aria-modal="true">
@@ -989,7 +989,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
 </div>
 <div id="fotoV" class="hidden"><div class="fvb"><button class="btn sm" id="fvCerrar">✖ Cerrar</button><button class="btn sm" id="fvMenos">－</button><button class="btn sm" id="fvMas">＋</button><button class="btn sm" id="fvGirar">⟳ Girar</button><button class="btn sm danger" id="fvBorrar">Borrar</button></div><div class="fvs" id="fvS"><img id="fvImg" alt="Foto del parte"></div></div>
 <div id="login" class="overlay hidden"><div class="lbox">
- <div class="logo"><div><img src="icon-192.png" alt="" style="width:96px;height:96px;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.3)"></div><b>Aplicativo Granja</b><div style="font-size:13px;font-weight:600;opacity:.75;margin-top:2px">Kevin Mendoza</div><div style="font-size:12px;opacity:.6;margin-top:2px">Aplicativo Granja v11.8</div></div>
+ <div class="logo"><div><img src="icon-192.png" alt="" style="width:96px;height:96px;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.3)"></div><b>Aplicativo Granja</b><div style="font-size:13px;font-weight:600;opacity:.75;margin-top:2px">Kevin Mendoza</div><div style="font-size:12px;opacity:.6;margin-top:2px">Aplicativo Granja v12.0</div></div>
  <div class="card" id="lgNormal">
   <h2>Iniciar sesión</h2>
   <label>Usuario</label><input id="lgU" autocomplete="username" autocapitalize="none">
@@ -3234,8 +3234,8 @@ function fsId(k){return String(k).replace(/\//g,'∕')}
 /* copia una escritura local a Firestore (la llama encolar) */
 function fsEspejo(op){if(FS.apl||!op)return;let c,k,d=null;
  if(op.op==='up'&&op.r){c='reg';k=op.r.id;d=op.r}else if(op.op==='del'&&op.id){c='reg';k=op.id}
- else if(op.op==='prod'&&op.fila){c='prod';k=op.fila.clave;d=op.fila.datos}else if(op.op==='proddel'){c='prod';k=op.clave}
- else if(op.op==='lev'&&op.fila){c='lev';k=op.fila.clave;d=op.fila.datos}else if(op.op==='levdel'){c='lev';k=op.clave}
+ else if(op.op==='prod'&&op.fila){c='prod';k=op.fila.clave;d=op.fila}else if(op.op==='proddel'){c='prod';k=op.clave}
+ else if(op.op==='lev'&&op.fila){c='lev';k=op.fila.clave;d=op.fila}else if(op.op==='levdel'){c='lev';k=op.clave}
  else if(op.op==='pes'&&op.p){c='pes';k=op.p.id;d=op.p}else if(op.op==='pesdel'){c='pes';k=op.id}else return;
  if(!k)return;FS.cola=FS.cola.filter(x=>!(x.c===c&&x.k===k));FS.cola.push({c,k,j:d?JSON.stringify(d):'',del:!d});store('fsCola',FS.cola);fsSubir()}
 async function fsSubir(){if(!FS.db||!FS.cola.length||FS.pend)return;const L=FS.cola.slice(0,400);FS.pend=L.length;pintaSync();
@@ -3244,7 +3244,7 @@ async function fsSubir(){if(!FS.db||!FS.cola.length||FS.pend)return;const L=FS.c
   await b.commit();const S=new Set(L);FS.cola=FS.cola.filter(x=>!S.has(x));store('fsCola',FS.cola);FS.err=''}
  catch(e){FS.err=e.code||e.message||'error';setTimeout(fsSubir,15000)}finally{FS.pend=0;pintaSync()}if(FS.cola.length)fsSubir()}
 /* aplica lo que llega de otro celular, con la misma lógica que la descarga de la hoja */
-function fsAplicar(c,x){let d=null;try{d=x.j?JSON.parse(x.j):null}catch(e){return 0}const k=x.k;if(!k)return 0;
+function fsAplicar(c,x){let d=null;try{d=x.j?JSON.parse(x.j):null}catch(e){return 0}const k=x.k;if(!k)return 0;if((c==='prod'||c==='lev')&&d&&d.clave&&d.datos)d=d.datos;
  if(c==='reg'){const i=regs.findIndex(r=>r.id===k);if(x.del||!d){if(i<0)return 0;regs.splice(i,1);borrMarca('reg|'+k);return 1}
   if(borrEs('reg|'+k))delete BORR['reg|'+k];if(i<0){regs.push(d);return 1}if(JSON.stringify(regs[i])===JSON.stringify(d))return 0;regs[i]=d;return 1}
  if(c==='prod'||c==='lev'){const T=c==='prod'?prod:lev,[f,g]=k.split('|');if(!f||g==null)return 0;
@@ -3276,6 +3276,17 @@ function fsAplicarO(x){let o;try{o=JSON.parse(x.j)}catch(e){return 0}if(!o||!o.o
  if(op==='trab'){const t=o.t;if(!t||!t.id)return 0;const l=trab.find(z=>z.id===t.id);if(!l)trab.push(t);else if(vmas(t.upd,l.upd)){Object.assign(l,t);if(t.est!=='ok')delete l.fin}else return 0;saveTrab();return 1}
  if(op==='trabdel'){const i=trab.findIndex(z=>z.id===o.id);if(i<0)return 0;trab.splice(i,1);saveTrab();return 1}
  return 0}
+function fsMigrarColas(){if(!FS)return;let n=0;
+ const a=cola.filter(o=>FS_SOLO.includes(o.op));if(a.length){a.forEach(o=>fsEspejo(o));cola=cola.filter(o=>!FS_SOLO.includes(o.op));store('cola',cola);n+=a.length}
+ const b=colaL.filter(o=>FS_SOLO_O.includes(o.op));if(b.length){b.forEach(o=>fsEspejoO(o));colaL=colaL.filter(o=>!FS_SOLO_O.includes(o.op));store('colaL',colaL);n+=b.length}
+ const c=colaX.filter(o=>FS_SOLO.includes(o.op)||FS_SOLO_O.includes(o.op));if(c.length){c.forEach(o=>{const z=Object.assign({},o);delete z._e;delete z._t;FS_SOLO.includes(z.op)?fsEspejo(z):fsEspejoO(z)});colaX=colaX.filter(o=>!c.includes(o));store('colaX',colaX);n+=c.length}
+ if(n)pintaSync();return n}
+/* la pantalla de luces (dentro del aplicativo) entrega aquí lo que registra */
+window.fsLucesTomar=function(r){if(!FS)return false;let n=0;
+ (r.events||[]).forEach(e=>{const k='ev§'+e.n+'|'+e.g+'|'+e.k;FS_LZ.env[e.n+'|'+e.g+'|'+e.k+'|'+e.ts]=1;FS.cola=FS.cola.filter(x=>!(x.c==='luces'&&x.k===k));FS.cola.push({c:'luces',k,j:JSON.stringify({ev:e}),del:false});n++});
+ (r.turnos||[]).forEach(t=>{const k='tu§'+t.u+'|'+t.t;FS_LZ.env[k]=1;FS.cola.push({c:'luces',k,j:JSON.stringify({tur:t}),del:false});n++});
+ if(r.cfg&&r.cfg.ts){FS_LZ.env['cfg'+r.cfg.ts]=1;FS.cola=FS.cola.filter(x=>!(x.c==='luces'&&x.k==='cfg'));FS.cola.push({c:'luces',k:'cfg',j:JSON.stringify({cfg:r.cfg}),del:false});n++}
+ store('fsCola',FS.cola);if(n)fsSubir();return true};
 function fsPintarTab(){const R={asi:'renderAsi',insp:'renderInsp',trab:'renderTrab',luz:'renderLuz',san:'renderSan',agua:'renderAgua'};
  Object.entries(R).forEach(([t,f])=>{try{const e=$('t-'+t);if(e&&!e.classList.contains('hidden')&&typeof window[f]==='function'&&$('modal').classList.contains('hidden')){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;window[f]()}}catch(e){}})}
 /* --- LUCES dentro del aplicativo: la pantalla de luces corre dentro de esta página (marco) y su información
@@ -3313,7 +3324,7 @@ function lzMarcoAjustar(){const f=$('lzFrame');if(!f||$('t-luz').classList.conta
  de.style.setProperty('--vt',Math.max(0,top-r.top)+'px');de.style.setProperty('--vh',Math.max(200,bot-top)+'px')}
 setInterval(lzMarcoAjustar,400);window.addEventListener('scroll',lzMarcoAjustar,{passive:true});
 function lzAbrirMarco(){try{lzDesdeV7();lzCalendario()}catch(e){}const f=$('lzFrame');
- const u='luces/index.html?granja=1&embed=1&v=11.8&n='+encodeURIComponent(cur?cur.nombre:'');if(!f.src||f.dataset.u!==(cur?cur.u:'')){f.dataset.u=cur?cur.u:'';f.src=u}
+ const u='luces/index.html?granja=1&embed=1&v=12.0&n='+encodeURIComponent(cur?cur.nombre:'');if(!f.src||f.dataset.u!==(cur?cur.u:'')){f.dataset.u=cur?cur.u:'';f.src=u}
  window.scrollTo(0,0);setTimeout(lzMarcoAjustar,50);setTimeout(lzMarcoAjustar,600);fsLucesEspejo()}
 window.addEventListener('resize',lzMarcoAjustar);
 let FS_REF=null;function fsRefrescar(){clearTimeout(FS_REF);FS_REF=setTimeout(()=>{try{refrescarVista()}catch(e){}fsPintarTab();try{if(typeof renderReg==='function'&&!$('t-reg').classList.contains('hidden'))renderReg()}catch(e){}},400)}
@@ -3328,7 +3339,7 @@ function fsEscuchar(){FS.subs.forEach(u=>{try{u()}catch(e){}});FS.subs=[];
 async function fsIniciar(){if(FS.db||FS.cargando||!cur)return;FS.cargando=true;
  try{await fbCargar(['auth','firestore']);if(!firebase.apps.length)firebase.initializeApp(FB_CFG);
   if(!firebase.auth().currentUser)await firebase.auth().signInAnonymously();
-  FS.db=firebase.firestore();fsEscuchar();fsSubir()}
+  FS.db=firebase.firestore();fsMigrarColas();fsEscuchar();fsSubir()}
  catch(e){FS.err=e.code||e.message||'sin conexión';FS.db=null;setTimeout(fsIniciar,30000)}finally{FS.cargando=false;pintaSync()}}
 window.addEventListener('online',()=>{fsIniciar();fsSubir()});
 
@@ -3667,7 +3678,8 @@ async function enviarLote(lote,q){try{await gsPost({ops:lote});return{done:lote,
   o._f=(o._f||0)+1;o._e=e.message;err='Un registro fue rechazado por la hoja: '+e.message;if(o._f>=5){colaX.push(Object.assign({},o,{_q:q,_t:new Date().toISOString()}));store('colaX',colaX);done.push(o)}}}
  return{done,err}}
 function sacarDe(arr,done){const s=new Set(done);for(let i=arr.length-1;i>=0;i--)if(s.has(arr[i]))arr.splice(i,1)}
-function encolar(op){try{if(FS)fsEspejo(op)}catch(e){}if(op.op==='up'&&op.r){cola=cola.filter(o=>!(o.op==='up'&&o.r&&o.r.id===op.r.id))}if(op.op==='pes'){cola=cola.filter(o=>!(o.op==='pes'&&o.p&&o.p.id===op.p.id))}if(op.op==='prod'||op.op==='lev'){cola=cola.filter(o=>!(o.op===op.op&&o.fila&&o.fila.clave===op.fila.clave))}cola.push(op);store('cola',cola);sincronizar()}
+const FS_SOLO=['up','del','prod','proddel','lev','levdel','pes','pesdel'],FS_SOLO_O=['rec','san','insp','agua','asis','lab','pers','compartida','aguacfg','luzcfg','luz'];
+function encolar(op){if(FS&&FS_SOLO.includes(op.op)){fsEspejo(op);return}if(op.op==='up'&&op.r){cola=cola.filter(o=>!(o.op==='up'&&o.r&&o.r.id===op.r.id))}if(op.op==='pes'){cola=cola.filter(o=>!(o.op==='pes'&&o.p&&o.p.id===op.p.id))}if(op.op==='prod'||op.op==='lev'){cola=cola.filter(o=>!(o.op===op.op&&o.fila&&o.fila.clave===op.fila.clave))}cola.push(op);store('cola',cola);sincronizar()}
 /* Un celular envía sus escrituras de una en una (no compiten entre sí por la hoja); las fotos van aparte. */
 let GS_COLA=Promise.resolve();
 function gsPost(body,modo){if(!body||!body.ops||(body.ops.length&&body.ops.every(o=>o.op==='trabmed')))return gsPost0(body,modo);const p=GS_COLA.then(()=>gsPost0(body,modo));GS_COLA=p.catch(()=>{});return p}
@@ -3777,10 +3789,10 @@ function pintaSync(){const e=$('hdrSync');if(!e)return;if(!cfg.gsUrl||!cur){e.cl
  e.textContent=(colaX&&colaX.length&&navigator.onLine!==false&&!auto.on&&!sincronizando)?'🔴 '+colaX.length+' rechazado(s) · toca aquí':navigator.onLine===false?'⚪ Sin internet'+(n?' · '+n+' por subir':''):auto.sub&&n||sincronizando?'🔄 Subiendo '+n+'…':auto.baj&&!auto.ok?'🔄 Sincronizando…':auto.err&&n?'🟠 '+n+' por subir · reintentando':n?'🟡 '+n+' por subir':auto.ok?'🟢 Sincronizado '+auto.ok:'🟡 Conectando…'}
 function autoSubir(){clearTimeout(auto.t);auto.t=setTimeout(()=>syncTodo(false),1500);setTimeout(pintaSync,0)}
 async function syncTodo(forzar){if(!cfg.gsUrl||!cur||navigator.onLine===false){pintaSync();return}if(auto.on)return;auto.on=true;auto.sub=true;pintaSync();
- try{await sincronizar();await sincTrab();await lzSinc();try{await lucesV7Subir()}catch(e){}
+ try{await sincronizar();await sincTrab();await lzSinc();
   auto.sub=false;if(!autoPend()&&!syncErr&&!tbErr&&!lzErr)auto.ok=new Date().toTimeString().slice(0,5);pintaSync();
   let bajar=forzar||auto.vueltas%20===0,st=null;
-  if(!bajar){try{st=await gsPost({action:'estado'},'post')}catch(e){st=null}bajar=!st||st.upd===undefined?auto.vueltas%4===0:st.upd!==auto.ult}
+  if(!bajar){try{st=await gsPost({action:'estado'},'post');if(st){auto.fsy=st.fsy||'';auto.fsyErr=st.fsyErr||''}}catch(e){st=null}bajar=!st||st.upd===undefined?auto.vueltas%4===0:st.upd!==auto.ult}
   else{try{st=await gsPost({action:'estado'},'post')}catch(e){}}
   if(bajar){auto.baj=true;await compBajar(false);let rb=null;const q=f=>Promise.resolve().then(f).catch(()=>{});
    await Promise.all([bajarRegs().then(x=>{rb=x}).catch(e=>{auto.err=e.message}),q(()=>tbBajar(true)),q(()=>lzBajar(false)),q(()=>asBajar(false)),q(()=>inBajar(false)),q(()=>agBajar(false)),q(()=>saBajar(false)),q(()=>recBajar(Object.keys(REC_H),null,false))]);
@@ -3789,13 +3801,13 @@ async function syncTodo(forzar){if(!cfg.gsUrl||!cur||navigator.onLine===false){p
  catch(e){auto.err=e.message||'error'}finally{auto.on=false;auto.sub=false;auto.baj=false;pintaSync()}}
 $('hdrSync').onclick=()=>{syncTodo(true);syncDiag()};
 /* revisión periódica: cada 20 s (con la app abierta) pregunta a la hoja si otro celular subió algo y, si hubo cambios, lo trae */
-setInterval(()=>{if(cur&&!document.hidden)syncTodo(false)},20000);setInterval(()=>{if(cur&&!FS.db)fsIniciar();else{fsLucesEspejo();if(FS.cola.length)fsSubir()}},5000);setTimeout(()=>{if(cur)syncTodo(true)},3000);
+setInterval(()=>{if(cur&&!document.hidden)syncTodo(false)},20000);setInterval(()=>{if(cur&&!FS.db)fsIniciar();else{fsMigrarColas();fsLucesEspejo();if(FS.cola.length)fsSubir()}},5000);setTimeout(()=>{if(cur)syncTodo(true)},3000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cur)setTimeout(()=>syncTodo(false),800)});
 function refrescarVista(){try{if(document.hidden||!$('modal').classList.contains('hidden'))return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;
  const t=TABS.find(t=>$('t-'+t)&&!$('t-'+t).classList.contains('hidden'));if(!t||!['ini','gra','his','rep','lgr','vac','roe','pyv','lim','san','agua','hid','agl','rgo','phc'].includes(t))return;const y=window.scrollY;irA(t);window.scrollTo(0,y)}catch(e){}}
 function syncDiag(){const nC=cola.length,nL=colaL.length,nT=colaT.length,er=[syncErr,lzErr,tbErr].filter(Boolean),nom={rec:'Registro',san:'Sanidad',agua:'Agua',compartida:'Usuarios y configuración',calsan:'Alarma de sanidad',calal:'Alarma',prod:'Parte diario',lev:'Levante',up:'Mortalidad',pes:'Pesaje',luz:'Luces',asis:'Asistencia',insp:'Inspección',usrpass:'Contraseña'};
  const lx=colaX.map((o,i)=>`<div style="border-bottom:1px solid var(--line);padding:6px 0"><b>${esc(nom[o.op]||o.op)}${o.hoja?' · '+esc(o.hoja):''}</b><div class="hint" style="color:var(--no)">${esc(o._e||'')}</div><div class="hint">${o._t?esc(new Date(o._t).toLocaleString('es-PE')):''}</div></div>`).join('');
- modal('☁️ Sincronización',`<div style="font-size:16px;line-height:1.5">${navigator.onLine===false?'⚪ Sin internet en este celular.<br>':''}Por subir: <b>${nC+nL+nT}</b>${nC+nL+nT?` (registros ${nC}, módulos ${nL}, fotos/trabajos ${nT})`:' ✔'}<br>Última sincronización correcta: <b>${esc(auto.ok||'—')}</b>${nC?'<br><span class="hint">En la cola: '+esc(Object.entries(cola.reduce((m,o)=>(m[nom[o.op]||o.op]=(m[nom[o.op]||o.op]||0)+1,m),{})).map(([k,v])=>k+' '+v).join(' · '))+'</span>':''}<br><span class="hint">Hoja: …${esc(limpiarUrl(cfg.gsUrl||'').replace(/\/exec$/,'').slice(-8))} · Firebase: ${typeof FS==='object'&&FS&&FS.ok?'⚡ conectado':esc((typeof FS==='object'&&FS&&FS.err)||'sin conectar')}</span></div>
+ modal('☁️ Sincronización',`<div style="font-size:16px;line-height:1.5">${navigator.onLine===false?'⚪ Sin internet en este celular.<br>':''}Por subir: <b>${nC+nL+nT}</b>${nC+nL+nT?` (registros ${nC}, módulos ${nL}, fotos/trabajos ${nT})`:' ✔'}<br>Última sincronización correcta: <b>${esc(auto.ok||'—')}</b>${nC?'<br><span class="hint">En la cola: '+esc(Object.entries(cola.reduce((m,o)=>(m[nom[o.op]||o.op]=(m[nom[o.op]||o.op]||0)+1,m),{})).map(([k,v])=>k+' '+v).join(' · '))+'</span>':''}<br><span class="hint">Firebase por enviar: ${typeof FS==='object'&&FS?FS.cola.length:0}${auto.fsy?' · Copia a la hoja: '+esc(String(auto.fsy).replace('T',' ').slice(0,16)):''}${auto.fsyErr?' · ⚠ '+esc(auto.fsyErr.slice(0,80)):''}</span><br><span class="hint">Hoja: …${esc(limpiarUrl(cfg.gsUrl||'').replace(/\/exec$/,'').slice(-8))} · Firebase: ${typeof FS==='object'&&FS&&FS.ok?'⚡ conectado':esc((typeof FS==='object'&&FS&&FS.err)||'sin conectar')}</span></div>
   ${er.length?`<div class="palert" style="margin-top:8px">⚠ ${er.map(esc).join('<br>')}</div>`:''}
   ${colaX.length?`<div class="psec">Registros que la hoja rechazó (${colaX.length})</div>${lx}<div class="row" style="margin-top:8px"><button type="button" class="btn sm ok" id="sdRe">🔁 Reintentar</button>${isAdmin()?'<button type="button" class="btn sm danger" id="sdDel">🗑 Descartar</button>':''}</div><div class="hint">Si siguen fallando, toma captura de esta pantalla y envíasela al administrador.</div>`:''}
   <div class="hint" style="margin-top:10px">Lo que registras se sube solo en segundos y los demás celulares lo traen cuando la app está abierta (revisa cada 20 s). Ya se está sincronizando ahora.</div>`,()=>{});
@@ -4133,7 +4145,7 @@ $('lzXlsx').onclick=()=>{const n=lzNoc,ev=lzEventos(),tol=+lzCfg().tol||15,dias=
 /* --- Drive: un registro por galpón y noche; los 3 celulares ven lo mismo --- */
 function lzSubir(n,g){const L=lzCfg(),rec=(luzReg[n]||{})[g]||{},pOn=lzProg(g,'on'),pOff=lzProg(g,'off'),on=lzRec(n,g,'on'),off=lzRec(n,g,'off');
  lzEncolar({op:'luz',n,g:+g,rec,info:{gr:(L.sheds[g]||{}).g||'',pOn,pOff,dOn:on?lzDesv(on.h,pOn):'',dOff:off?lzDesv(off.h,pOff):''}})}
-function lzEncolar(op){try{if(FS)fsEspejoO(op)}catch(e){}if(op.k)colaL=colaL.filter(o=>o.k!==op.k);if(op.op==='luz')colaL=colaL.filter(o=>!(o.op==='luz'&&o.n===op.n&&o.g===op.g));if(op.op==='luzcfg')colaL=colaL.filter(o=>o.op!=='luzcfg');colaL.push(op);store('colaL',colaL);clearTimeout(lzEncolar._t);lzEncolar._t=setTimeout(lzSinc,300)}
+function lzEncolar(op){if(FS&&FS_SOLO_O.includes(op.op)){fsEspejoO(op);return}try{if(FS)fsEspejoO(op)}catch(e){}if(op.k)colaL=colaL.filter(o=>o.k!==op.k);if(op.op==='luz')colaL=colaL.filter(o=>!(o.op==='luz'&&o.n===op.n&&o.g===op.g));if(op.op==='luzcfg')colaL=colaL.filter(o=>o.op!=='luzcfg');colaL.push(op);store('colaL',colaL);clearTimeout(lzEncolar._t);lzEncolar._t=setTimeout(lzSinc,300)}
 async function lzSinc(){if(!cfg.gsUrl||lzSyncOn||!colaL.length||navigator.onLine===false){lzEstado();return}lzSyncOn=true;lzEstado();let seguir=false;
  try{if(!lzVerOk){const p=await gsPost({action:'ping'});if(!p.version||p.version<'5.0')throw new Error('Actualiza el código de la hoja (v5.0) para compartir usuarios y subir luces, asistencia, inspecciones y agua');lzVerOk=true}
   const lote=colaL.slice(0,40),R=await enviarLote(lote,'L');const s=new Set(R.done);colaL=colaL.filter(o=>!s.has(o));store('colaL',colaL);lzErr=R.err;seguir=colaL.length>0&&R.done.length>0}
