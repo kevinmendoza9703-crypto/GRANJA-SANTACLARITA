@@ -880,8 +880,9 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Aplicativo Granja v11.2 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Aplicativo Granja v11.4 · Kevin Mendoza Astocaza</div>
 </section>
+<div id="verPie" style="text-align:center;font-size:13px;color:#8a8079;padding:14px 0 6px">Aplicativo Granja v11.4</div>
 
 </main>
 <div id="zEd" class="hidden" role="dialog" aria-modal="true">
@@ -988,7 +989,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
 </div>
 <div id="fotoV" class="hidden"><div class="fvb"><button class="btn sm" id="fvCerrar">✖ Cerrar</button><button class="btn sm" id="fvMenos">－</button><button class="btn sm" id="fvMas">＋</button><button class="btn sm" id="fvGirar">⟳ Girar</button><button class="btn sm danger" id="fvBorrar">Borrar</button></div><div class="fvs" id="fvS"><img id="fvImg" alt="Foto del parte"></div></div>
 <div id="login" class="overlay hidden"><div class="lbox">
- <div class="logo"><div><img src="icon-192.png" alt="" style="width:96px;height:96px;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.3)"></div><b>Aplicativo Granja</b><div style="font-size:13px;font-weight:600;opacity:.75;margin-top:2px">Kevin Mendoza</div></div>
+ <div class="logo"><div><img src="icon-192.png" alt="" style="width:96px;height:96px;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.3)"></div><b>Aplicativo Granja</b><div style="font-size:13px;font-weight:600;opacity:.75;margin-top:2px">Kevin Mendoza</div><div style="font-size:12px;opacity:.6;margin-top:2px">Aplicativo Granja v11.4</div></div>
  <div class="card" id="lgNormal">
   <h2>Iniciar sesión</h2>
   <label>Usuario</label><input id="lgU" autocomplete="username" autocapitalize="none">
@@ -3251,7 +3252,7 @@ function fsAplicar(c,x){let d=null;try{d=x.j?JSON.parse(x.j):null}catch(e){retur
   T[f]=T[f]||{g:{}};T[f].g=T[f].g||{};const l=T[f].g[g];if(l&&(l.upd||'')>(d.upd||''))return 0;if(l&&JSON.stringify(l)===JSON.stringify(d))return 0;
   if(borrEs(c+'|'+k))delete BORR[c+'|'+k];T[f].g[g]=d;return 1}
  if(c==='pes'){const i=pes.findIndex(p=>p.id===k);if(x.del||!d){if(i<0)return 0;pes.splice(i,1);borrMarca('pes|'+k);return 1}
-  if(i>=0&&(pes[i].upd||'')>(d.upd||''))return 0;if(borrEs('pes|'+k))delete BORR['pes|'+k];if(i<0)pes.push(d);else pes[i]=d;return 1}
+  if(i>=0&&((pes[i].upd||'')>(d.upd||'')||((pes[i].upd||'')===(d.upd||'')&&pesN(pes[i])>=pesN(d))))return 0;if(borrEs('pes|'+k))delete BORR['pes|'+k];if(i<0)pes.push(d);else pes[i]=d;return 1}
  return 0}
 /* resto de módulos: van a la colección «otros» (sanidad, inspección, agua, asistencia, labores, personal, luces,
    trabajos, registros oficiales y configuración compartida) */
@@ -3386,6 +3387,7 @@ function zJ_(){const j=zJaulas()[zJ];if(!Array.isArray(j.pesos))j.pesos=pesosJ(j
 function abrirZ(p){zCur=p;zZ=0;zJ=0;const zs=ZONAS[p.tipo];outer:for(let i=0;i<zs.length;i++){const js=p.zonas[zs[i]];for(let j=0;j<js.length;j++)if(!pesosJ(js[j]).length){zZ=i;zJ=j;break outer}}
  $('zTit').textContent='GALPÓN '+p.galpon;$('zSub').textContent=(p.tipo==='prod'?'Producción':'Levante')+' · '+fmtF(p.fecha)+(p.edad!==''?' · '+p.edad+' sem':'');
  zBuf='';zConf=false;renderZ();$('zEd').classList.remove('hidden')}
+function pesN(p){let n=0;try{Object.values(p.zonas||{}).forEach(a=>(a||[]).forEach(j=>{n+=pesosJ(j).length}))}catch(e){}return n}
 function guardarZ(){zCur.upd=new Date().toISOString();savePes()}
 function renderZ(){
  const zs=ZONAS[zCur.tipo],js=zJaulas(),j=zJ_(),R=RANGO[zCur.tipo];const ave=zCur.tipo==='prod'?'Gallina':'Pollita';
@@ -3683,8 +3685,9 @@ async function sincronizar(){
  if(!cfg.gsUrl||sincronizando||!cola.length){updSync();return}
  if(navigator.onLine===false){syncErr='';updSync();return}
  sincronizando=true;updSync();let seguir=false;
- try{const lote=cola.slice(0,20),R=await enviarLote(lote,'C');sacarDe(cola,R.done);store('cola',cola);syncErr=R.err;seguir=cola.length>0&&R.done.length>0}
- catch(e){syncErr=(e.message||'sin conexión')+' ('+new Date().toTimeString().slice(0,5)+')'}
+ const N=sincronizar.n||20;
+ try{const lote=cola.slice(0,N),R=await enviarLote(lote,'C');sacarDe(cola,R.done);store('cola',cola);syncErr=R.err;seguir=cola.length>0&&R.done.length>0;sincronizar.n=Math.min(20,N*2)}
+ catch(e){syncErr=(e.message||'sin conexión')+' ('+new Date().toTimeString().slice(0,5)+')';if(N>1&&navigator.onLine!==false){sincronizar.n=Math.max(1,Math.floor(N/4));setTimeout(sincronizar,3000)}}
  sincronizando=false;updSync();if(seguir)sincronizar();
 }
 function updSync(){
@@ -3729,7 +3732,7 @@ $('gsSubir').onclick=e=>twoTap(e.target,()=>{const ids=new Set(cola.filter(o=>o.
 async function bajarRegs(){const j=await gsPost({action:'list'});const loc=new Map(regs.map(r=>[r.id,r]));let n=0,u=0,np=0;
   (j.regs||[]).forEach(r=>{if(!r.id||!r.fecha||borrEs('reg|'+r.id))return;if(loc.has(r.id)){const l=loc.get(r.id);if(JSON.stringify(l)!==JSON.stringify(Object.assign({},l,r))){Object.assign(l,r);u++}}else{regs.push(r);n++}});
   borrLimpia('reg|',(j.regs||[]).map(r=>r.id));if(n||u)saveRegs();try{const jp=await gsPost({action:'listProd'});borrLimpia('prod|',(jp.filas||[]).map(x=>x.fecha+'|'+x.galpon));(jp.filas||[]).forEach(x=>{if(!x.fecha||!x.datos||borrEs('prod|'+x.fecha+'|'+x.galpon))return;prod[x.fecha]=prod[x.fecha]||{g:{}};const l=prod[x.fecha].g[x.galpon];if(!l||(x.datos.upd||'')>(l.upd||'')){prod[x.fecha].g[x.galpon]=x.datos;np++}});if(np)saveProd()}catch(e){}
-  try{let nl=0;const jl=await gsPost({action:'listLev'});borrLimpia('lev|',(jl.filas||[]).map(x=>x.fecha+'|'+x.galpon));(jl.filas||[]).forEach(x=>{if(!x.fecha||!x.datos||borrEs('lev|'+x.fecha+'|'+x.galpon))return;lev[x.fecha]=lev[x.fecha]||{g:{}};const l=lev[x.fecha].g[x.galpon];if(!l||(x.datos.upd||'')>(l.upd||'')){lev[x.fecha].g[x.galpon]=x.datos;nl++}});if(nl)saveLev();np+=nl;const jz=await gsPost({action:'listPes'});borrLimpia('pes|',(jz.pes||[]).map(p=>p.id));(jz.pes||[]).forEach(p=>{if(borrEs('pes|'+p.id))return;const i=pes.findIndex(y=>y.id===p.id);if(i<0){pes.push(p);np++}else if((p.upd||'')>(pes[i].upd||'')){pes[i]=p;np++}});savePes()}catch(e){}
+  try{let nl=0;const jl=await gsPost({action:'listLev'});borrLimpia('lev|',(jl.filas||[]).map(x=>x.fecha+'|'+x.galpon));(jl.filas||[]).forEach(x=>{if(!x.fecha||!x.datos||borrEs('lev|'+x.fecha+'|'+x.galpon))return;lev[x.fecha]=lev[x.fecha]||{g:{}};const l=lev[x.fecha].g[x.galpon];if(!l||(x.datos.upd||'')>(l.upd||'')){lev[x.fecha].g[x.galpon]=x.datos;nl++}});if(nl)saveLev();np+=nl;const jz=await gsPost({action:'listPes'});borrLimpia('pes|',(jz.pes||[]).map(p=>p.id));(jz.pes||[]).forEach(p=>{if(borrEs('pes|'+p.id))return;const i=pes.findIndex(y=>y.id===p.id);if(i<0){pes.push(p);np++}else if((p.upd||'')>(pes[i].upd||'')||((p.upd||'')===(pes[i].upd||'')&&pesN(p)>pesN(pes[i]))){pes[i]=p;np++}});savePes()}catch(e){}
   if(n||u)try{renderReg()}catch(e){}return{n,u,np}}
 $('gsBajar').onclick=async()=>{if(!cfg.gsUrl){toast('Primero configura la URL');return}$('gsEstado').textContent='Descargando…';
  try{await sincronizar();const r=await bajarRegs();$('gsEstado').textContent='✔ Mortalidad: '+r.n+' nuevos y '+r.u+' actualizados · Producción/levante/pesaje: '+r.np;toast('Registros de Drive descargados')}
@@ -3787,7 +3790,7 @@ function refrescarVista(){try{if(document.hidden||!$('modal').classList.contains
  const t=TABS.find(t=>$('t-'+t)&&!$('t-'+t).classList.contains('hidden'));if(!t||!['ini','gra','his','rep','lgr','vac','roe','pyv','lim','san','agua','hid','agl','rgo','phc'].includes(t))return;const y=window.scrollY;irA(t);window.scrollTo(0,y)}catch(e){}}
 function syncDiag(){const nC=cola.length,nL=colaL.length,nT=colaT.length,er=[syncErr,lzErr,tbErr].filter(Boolean),nom={rec:'Registro',san:'Sanidad',agua:'Agua',compartida:'Usuarios y configuración',calsan:'Alarma de sanidad',calal:'Alarma',prod:'Parte diario',lev:'Levante',up:'Mortalidad',pes:'Pesaje',luz:'Luces',asis:'Asistencia',insp:'Inspección',usrpass:'Contraseña'};
  const lx=colaX.map((o,i)=>`<div style="border-bottom:1px solid var(--line);padding:6px 0"><b>${esc(nom[o.op]||o.op)}${o.hoja?' · '+esc(o.hoja):''}</b><div class="hint" style="color:var(--no)">${esc(o._e||'')}</div><div class="hint">${o._t?esc(new Date(o._t).toLocaleString('es-PE')):''}</div></div>`).join('');
- modal('☁️ Sincronización',`<div style="font-size:16px;line-height:1.5">${navigator.onLine===false?'⚪ Sin internet en este celular.<br>':''}Por subir: <b>${nC+nL+nT}</b>${nC+nL+nT?` (registros ${nC}, módulos ${nL}, fotos/trabajos ${nT})`:' ✔'}<br>Última sincronización correcta: <b>${esc(auto.ok||'—')}</b></div>
+ modal('☁️ Sincronización',`<div style="font-size:16px;line-height:1.5">${navigator.onLine===false?'⚪ Sin internet en este celular.<br>':''}Por subir: <b>${nC+nL+nT}</b>${nC+nL+nT?` (registros ${nC}, módulos ${nL}, fotos/trabajos ${nT})`:' ✔'}<br>Última sincronización correcta: <b>${esc(auto.ok||'—')}</b>${nC?'<br><span class="hint">En la cola: '+esc(Object.entries(cola.reduce((m,o)=>(m[nom[o.op]||o.op]=(m[nom[o.op]||o.op]||0)+1,m),{})).map(([k,v])=>k+' '+v).join(' · '))+'</span>':''}<br><span class="hint">Hoja: …${esc(limpiarUrl(cfg.gsUrl||'').replace(/\/exec$/,'').slice(-8))} · Firebase: ${typeof FS==='object'&&FS&&FS.ok?'⚡ conectado':esc((typeof FS==='object'&&FS&&FS.err)||'sin conectar')}</span></div>
   ${er.length?`<div class="palert" style="margin-top:8px">⚠ ${er.map(esc).join('<br>')}</div>`:''}
   ${colaX.length?`<div class="psec">Registros que la hoja rechazó (${colaX.length})</div>${lx}<div class="row" style="margin-top:8px"><button type="button" class="btn sm ok" id="sdRe">🔁 Reintentar</button>${isAdmin()?'<button type="button" class="btn sm danger" id="sdDel">🗑 Descartar</button>':''}</div><div class="hint">Si siguen fallando, toma captura de esta pantalla y envíasela al administrador.</div>`:''}
   <div class="hint" style="margin-top:10px">Lo que registras se sube solo en segundos y los demás celulares lo traen cuando la app está abierta (revisa cada 20 s). Ya se está sincronizando ahora.</div>`,()=>{});
