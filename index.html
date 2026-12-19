@@ -880,9 +880,9 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Aplicativo Granja v12.0 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Aplicativo Granja v12.1 · Kevin Mendoza Astocaza</div>
 </section>
-<div id="verPie" style="text-align:center;font-size:13px;color:#8a8079;padding:14px 0 6px">Aplicativo Granja v12.0</div>
+<div id="verPie" style="text-align:center;font-size:13px;color:#8a8079;padding:14px 0 6px">Aplicativo Granja v12.1</div>
 
 </main>
 <div id="zEd" class="hidden" role="dialog" aria-modal="true">
@@ -989,7 +989,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
 </div>
 <div id="fotoV" class="hidden"><div class="fvb"><button class="btn sm" id="fvCerrar">✖ Cerrar</button><button class="btn sm" id="fvMenos">－</button><button class="btn sm" id="fvMas">＋</button><button class="btn sm" id="fvGirar">⟳ Girar</button><button class="btn sm danger" id="fvBorrar">Borrar</button></div><div class="fvs" id="fvS"><img id="fvImg" alt="Foto del parte"></div></div>
 <div id="login" class="overlay hidden"><div class="lbox">
- <div class="logo"><div><img src="icon-192.png" alt="" style="width:96px;height:96px;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.3)"></div><b>Aplicativo Granja</b><div style="font-size:13px;font-weight:600;opacity:.75;margin-top:2px">Kevin Mendoza</div><div style="font-size:12px;opacity:.6;margin-top:2px">Aplicativo Granja v12.0</div></div>
+ <div class="logo"><div><img src="icon-192.png" alt="" style="width:96px;height:96px;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.3)"></div><b>Aplicativo Granja</b><div style="font-size:13px;font-weight:600;opacity:.75;margin-top:2px">Kevin Mendoza</div><div style="font-size:12px;opacity:.6;margin-top:2px">Aplicativo Granja v12.1</div></div>
  <div class="card" id="lgNormal">
   <h2>Iniciar sesión</h2>
   <label>Usuario</label><input id="lgU" autocomplete="username" autocapitalize="none">
@@ -3252,7 +3252,7 @@ function fsAplicar(c,x){let d=null;try{d=x.j?JSON.parse(x.j):null}catch(e){retur
   T[f]=T[f]||{g:{}};T[f].g=T[f].g||{};const l=T[f].g[g];if(l&&(l.upd||'')>(d.upd||''))return 0;if(l&&JSON.stringify(l)===JSON.stringify(d))return 0;
   if(borrEs(c+'|'+k))delete BORR[c+'|'+k];T[f].g[g]=d;return 1}
  if(c==='pes'){const i=pes.findIndex(p=>p.id===k);if(x.del||!d){if(i<0)return 0;pes.splice(i,1);borrMarca('pes|'+k);return 1}
-  if(i>=0&&((pes[i].upd||'')>(d.upd||'')||((pes[i].upd||'')===(d.upd||'')&&pesN(pes[i])>=pesN(d))))return 0;if(borrEs('pes|'+k))delete BORR['pes|'+k];if(i<0)pes.push(d);else pes[i]=d;return 1}
+  if(i>=0&&!pesGana(d,pes[i]))return 0;if(borrEs('pes|'+k))delete BORR['pes|'+k];if(i<0)pes.push(d);else pes[i]=d;return 1}
  return 0}
 /* resto de módulos: van a la colección «otros» (sanidad, inspección, agua, asistencia, labores, personal, luces,
    trabajos, registros oficiales y configuración compartida) */
@@ -3324,7 +3324,7 @@ function lzMarcoAjustar(){const f=$('lzFrame');if(!f||$('t-luz').classList.conta
  de.style.setProperty('--vt',Math.max(0,top-r.top)+'px');de.style.setProperty('--vh',Math.max(200,bot-top)+'px')}
 setInterval(lzMarcoAjustar,400);window.addEventListener('scroll',lzMarcoAjustar,{passive:true});
 function lzAbrirMarco(){try{lzDesdeV7();lzCalendario()}catch(e){}const f=$('lzFrame');
- const u='luces/index.html?granja=1&embed=1&v=12.0&n='+encodeURIComponent(cur?cur.nombre:'');if(!f.src||f.dataset.u!==(cur?cur.u:'')){f.dataset.u=cur?cur.u:'';f.src=u}
+ const u='luces/index.html?granja=1&embed=1&v=12.1&n='+encodeURIComponent(cur?cur.nombre:'');if(!f.src||f.dataset.u!==(cur?cur.u:'')){f.dataset.u=cur?cur.u:'';f.src=u}
  window.scrollTo(0,0);setTimeout(lzMarcoAjustar,50);setTimeout(lzMarcoAjustar,600);fsLucesEspejo()}
 window.addEventListener('resize',lzMarcoAjustar);
 let FS_REF=null;function fsRefrescar(){clearTimeout(FS_REF);FS_REF=setTimeout(()=>{try{refrescarVista()}catch(e){}fsPintarTab();try{if(typeof renderReg==='function'&&!$('t-reg').classList.contains('hidden'))renderReg()}catch(e){}},400)}
@@ -3400,11 +3400,14 @@ $('zEmpezar').onclick=()=>{
  abrirZ(p)};
 function zJaulas(){return zCur.zonas[ZONAS[zCur.tipo][zZ]]}
 function zJ_(){const j=zJaulas()[zJ];if(!Array.isArray(j.pesos))j.pesos=pesosJ(j).map(x=>+x.toFixed(3));return j}
-function abrirZ(p){zCur=p;zZ=0;zJ=0;const zs=ZONAS[p.tipo];outer:for(let i=0;i<zs.length;i++){const js=p.zonas[zs[i]];for(let j=0;j<js.length;j++)if(!pesosJ(js[j]).length){zZ=i;zJ=j;break outer}}
+/* dos versiones del mismo pesaje: gana la que tiene más pesos; si es más nueva y tiene menos, solo si se quitaron pesos a propósito */
+function pesGana(n,v){const a=pesN(n),b=pesN(v);return a>b||((n.upd||'')>(v.upd||'')&&(a>=b||!!n.recorte))}
+let zN=0;let zFirma='',zCambio=false;const pesFirma=p=>JSON.stringify([p.zonas,p.lote,p.edad,p.std]);
+function abrirZ(p){zCur=p;if(zFirma===''||zCur!==abrirZ._u){zFirma=pesFirma(p);zCambio=false;zN=pesN(p)}abrirZ._u=p;zZ=0;zJ=0;const zs=ZONAS[p.tipo];outer:for(let i=0;i<zs.length;i++){const js=p.zonas[zs[i]];for(let j=0;j<js.length;j++)if(!pesosJ(js[j]).length){zZ=i;zJ=j;break outer}}
  $('zTit').textContent='GALPÓN '+p.galpon;$('zSub').textContent=(p.tipo==='prod'?'Producción':'Levante')+' · '+fmtF(p.fecha)+(p.edad!==''?' · '+p.edad+' sem':'');
  zBuf='';zConf=false;renderZ();$('zEd').classList.remove('hidden')}
 function pesN(p){let n=0;try{Object.values(p.zonas||{}).forEach(a=>(a||[]).forEach(j=>{n+=pesosJ(j).length}))}catch(e){}return n}
-function guardarZ(){zCur.upd=new Date().toISOString();savePes()}
+function guardarZ(){if(pesFirma(zCur)===zFirma)return;zFirma=pesFirma(zCur);zCambio=true;{const n=pesN(zCur);if(n<zN)zCur.recorte=1;zN=n}zCur.upd=new Date().toISOString();savePes()}
 function renderZ(){
  const zs=ZONAS[zCur.tipo],js=zJaulas(),j=zJ_(),R=RANGO[zCur.tipo];const ave=zCur.tipo==='prod'?'Gallina':'Pollita';
  $('zZonas').innerHTML=zs.map((z,i)=>{const a=zCur.zonas[z];const d=a.filter(x=>pesosJ(x).length).length;return`<button data-i="${i}" class="${i===zZ?'on':''} ${d===a.length?'ok':''}">${zCur.tipo==='prod'?z:'Zona '+z}<small>${d}/${a.length} jaulas</small></button>`}).join('');
@@ -3445,11 +3448,11 @@ $('zVac').onclick=()=>{const zs=ZONAS[zCur.tipo];let q=0;zs.forEach(z=>{const a=
  if(!q){toast('No hay jaulas sin pesar');return}if(!confirm('Se quitarán '+q+' jaula(s) que no tienen pesos. ¿Continuar?'))return;
  zs.forEach(z=>{const a=zCur.zonas[z],k=a.filter(x=>pesosJ(x).length);zCur.zonas[z]=k.length?k:a.slice(0,1)});zJ=0;zBuf='';guardarZ();encolar({op:'pes',p:zCur});renderZ();toast(q+' jaula(s) sin pesar quitadas')};
 $('zMasJ').onclick=()=>{zJaulas().push({pesos:[]});zJ=zJaulas().length-1;zBuf='';guardarZ();renderZ()};
-$('zSalir').onclick=()=>{guardarZ();encolar({op:'pes',p:zCur});$('zEd').classList.add('hidden');renderPes()};
+$('zSalir').onclick=()=>{guardarZ();if(zCambio)encolar({op:'pes',p:zCur});zCambio=false;zFirma='';$('zEd').classList.add('hidden');renderPes()};
 $('zFin').onclick=()=>{guardarZ();verRes(zCur)};
 let zVer=null;
 function verRes(p){
- zVer=p;$('zEd').classList.add('hidden');const s=statsPes(p);encolar({op:'pes',p});try{if(p.tipo==='lev'&&lev[p.fecha]&&lev[p.fecha].g&&lev[p.fecha].g[p.galpon])encolar({op:'lev',fila:filaLev(p.fecha,p.galpon)})}catch(e){}const ave=p.tipo==='prod'?'gallinas':'pollitas';
+ zVer=p;$('zEd').classList.add('hidden');const s=statsPes(p);if(p===zCur&&zCambio){encolar({op:'pes',p});try{if(p.tipo==='lev'&&lev[p.fecha]&&lev[p.fecha].g&&lev[p.fecha].g[p.galpon])encolar({op:'lev',fila:filaLev(p.fecha,p.galpon)})}catch(e){}zCambio=false;zFirma=''}const ave=p.tipo==='prod'?'gallinas':'pollitas';
  $('zResSub').textContent='Galpón '+p.galpon+(p.lote?' · Lote '+p.lote:'')+(p.edad!==''&&p.edad!=null?' · Sem '+p.edad:'')+' · '+fmtF(p.fecha);
  $('zResBody').innerHTML=`<div class="card" style="text-align:center"><div class="hint" style="font-size:17px">Peso promedio (${s.n} ${ave})</div><div style="font-size:56px;font-weight:900;color:var(--pri);line-height:1.1">${s.prom?s.prom.toFixed(3):'—'} <span style="font-size:26px">kg</span></div>${s.difStd!=null?`<div style="font-size:19px;font-weight:800;color:${s.difStd<0?'var(--no)':'var(--ok)'}">${s.difStd>0?'+':''}${s.difStd.toFixed(1)}% vs estándar (${p.std} kg)</div>`:''}</div>
  <div class="card"><div class="pres"><div><b>${s.unif!=null?s.unif.toFixed(0)+'%':'—'}</b><span>uniformidad</span></div><div><b>${s.cv!=null?s.cv.toFixed(1)+'%':'—'}</b><span>CV</span></div><div><b>${s.n}</b><span>${ave}</span></div></div>
@@ -3749,7 +3752,7 @@ $('gsSubir').onclick=e=>twoTap(e.target,()=>{const ids=new Set(cola.filter(o=>o.
 async function bajarRegs(){const j=await gsPost({action:'list'});const loc=new Map(regs.map(r=>[r.id,r]));let n=0,u=0,np=0;
   (j.regs||[]).forEach(r=>{if(!r.id||!r.fecha||borrEs('reg|'+r.id))return;if(loc.has(r.id)){const l=loc.get(r.id);if(JSON.stringify(l)!==JSON.stringify(Object.assign({},l,r))){Object.assign(l,r);u++}}else{regs.push(r);n++}});
   borrLimpia('reg|',(j.regs||[]).map(r=>r.id));if(n||u)saveRegs();try{const jp=await gsPost({action:'listProd'});borrLimpia('prod|',(jp.filas||[]).map(x=>x.fecha+'|'+x.galpon));(jp.filas||[]).forEach(x=>{if(!x.fecha||!x.datos||borrEs('prod|'+x.fecha+'|'+x.galpon))return;prod[x.fecha]=prod[x.fecha]||{g:{}};const l=prod[x.fecha].g[x.galpon];if(!l||(x.datos.upd||'')>(l.upd||'')){prod[x.fecha].g[x.galpon]=x.datos;np++}});if(np)saveProd()}catch(e){}
-  try{let nl=0;const jl=await gsPost({action:'listLev'});borrLimpia('lev|',(jl.filas||[]).map(x=>x.fecha+'|'+x.galpon));(jl.filas||[]).forEach(x=>{if(!x.fecha||!x.datos||borrEs('lev|'+x.fecha+'|'+x.galpon))return;lev[x.fecha]=lev[x.fecha]||{g:{}};const l=lev[x.fecha].g[x.galpon];if(!l||(x.datos.upd||'')>(l.upd||'')){lev[x.fecha].g[x.galpon]=x.datos;nl++}});if(nl)saveLev();np+=nl;const jz=await gsPost({action:'listPes'});borrLimpia('pes|',(jz.pes||[]).map(p=>p.id));(jz.pes||[]).forEach(p=>{if(borrEs('pes|'+p.id))return;const i=pes.findIndex(y=>y.id===p.id);if(i<0){pes.push(p);np++}else if((p.upd||'')>(pes[i].upd||'')||((p.upd||'')===(pes[i].upd||'')&&pesN(p)>pesN(pes[i]))){pes[i]=p;np++}});savePes()}catch(e){}
+  try{let nl=0;const jl=await gsPost({action:'listLev'});borrLimpia('lev|',(jl.filas||[]).map(x=>x.fecha+'|'+x.galpon));(jl.filas||[]).forEach(x=>{if(!x.fecha||!x.datos||borrEs('lev|'+x.fecha+'|'+x.galpon))return;lev[x.fecha]=lev[x.fecha]||{g:{}};const l=lev[x.fecha].g[x.galpon];if(!l||(x.datos.upd||'')>(l.upd||'')){lev[x.fecha].g[x.galpon]=x.datos;nl++}});if(nl)saveLev();np+=nl;const jz=await gsPost({action:'listPes'});borrLimpia('pes|',(jz.pes||[]).map(p=>p.id));(jz.pes||[]).forEach(p=>{if(borrEs('pes|'+p.id))return;const i=pes.findIndex(y=>y.id===p.id);if(i<0){pes.push(p);np++}else if(pesGana(p,pes[i])){pes[i]=p;np++}});savePes()}catch(e){}
   if(n||u)try{renderReg()}catch(e){}return{n,u,np}}
 $('gsBajar').onclick=async()=>{if(!cfg.gsUrl){toast('Primero configura la URL');return}$('gsEstado').textContent='Descargando…';
  try{await sincronizar();const r=await bajarRegs();$('gsEstado').textContent='✔ Mortalidad: '+r.n+' nuevos y '+r.u+' actualizados · Producción/levante/pesaje: '+r.np;toast('Registros de Drive descargados')}
