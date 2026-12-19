@@ -617,6 +617,9 @@ async function flush(force) {
   return okk;
 }
 if (EN_GRANJA && Q.rend) { Q.rend = 0; saveQ(); setTimeout(() => { if (syncOn()) pushRender().catch(() => {}); }, 4000); }
+/* dentro del Aplicativo Granja: lo que llega en vivo de otros celulares (Firebase) se aplica aquí */
+window.lzSetTime = (...a) => setTime(...a); window.lzNoche = () => todayNight();
+window.lzRemoto = function (r) { const ch = applyRemote(r); if (ch && (tab === 'hoy' || tab === 'croq' || tab === 'sem') && !document.querySelector('.ov')) render(true); return ch; };
 function syncBadge() {
   if (!syncOn()) return '';
   const pend = Q.ev.length + Q.tur.length + (Q.cfgDirty ? 1 : 0);
@@ -1320,7 +1323,7 @@ if (syncOn()) setTimeout(() => flush(), 800);
 })();
 </script>
 <script>/* ===== Integración con Granja Santa Clarita: botón para volver ===== */
-(function(){if(!new URLSearchParams(location.search).has('granja'))return;const h=document.querySelector('header');if(!h)return;
+(function(){if(!new URLSearchParams(location.search).has('granja')||new URLSearchParams(location.search).has('embed'))return;const h=document.querySelector('header');if(!h)return;
  const b=document.createElement('a');b.href='../index.html#prod';b.id='volverGranja';b.className='hbtn';b.textContent='‹ 🐔';b.setAttribute('aria-label','Volver a Granja Santa Clarita');
  b.style.cssText='text-decoration:none;display:inline-flex;align-items:center;margin-right:6px';h.insertBefore(b,h.firstChild)})();
 </script>
