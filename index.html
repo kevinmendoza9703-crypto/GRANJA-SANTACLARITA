@@ -640,7 +640,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
  <div id="asVasi"><div class="card"><div class="pres" id="asRes"></div>
  <button class="btn w" id="asVozBtn" style="margin-top:10px;min-height:66px;font-size:21px;background:#1b5e3a;color:#fff;border-color:#1b5e3a">🎤 Asistencia por voz</button>
  <button class="btn sm w hidden" id="asSalTodos" style="margin-top:8px">🚪 Salida 4:30 pm para todos los que llegaron</button>
- <button class="btn sm w hidden" id="asExp" style="margin-top:8px">📊 Registro de asistencia por fechas (Excel)</button><div class="row" id="asAdm" style="margin-top:8px"><button class="btn sm" id="asImp">📥 Nombres del sistema</button><button class="btn sm" id="asReh">🔄 Rehacer desde el parte</button></div><button class="btn sm w" id="asNuevo" style="margin-top:8px">➕ Agregar galponero</button></div><div id="asLista"></div></div>
+ <button class="btn sm w hidden" id="asExp" style="margin-top:8px">📊 Registro de asistencia por fechas (Excel)</button><div class="row" id="asAdm" style="margin-top:8px"><button class="btn sm" id="asImp">📥 Nombres del sistema</button><button class="btn sm" id="asReh">🔄 Rehacer desde el parte</button></div><button class="btn sm w" id="asNuevo" style="margin-top:8px">➕ Agregar personal</button></div><div id="asLista"></div></div>
  <div id="asVlab"></div>
  <div id="asVrec"></div>
  <div class="row" style="margin:10px 0"><button class="btn sm" id="asAct">🔄 Traer de otros celulares</button><button class="btn sm" id="asXlsx">⬇ Excel</button></div>
@@ -663,6 +663,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
 <section id="t-lim" class="hidden"><div id="limBox"></div></section>
 <section id="t-rgo" class="hidden"><div id="rgoBox"></div></section>
 <section id="t-phc" class="hidden"><div id="phcBox"></div></section>
+<section id="t-per" class="hidden"><div id="perBox"></div></section>
 <section id="t-insp" class="hidden">
  <div class="card"><h2 id="inTit">📋 Inspección de actividades</h2>
   <div class="row lznoc"><button class="btn sm" id="inAnt">◀</button><div id="inFT"></div><button class="btn sm" id="inSig">▶</button></div>
@@ -876,7 +877,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Aplicativo Granja v10.26 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Aplicativo Granja v10.32 · Kevin Mendoza Astocaza</div>
 </section>
 
 </main>
@@ -896,7 +897,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <div class="row" style="margin-top:10px"><button class="btn" id="zAnt">◀ Anterior</button><button class="btn p" id="zSig">Jaula siguiente ▶</button></div>
   <div class="zlbl" style="margin-top:14px">Jaulas de esta zona (toca para ir a una jaula)</div>
   <div class="zgrid" id="zGrid"></div>
-  <button class="btn sm" id="zMasJ" style="margin-top:8px">+ Agregar jaula a esta zona</button>
+  <div class="row" style="margin-top:8px"><button class="btn sm" id="zMasJ">+ Agregar jaula a esta zona</button><button class="btn sm" id="zMenJ">− Quitar esta jaula</button><button class="btn sm" id="zVac">🧹 Quitar jaulas sin pesar</button></div>
  </div>
 </div>
 <div id="zRes" class="hidden" role="dialog" aria-modal="true">
@@ -1286,7 +1287,7 @@ function necFecha(){return isAdmin()?($('fFecha').value||hoy()):hoy()}
 function necId(f,g){return'nec|'+f+'|'+g+'|'+cur.u}
 function necReg(f,g){const id=necId(f,g);let r=regs.find(x=>x.id===id);if(!r){r={id,fecha:f,galpon:+g,counts:{},hora:new Date().toTimeString().slice(0,5),usuario:cur.u,nombre:cur.nombre,texto:'Necropsia (suma por gallina)'};regs.push(r)}return r}
 function necSumar(g,causa,n){const f=necFecha();const r=necReg(f,g);r.counts[causa]=(r.counts[causa]||0)+n;if(r.counts[causa]<=0)delete r.counts[causa];
- if(!Object.keys(r.counts).length){regs=regs.filter(x=>x!==r);saveRegs();encolar({op:'del',id:r.id})}else{r.hora=new Date().toTimeString().slice(0,5);saveRegs();encolar({op:'up',r})}
+ if(!Object.keys(r.counts).length){regs=regs.filter(x=>x!==r);saveRegs();borrMarca('reg|'+r.id);encolar({op:'del',id:r.id})}else{r.hora=new Date().toTimeString().slice(0,5);saveRegs();encolar({op:'up',r})}
  return r.counts[causa]||0}
 // sesión guardada: permite retomar si entra una llamada o se cierra la app
 function necGuardarSes(){if(!nec||!cur)return;store('necSes',{f:necFecha(),u:cur.u,g:nec.g,activo:nec.activo,hist:nec.hist.slice(-50),t:Date.now()})}
@@ -2038,20 +2039,23 @@ $('btnLevBD').onclick=()=>{const[a,b]=rango();const lp=[];Object.keys(lev).filte
 function confirmarBorrado(tit,txt,fn){if(!puedeBorrar()){toast('No tienes permiso para eliminar. Pídelo al administrador.');return}
  modal('🗑 '+tit,`<div class="palert" style="font-size:17px">${txt}</div><div class="hint" style="font-size:15px">Se elimina del celular y de la hoja de Drive. No se puede deshacer.</div><label style="margin-top:10px">Escribe ELIMINAR para confirmar</label><input id="mDelOk" autocapitalize="characters">`,
  ()=>{if($('mDelOk').value.trim().toUpperCase()!=='ELIMINAR')return'Escribe ELIMINAR para confirmar';fn()})}
-function borrarRegs(l){regs=regs.filter(r=>!l.includes(r));saveRegs();l.forEach(r=>encolar({op:'del',id:r.id}));return l.length}
-function borrarProd(f,g){if(prod[f]&&prod[f].g&&prod[f].g[g]){delete prod[f].g[g];saveProd();encolar({op:'proddel',clave:f+'|'+g});return 1}return 0}
-function borrarLev(f,g){if(lev[f]&&lev[f].g&&lev[f].g[g]){delete lev[f].g[g];saveLev();encolar({op:'levdel',clave:f+'|'+g});return 1}return 0}
+function borrarRegs(l){regs=regs.filter(r=>!l.includes(r));saveRegs();l.forEach(r=>{borrMarca('reg|'+r.id);encolar({op:'del',id:r.id})});return l.length}
+/* lo que se elimina queda anotado hasta que la hoja confirme que ya no lo tiene; así no "revive" al descargar */
+let BORR=load('borr',{});function borrMarca(k){BORR[k]=Date.now();store('borr',BORR)}function borrEs(k){return !!BORR[k]}
+function borrLimpia(pref,claves){const S=new Set(claves),lim=Date.now()-60*86400000;let c=0;Object.keys(BORR).forEach(k=>{if(k.startsWith(pref)&&(!S.has(k.slice(pref.length))||BORR[k]<lim)){delete BORR[k];c++}});if(c)store('borr',BORR)}
+function borrarProd(f,g){if(prod[f]&&prod[f].g&&prod[f].g[g]){delete prod[f].g[g];saveProd();borrMarca('prod|'+f+'|'+g);encolar({op:'proddel',clave:f+'|'+g});return 1}return 0}
+function borrarLev(f,g){if(lev[f]&&lev[f].g&&lev[f].g[g]){delete lev[f].g[g];saveLev();borrMarca('lev|'+f+'|'+g);encolar({op:'levdel',clave:f+'|'+g});return 1}return 0}
 function puedeBorrar(){return isAdmin()||!!(cur&&cur.borrar)}
 function admVis(){document.querySelectorAll('.adm').forEach(b=>b.classList.toggle('hidden',!isAdmin()));document.querySelectorAll('.admdel').forEach(b=>b.classList.toggle('hidden',!puedeBorrar()));document.querySelectorAll('.soloAdm').forEach(b=>b.classList.toggle('hidden',!isAdmin()));try{document.querySelectorAll('[data-ex]').forEach(b=>{delete b.dataset.ex;b.classList.remove('noExp')});expMarcar()}catch(e){}}
 
 /* ---------- GRANJAS, MÓDULOS, ACCESOS E INICIO ---------- */
-const TABS=['ini','gra','reg','prd','ali','ruta','luz','asi','insp','agua','san','lev','trab','pes','his','rep','aju','vac','hid','agl','roe','lgr','pyv','lim','rgo','phc'];
+const TABS=['ini','gra','reg','prd','ali','ruta','luz','asi','insp','agua','san','lev','trab','pes','his','rep','aju','vac','hid','agl','roe','lgr','pyv','lim','rgo','phc','per'];
 const GRANJAS={
  prod:{n:'Granja de Producción',i:'🥚',d:'Mortalidad, parte diario, pesaje y reportes',
-  mods:[{k:'prod',t:'prd',i:'📝',n:'Parte diario',d:'Producción, alimento y fotos del parte',nav:1},{k:'mort',t:'reg',i:'🎤',n:'Mortalidad',d:'Casuística por voz',nav:1},{k:'pesP',t:'pes',i:'⚖️',n:'Pesaje',d:'Tanque · Medio · Fondo',nav:1},{k:'prod',t:'ruta',i:'🌾',n:'Alimento por cuadro',d:'Cuánto echar en cada cuadro'},{k:'prod',t:'ali',i:'✏️',n:'Aves por cuadro',d:'',hide:1},{k:'luz',t:'luz',i:'💡',n:'Luces de galpones',d:'Recorrido de prender y apagar',nav:1},{k:'asi',t:'asi',i:'👷',n:'Asistencia y labores',d:'Quién llegó y qué hará cada galponero'},{k:'agua',t:'agua',i:'💧',n:'Tratamiento de agua',d:'Foto de la dosificación · registro diario'},{k:'san',t:'san',i:'💉',n:'Sanidad',d:'Aplicaciones, dosis y costos'},{k:'insp',t:'insp',i:'📋',n:'Inspección de actividades',d:'Foto con marca de agua · envío por WhatsApp'},{k:'trabP',t:'trab',i:'🛠',n:'Trabajos en curso',d:'Observaciones pendientes por jaula'},{k:'roeP',t:'roe',i:'🪤',n:'Control de plagas',d:'Roedores, moscas, larvas · con foto de evidencia'},{k:'pyvP',t:'pyv',i:'🚗',n:'Ingreso de personas y vehículos',d:'Con firma en la pantalla'},{k:'limP',t:'lim',i:'🧽',n:'Limpieza y desinfección',d:'Control diario SI / NO'},{k:'phP',t:'phc',i:'🧪',n:'pH y cloro en galpones',d:'Mínimo 2 veces por semana'},{k:'rgoP',t:'rgo',i:'🗂',n:'Registros oficiales',d:'Formatos SC-RMV en Excel'},{k:'mort',t:'his',i:'📋',n:'Historial',d:'Mortalidad registrada'},{k:'rep',t:'rep',i:'📊',n:'Reportes',d:'Excel y sistema'}]},
+  mods:[{k:'prod',t:'prd',i:'📝',n:'Parte diario',d:'Producción, alimento y fotos del parte',nav:1},{k:'mort',t:'reg',i:'🎤',n:'Mortalidad',d:'Casuística por voz',nav:1},{k:'pesP',t:'pes',i:'⚖️',n:'Pesaje',d:'Tanque · Medio · Fondo',nav:1},{k:'prod',t:'ruta',i:'🌾',n:'Alimento por cuadro',d:'Cuánto echar en cada cuadro'},{k:'prod',t:'ali',i:'✏️',n:'Aves por cuadro',d:'',hide:1},{k:'luz',t:'luz',i:'💡',n:'Luces de galpones',d:'Recorrido de prender y apagar',nav:1},{k:'asi',t:'asi',i:'👷',n:'Asistencia y labores',d:'Quién llegó y qué hará cada galponero'},{k:'per',t:'per',i:'🧑‍🔧',n:'Personal',d:'Galpón, mantenimiento y otras categorías'},{k:'agua',t:'agua',i:'💧',n:'Tratamiento de agua',d:'Foto de la dosificación · registro diario'},{k:'san',t:'san',i:'💉',n:'Sanidad',d:'Aplicaciones, dosis y costos'},{k:'insp',t:'insp',i:'📋',n:'Inspección de actividades',d:'Foto con marca de agua · envío por WhatsApp'},{k:'trabP',t:'trab',i:'🛠',n:'Trabajos en curso',d:'Observaciones pendientes por jaula'},{k:'roeP',t:'roe',i:'🪤',n:'Control de plagas',d:'Roedores, moscas, larvas · con foto de evidencia'},{k:'pyvP',t:'pyv',i:'🚗',n:'Ingreso de personas y vehículos',d:'Con firma en la pantalla'},{k:'limP',t:'lim',i:'🧽',n:'Limpieza y desinfección',d:'Control diario SI / NO'},{k:'phP',t:'phc',i:'🧪',n:'pH y cloro en galpones',d:'Mínimo 2 veces por semana'},{k:'rgoP',t:'rgo',i:'🗂',n:'Registros oficiales',d:'Formatos SC-RMV en Excel'},{k:'mort',t:'his',i:'📋',n:'Historial',d:'Mortalidad registrada'},{k:'rep',t:'rep',i:'📊',n:'Reportes',d:'Excel y sistema'}]},
  lev:{n:'Granja de Levante',i:'🐣',d:'Alimento, agua, mortalidad y pesaje de pollitas',
   mods:[{k:'lev',t:'lev',i:'📝',n:'Registro diario',d:'Alimento, agua y mortalidad',nav:1},{k:'lev',t:'lgr',i:'📈',n:'Gráficos',d:'Peso, uniformidad, CV, alimento y agua por semana'},{k:'pesL',t:'pes',i:'⚖️',n:'Pesaje',d:'Pollitas · zonas A a H',nav:1},{k:'trab',t:'trab',i:'🛠',n:'Trabajos en curso',d:'Observaciones pendientes por jaula',nav:1},{k:'inspL',t:'insp',i:'📋',n:'Inspección de actividades',d:'Foto con marca de agua · envío por WhatsApp'},{k:'vacL',t:'vac',i:'💉',n:'Vacunación',d:'Programa por fecha de recepción · avisos · salidas de almacén'},{k:'sanL',t:'san',i:'💊',n:'Sanidad',d:'Aplicaciones, dosis y costos'},{k:'hidL',t:'hid',i:'🚰',n:'Hidrómetro',d:'Lectura diaria y consumo de agua'},{k:'aguaL',t:'agl',i:'💧',n:'Tratamiento de agua',d:'Cloro y acidificante'},{k:'roeL',t:'roe',i:'🪤',n:'Control de plagas',d:'Roedores, moscas, larvas · con foto de evidencia'},{k:'pyvL',t:'pyv',i:'🚗',n:'Ingreso de personas y vehículos',d:'Con firma en la pantalla'},{k:'limL',t:'lim',i:'🧽',n:'Limpieza y desinfección',d:'Control diario SI / NO'},{k:'phL',t:'phc',i:'🧪',n:'pH y cloro en galpones',d:'Mínimo 2 veces por semana'},{k:'rgoL',t:'rgo',i:'🗂',n:'Registros oficiales',d:'Formatos SC-RMV en Excel'},{k:'rep',t:'rep',i:'📊',n:'Reportes',d:'Excel y sistema'}]}};
-const MODS=[{k:'prod',g:'prod',i:'📝',n:'Producción · Parte diario'},{k:'mort',g:'prod',i:'🎤',n:'Producción · Mortalidad'},{k:'pesP',g:'prod',i:'⚖️',n:'Producción · Pesaje'},{k:'luz',g:'prod',i:'💡',n:'Producción · Luces de galpones'},{k:'asi',g:'prod',i:'👷',n:'Producción · Asistencia y recorrido de labores'},{k:'lab',g:'prod',i:'🎙',n:'Producción · Designar labores (encargado)'},{k:'insp',g:'prod',i:'📋',n:'Producción · Inspección de actividades'},{k:'agua',g:'prod',i:'💧',n:'Producción · Tratamiento de agua'},{k:'san',g:'prod',i:'💉',n:'Producción · Sanidad'},{k:'trabP',g:'prod',i:'🛠',n:'Producción · Trabajos en curso'},{k:'roeP',g:'prod',i:'🪤',n:'Producción · Control de plagas'},{k:'pyvP',g:'prod',i:'🚗',n:'Producción · Ingreso de personas y vehículos'},{k:'limP',g:'prod',i:'🧽',n:'Producción · Limpieza y desinfección'},{k:'phP',g:'prod',i:'🧪',n:'Producción · pH y cloro en galpones'},{k:'rgoP',g:'prod',i:'🗂',n:'Producción · Registros oficiales'},{k:'lev',g:'lev',i:'📝',n:'Levante · Registro diario'},{k:'pesL',g:'lev',i:'⚖️',n:'Levante · Pesaje'},{k:'trab',g:'lev',i:'🛠',n:'Levante · Trabajos en curso'},{k:'inspL',g:'lev',i:'📋',n:'Levante · Inspección de actividades'},{k:'sanL',g:'lev',i:'💊',n:'Levante · Sanidad'},{k:'vacL',g:'lev',i:'💉',n:'Levante · Vacunación'},{k:'hidL',g:'lev',i:'🚰',n:'Levante · Hidrómetro'},{k:'aguaL',g:'lev',i:'💧',n:'Levante · Tratamiento de agua'},{k:'roeL',g:'lev',i:'🪤',n:'Levante · Control de plagas'},{k:'pyvL',g:'lev',i:'🚗',n:'Levante · Ingreso de personas y vehículos'},{k:'limL',g:'lev',i:'🧽',n:'Levante · Limpieza y desinfección'},{k:'phL',g:'lev',i:'🧪',n:'Levante · pH y cloro en galpones'},{k:'rgoL',g:'lev',i:'🗂',n:'Levante · Registros oficiales'},{k:'rep',g:'',i:'📊',n:'Reportes y exportación'},{k:'inv',g:'',i:'📦',n:'Inventario (sanitario, molino, huevos)'}];
+const MODS=[{k:'prod',g:'prod',i:'📝',n:'Producción · Parte diario'},{k:'mort',g:'prod',i:'🎤',n:'Producción · Mortalidad'},{k:'pesP',g:'prod',i:'⚖️',n:'Producción · Pesaje'},{k:'luz',g:'prod',i:'💡',n:'Producción · Luces de galpones'},{k:'asi',g:'prod',i:'👷',n:'Producción · Asistencia y recorrido de labores'},{k:'lab',g:'prod',i:'🎙',n:'Producción · Designar labores (encargado)'},{k:'per',g:'prod',i:'🧑‍🔧',n:'Producción · Personal (agregar y editar)'},{k:'insp',g:'prod',i:'📋',n:'Producción · Inspección de actividades'},{k:'agua',g:'prod',i:'💧',n:'Producción · Tratamiento de agua'},{k:'san',g:'prod',i:'💉',n:'Producción · Sanidad'},{k:'trabP',g:'prod',i:'🛠',n:'Producción · Trabajos en curso'},{k:'roeP',g:'prod',i:'🪤',n:'Producción · Control de plagas'},{k:'pyvP',g:'prod',i:'🚗',n:'Producción · Ingreso de personas y vehículos'},{k:'limP',g:'prod',i:'🧽',n:'Producción · Limpieza y desinfección'},{k:'phP',g:'prod',i:'🧪',n:'Producción · pH y cloro en galpones'},{k:'rgoP',g:'prod',i:'🗂',n:'Producción · Registros oficiales'},{k:'lev',g:'lev',i:'📝',n:'Levante · Registro diario'},{k:'pesL',g:'lev',i:'⚖️',n:'Levante · Pesaje'},{k:'trab',g:'lev',i:'🛠',n:'Levante · Trabajos en curso'},{k:'inspL',g:'lev',i:'📋',n:'Levante · Inspección de actividades'},{k:'sanL',g:'lev',i:'💊',n:'Levante · Sanidad'},{k:'vacL',g:'lev',i:'💉',n:'Levante · Vacunación'},{k:'hidL',g:'lev',i:'🚰',n:'Levante · Hidrómetro'},{k:'aguaL',g:'lev',i:'💧',n:'Levante · Tratamiento de agua'},{k:'roeL',g:'lev',i:'🪤',n:'Levante · Control de plagas'},{k:'pyvL',g:'lev',i:'🚗',n:'Levante · Ingreso de personas y vehículos'},{k:'limL',g:'lev',i:'🧽',n:'Levante · Limpieza y desinfección'},{k:'phL',g:'lev',i:'🧪',n:'Levante · pH y cloro en galpones'},{k:'rgoL',g:'lev',i:'🗂',n:'Levante · Registros oficiales'},{k:'rep',g:'',i:'📊',n:'Reportes y exportación'},{k:'inv',g:'',i:'📦',n:'Inventario (sanitario, molino, huevos)'}];
 let granja=load('granja','');
 function accesoU(u,k){if(!u)return false;if(u.rol==='admin')return true;
  if(k==='pes')return accesoU(u,'pesP')||accesoU(u,'pesL');
@@ -2068,7 +2072,7 @@ function irA(t){
  renderNav(t);admVis();
  const G=granja&&t!=='ini'&&t!=='aju'?GRANJAS[granja]:null;
  $('hdrSub').textContent=G?G.i+' '+G.n:'';$('hdrSub').style.display=G?'block':'none';
- ({ini:renderIni,gra:renderGra,reg:renderReg,prd:renderPrd,ali:renderAli,ruta:renderRuta,lev:renderLev,luz:()=>{lzAbrirV7()},asi:()=>{renderAsi();asBajar(false)},insp:()=>{renderInsp();inBajar(false)},agua:()=>{renderAgua();agBajar(false)},san:()=>{saC=null;renderSan();saBajar(false)},trab:()=>{renderTrab();tbBajar(true)},pes:renderPes,lgr:renderLgr,vac:()=>{renderVac();recBajar(['vacl','vac'],()=>{if(!$('t-vac').classList.contains('hidden'))renderVac()})},hid:()=>{renderHid();recBajar(['hid'],()=>{if(!$('t-hid').classList.contains('hidden'))renderHid()})},agl:()=>{renderAgl();recBajar(['agl','vacl','vac'],()=>{if(!$('t-agl').classList.contains('hidden'))renderAgl()})},roe:()=>{renderRoe();recBajar(['roep','roe','roem','plpr'],()=>{if(!$('t-roe').classList.contains('hidden'))renderRoe()})},pyv:()=>{renderPyv();recBajar(['pyv','pyp'],()=>{if(!$('t-pyv').classList.contains('hidden'))renderPyv()})},lim:()=>{renderLim();recBajar(['lim'],()=>{if(!$('t-lim').classList.contains('hidden'))renderLim()})},phc:()=>{renderPhc();recBajar(['phc'],()=>{if(!$('t-phc').classList.contains('hidden'))renderPhc()})},rgo:()=>{renderRgo();recBajar(['pyv','lim','roe','roem','plpr','vac','agl','phc'],()=>{if(!$('t-rgo').classList.contains('hidden'))renderRgo()})},his:renderHis,rep:renderRep,aju:renderAju}[t]||(()=>{}))();
+ ({ini:renderIni,gra:renderGra,reg:renderReg,prd:renderPrd,ali:renderAli,ruta:renderRuta,lev:renderLev,luz:()=>{lzAbrirV7()},asi:()=>{renderAsi();asBajar(false)},insp:()=>{renderInsp();inBajar(false)},agua:()=>{renderAgua();agBajar(false)},san:()=>{saC=null;renderSan();saBajar(false)},trab:()=>{renderTrab();tbBajar(true)},pes:renderPes,lgr:renderLgr,vac:()=>{renderVac();recBajar(['vacl','vac'],()=>{if(!$('t-vac').classList.contains('hidden'))renderVac()})},hid:()=>{renderHid();recBajar(['hid'],()=>{if(!$('t-hid').classList.contains('hidden'))renderHid()})},agl:()=>{renderAgl();recBajar(['agl','vacl','vac'],()=>{if(!$('t-agl').classList.contains('hidden'))renderAgl()})},roe:()=>{renderRoe();recBajar(['roep','roe','roem','plpr'],()=>{if(!$('t-roe').classList.contains('hidden'))renderRoe()})},pyv:()=>{renderPyv();recBajar(['pyv','pyp','pyo'],()=>{if(!$('t-pyv').classList.contains('hidden'))renderPyv()})},lim:()=>{renderLim();recBajar(['lim'],()=>{if(!$('t-lim').classList.contains('hidden'))renderLim()})},per:()=>{renderPer()},phc:()=>{renderPhc();recBajar(['phc'],()=>{if(!$('t-phc').classList.contains('hidden'))renderPhc()})},rgo:()=>{renderRgo();recBajar(['pyv','lim','roe','roem','plpr','vac','agl','phc'],()=>{if(!$('t-rgo').classList.contains('hidden'))renderRgo()})},his:renderHis,rep:renderRep,aju:renderAju}[t]||(()=>{}))();
  window.scrollTo(0,0);
 }
 function renderNav(t){
@@ -2811,15 +2815,35 @@ function rgHdr(S,tipo,gr,anio){const D=RG_SEDE[gr];
  else if(tipo==='prog'){S.set('G4',D.sede).set('G5',D.gr).set('AG4',anio)}
  else if(tipo==='plan'){S.set('G3',D.sede).set('T3',D.gr).set('AB3',D.dir)}}
 /* lista genérica: filas r0..rN, columnas [[col,clave]], se agregan hojas iguales si no entra */
+function xlMerge(S,quitar,poner){const d=S.d;let mc=d.getElementsByTagNameNS(XNS,'mergeCells')[0];if(!mc)return;const Q=new Set(quitar);[...mc.getElementsByTagNameNS(XNS,'mergeCell')].forEach(m=>{if(Q.has(m.getAttribute('ref')))m.remove()});
+ poner.forEach(r=>{const e=d.createElementNS(XNS,'mergeCell');e.setAttribute('ref',r);mc.appendChild(e)});mc.setAttribute('count',mc.getElementsByTagNameNS(XNS,'mergeCell').length)}
+function xlAncho(S,c1,c2,w){const d=S.d;let cols=d.getElementsByTagNameNS(XNS,'cols')[0];if(!cols)return;const L=[...cols.getElementsByTagNameNS(XNS,'col')];
+ L.forEach(c=>{const a=+c.getAttribute('min'),b=+c.getAttribute('max');if(b<c1||a>c2)return;const mk=(x,y,ww)=>{const n=c.cloneNode();n.setAttribute('min',x);n.setAttribute('max',y);if(ww!=null){n.setAttribute('width',ww);n.setAttribute('customWidth','1')}cols.insertBefore(n,c)};
+  if(a<c1)mk(a,c1-1);mk(Math.max(a,c1),Math.min(b,c2),w);if(b>c2)mk(c2+1,b);c.remove()})}
+function xlAjustarPagina(S){const d=S.d,ws=d.documentElement;let sp=d.getElementsByTagNameNS(XNS,'sheetPr')[0];if(!sp){sp=d.createElementNS(XNS,'sheetPr');ws.insertBefore(sp,ws.firstChild)}
+ let pp=sp.getElementsByTagNameNS(XNS,'pageSetUpPr')[0];if(!pp){pp=d.createElementNS(XNS,'pageSetUpPr');const ol=sp.getElementsByTagNameNS(XNS,'outlinePr')[0];sp.insertBefore(pp,ol?ol.nextSibling:null);if(!ol){const tc=sp.getElementsByTagNameNS(XNS,'tabColor')[0];if(tc)sp.insertBefore(pp,tc.nextSibling)}}pp.setAttribute('fitToPage','1');
+ const ps=d.getElementsByTagNameNS(XNS,'pageSetup')[0];if(ps){ps.setAttribute('fitToWidth','1');ps.setAttribute('fitToHeight','0');ps.removeAttribute('scale')}}
+function xlSty(S,ref){const c=S.cell(ref);return c.getAttribute('s')}
+function xlXf(W,base,al){const d=xDoc(W,'xl/styles.xml'),xs=d.getElementsByTagNameNS(XNS,'cellXfs')[0],L=xs.getElementsByTagNameNS(XNS,'xf'),x=L[+base||0].cloneNode(true);let a=x.getElementsByTagNameNS(XNS,'alignment')[0];if(!a){a=d.createElementNS(XNS,'alignment');x.insertBefore(a,x.firstChild)}
+ Object.entries(al).forEach(([k,v])=>a.setAttribute(k,v));x.setAttribute('applyAlignment','1');xs.appendChild(x);xs.setAttribute('count',xs.getElementsByTagNameNS(XNS,'xf').length);return String(xs.getElementsByTagNameNS(XNS,'xf').length-1)}
+function pyvPrep(W,S){const Q=[],P=[];const sF6=xlSty(S,'F7'),sA=xlSty(S,'AI7');
+ for(let r=6;r<=26;r++){Q.push('F'+r+':Q'+r,'AI'+r+':AQ'+r);P.push('F'+r+':M'+r,'N'+r+':Q'+r,'AN'+r+':AQ'+r);
+  const sF=xlSty(S,'F'+r),s0=xlSty(S,'AI'+r);if(sF)S.cell('N'+r).setAttribute('s',sF);if(s0)['AJ','AK','AL','AM','AN'].forEach(c=>S.cell(c+r).setAttribute('s',s0))}
+ xlMerge(S,Q,P);
+ S.set('F6','NOMBRES Y APELLIDOS').set('N6','DNI').set('AI6','ARCO DE DESINFECCIÓN').set('AJ6','PEDILUVIO').set('AK6','DESINFECCIÓN VEHICULAR').set('AL6','DUCHA').set('AM6','CAMBIO DE ROPA').set('AN6','OBSERVACIONES');
+ {const h=xlSty(S,'AI6');if(h){const w=xlXf(W,h,{wrapText:'1',horizontal:'center',vertical:'center'});['AI6','AJ6','AK6','AL6','AM6','AN6'].forEach(c=>S.cell(c).setAttribute('s',w))}const R6=S.row(6);R6.setAttribute('ht','46');R6.setAttribute('customHeight','1')}
+ if(sA){const w=xlXf(W,sA,{wrapText:'1'});for(let r=7;r<=26;r++)S.cell('AN'+r).setAttribute('s',w)}
+ xlAncho(S,35,39,13.5);xlAncho(S,40,43,5);xlAjustarPagina(S);
+ const st=xlSty(S,'AI7')||xlSty(S,'A7'),box=xlXf(W,st,{horizontal:'left',vertical:'top',wrapText:'1'});for(let r=27;r<=29;r++)for(let c=1;c<=43;c++)S.cell(xlColL(c)+r).setAttribute('s',box);xlMerge(S,[],['A27:AQ29']);S.set('A27','OBSERVACIONES:')}
 function rgLista(W,hoja,rows,o){const per=o.rN-o.r0+1,pages=Math.max(1,Math.ceil(rows.length/per)),names=[hoja];
- const S0=new XS(W,hoja);rgHdr(S0,o.hdr||'reg',o.gr,o.anio);if(o.titulo)S0.set('G1',o.titulo);(o.enc||[]).forEach(([c,t])=>S0.set(c,t));S0.limpiar(o.r0,o.rN,1,60);if(o.pie)S0.set(o.pie[0],o.pie[1]);
+ const S0=new XS(W,hoja);rgHdr(S0,o.hdr||'reg',o.gr,o.anio);if(o.prep)o.prep(S0);if(o.titulo)S0.set('G1',o.titulo);(o.enc||[]).forEach(([c,t])=>S0.set(c,t));S0.limpiar(o.r0,o.rN,1,60);if(o.pie)S0.set(o.pie[0],o.pie[1]);
  for(let p=2;p<=pages;p++)names.push(xlDup(W,names[names.length-1],rgNom(hoja,p)));
- names.forEach((nm,p)=>{const S=new XS(W,nm),imgs=[];for(let i=0;i<per;i++){const row=rows[p*per+i],r=o.r0+i;if(!row)continue;o.cols.forEach(([c,k])=>S.set(c+r,row[k]));if(o.firma&&row._firma){const png=rgPng(row._firma);if(png)imgs.push({c1:o.firma[0],c2:o.firma[1],r1:r-1,r2:r,png})}}
+ names.forEach((nm,p)=>{const S=new XS(W,nm),imgs=[];if(o.cuadro)S.set('A27','OBSERVACIONES: '+(o.cuadro(p)||''));for(let i=0;i<per;i++){const row=rows[p*per+i],r=o.r0+i;if(!row)continue;o.cols.forEach(([c,k])=>S.set(c+r,row[k]));if(o.firma&&row._firma){const png=rgPng(row._firma);if(png)imgs.push({c1:o.firma[0],c2:o.firma[1],r1:r-1,r2:r,png})}}
   if(imgs.length)xlImgs(W,nm,imgs)});
  return names}
 
 /* ---- filas de cada registro ---- */
-function rgFilasPyv(gr,d1,d2){return recList('pyv').filter(x=>(x.gr||'prod')===gr&&x.f>=d1&&x.f<=d2).sort((a,b)=>(a.f+a.hi).localeCompare(b.f+b.hi)).map(x=>({A:fmtF(x.f),C:x.hi||'',F:(x.nom||'')+(x.dni?' · DNI '+x.dni:''),R:(x.placa||'').toUpperCase(),U:x.proc||'',Y:x.mot||'',AB:x.hs||'',AI:[x.bio&&x.bio.length?'✔ '+x.bio.join(', '):'',x.obs].filter(Boolean).join(' · '),_firma:x.firma}))}
+function rgFilasPyv(gr,d1,d2){return recList('pyv').filter(x=>(x.gr||'prod')===gr&&x.f>=d1&&x.f<=d2).sort((a,b)=>(a.f+a.hi).localeCompare(b.f+b.hi)).map(x=>({A:fmtF(x.f),C:x.hi||'',F:x.nom||'',N:x.dni||'',R:(x.placa||'').toUpperCase(),U:x.proc||'',Y:x.mot||'',AB:x.hs||'',...(()=>{const b=(x.bio||[]).map(v=>v==='Desinfección del vehículo'?'Desinfección vehicular':v),sn=k=>b.includes(k)?'✔':'';return{AI:sn('Arco de desinfección'),AJ:sn('Pediluvio'),AK:x.placa?sn('Desinfección vehicular'):'',AL:sn('Ducha'),AM:sn('Cambio de ropa')}})(),AN:x.obs||'',_firma:x.firma}))}
 function rgFilasMed(gr,d1,d2,vac){const out=[];
  Object.values(typeof saReg!=='undefined'?saReg:{}).forEach(x=>{if(!x||x.del)return;if((x.gr||'prod')!==gr)return;if(!!vac!==/vacun/i.test(x.tipo||''))return;if(!vac&&rgEsPla(x))return;
   const F=(x.fechas&&x.fechas.length?x.fechas:[x.f]).filter(f=>f&&f>=d1&&f<=d2).sort();if(!F.length)return;const p=saProds().find(z=>z.id===x.pid)||{},venc=x.venc||p.venc;
@@ -2907,7 +2931,7 @@ async function rgGenerar(gr,keys,mes){const R=rgRango(mes),items=rgItems(gr).fil
   L.filter(it=>it.como&&(it.k==='vac'||it.k==='phc')).forEach(it=>xlDup(W,it.hoja,it.como));
   for(const it of L){const hoja=it.como||it.hoja;if(it.como&&it.k!=='vac'&&it.k!=='phc')xlRename(W,it.hoja,it.como);
    let names=[hoja];const o={gr,anio:R.y,r0:7,rN:26,pie};
-   if(it.k==='pyv')names=rgLista(W,hoja,rgFilasPyv(gr,R.d1,R.d2),Object.assign(o,{cols:[['A','A'],['C','C'],['F','F'],['R','R'],['U','U'],['Y','Y'],['AB','AB'],['AI','AI']],firma:[30,34]}));
+   if(it.k==='pyv')names=rgLista(W,hoja,rgFilasPyv(gr,R.d1,R.d2),Object.assign(o,{prep:S=>pyvPrep(W,S),cuadro:()=>recList('pyo').filter(x=>(x.gr||'prod')===gr&&x.f>=R.d1&&x.f<=R.d2&&x.txt).sort((a,b)=>a.f.localeCompare(b.f)).map(x=>x.f.slice(8,10)+'/'+x.f.slice(5,7)+': '+x.txt).join('  ·  '),cols:['A','C','F','N','R','U','Y','AB','AI','AJ','AK','AL','AM','AN'].map(c=>[c,c]),firma:[30,34]}));
    else if(it.k==='med'||it.k==='vac')names=rgLista(W,hoja,rgFilasMed(gr,R.d1,R.d2,it.k==='vac'),Object.assign(o,{titulo:it.k==='vac'?'REGISTRO DE VACUNACIÓN':null,cols:['A','C','E','F','H','O','W','Y','AA','AC','AE','AG','AI'].map(c=>[c,c])}));
    else if(it.k==='phc')names=rgLista(W,hoja,rgFilasPhc(gr,R.d1,R.d2),Object.assign(o,{titulo:'REGISTRO DE MEDICIÓN DE pH Y CLORO EN GALPONES',enc:[['A6','FECHA'],['C6','GALPÓN / PUNTO'],['H6','HORA'],['O6','pH'],['W6','CLORO (ppm)'],['AA6','RESULTADO'],['AE6','RESPONSABLE'],['AI6','OBSERVACIONES']],cols:['A','C','H','O','W','AA','AE','AI'].map(c=>[c,c])}));
    else if(it.k==='pla')names=rgLista(W,hoja,rgFilasPla(gr,R.d1,R.d2),Object.assign(o,{cols:['A','C','H','O','W','AA','AE','AI'].map(c=>[c,c])}));
@@ -2949,12 +2973,12 @@ function firmaPad(cv){const x=cv.getContext('2d');let dn=false,last=null,n=0;cv.
 
 /* ---- INGRESO DE PERSONAS Y VEHÍCULOS ---- */
 REC_H.pyv='Registros · Ingreso personas y vehículos';REC.pyv=load('rec_pyv',{});REC_H.lim='Registros · Limpieza y desinfección';REC.lim=load('rec_lim',{});
-const PYV_MOT=['Visita técnica','Proveedor','Entrega de alimento','Recojo de huevos','Mantenimiento','Personal de la granja','Vacunación','Otro'],PYV_BIO=['Ducha','Cambio de ropa','Pediluvio','Desinfección del vehículo'];
+const PYV_MOT=['Visita técnica','Proveedor','Entrega de alimento','Recojo de huevos','Mantenimiento','Personal de la granja','Vacunación','Otro'],PYV_BIO=['Arco de desinfección','Pediluvio','Desinfección vehicular','Ducha','Cambio de ropa'];
 let pyF=null;
 function pyKey(){return pgr()==='prod'?'pyvP':'pyvL'}
 function pyGuardar(x){recPut('pyv',x,['Granja','Fecha','Hora ingreso','Nombres y apellidos','DNI','Placa','Procedencia','Motivo','Hora salida','Bioseguridad','Observaciones','Registró'],[pgrN(x.gr),fmtF(x.f),x.hi,x.nom,x.dni||'',x.placa||'',x.proc||'',x.mot||'',x.hs||'',(x.bio||[]).join(', '),x.obs||'',x.n||''])}
 /* ---- personas registradas (lista para elegir al registrar el ingreso) ---- */
-REC_H.pyp='Registros · Personas registradas';REC.pyp=load('rec_pyp',{});
+REC_H.pyp='Registros · Personas registradas';REC.pyp=load('rec_pyp',{});REC_H.pyo='Registros · Observaciones ingreso';REC.pyo=load('rec_pyo',{});
 function pypList(){return recList('pyp').sort((a,b)=>(a.nom||'').localeCompare(b.nom||''))}
 function pypGuardar(x){recPut('pyp',x,['Nombres y apellidos','DNI','Empresa / procedencia','Cargo','Placa','Teléfono','Motivo habitual','Registró'],[x.nom,x.dni||'',x.proc||'',x.cargo||'',x.placa||'',x.tel||'',x.mot||'',x.n||''])}
 function pypEd(x,luego){const n=!x;x=x||{id:recId()};const ed=n||isAdmin()||puedeBorrar()||x.n===cur.nombre;
@@ -2978,9 +3002,11 @@ function renderPyv(){const gr=pgr();if(!pyF)pyF=hoy();const L=recList('pyv').fil
  $('pyvBox').innerHTML=`<div class="card"><div style="display:flex;align-items:center;gap:8px"><button class="btn sm" id="pyA">◀</button><b style="flex:1;text-align:center;font-size:17px">${esc(fechaLarga(pyF))}</b><button class="btn sm" id="pyS" ${pyF>=hoy()?'disabled':''}>▶</button></div>
   ${puede?`<button class="btn ok w" id="pyN" style="min-height:64px;font-size:19px;margin-top:10px">➕ Registrar ingreso${pyF<hoy()?' (día anterior)':''}</button>`:pyF<hoy()?'<div class="hint" style="margin-top:8px">🔒 Para registrar días anteriores, el administrador debe activarte «fechas anteriores» en tu usuario.</div>':''}
   <button class="btn w" id="pyP" style="margin-top:8px">👥 Personas registradas (${pypList().length})</button>
+  <label style="margin-top:10px">📝 Observación del día (sale en el cuadro de observaciones del registro)</label><textarea id="pyOD" rows="2" style="width:100%;font-size:16px;border-radius:12px;padding:10px" ${puede?'':'disabled'} placeholder="Ej.: arco de desinfección en mantenimiento">${esc((REC.pyo[gr+'|'+pyF]||{}).txt||'')}</textarea>
   <div class="hint" style="margin-top:6px">${L.length} ingreso(s)${dentro?' · <b style="color:var(--no)">'+dentro+' sin marcar salida</b>':''}. La persona firma en la pantalla del celular.</div></div>
   ${L.map(x=>`<div class="card" style="padding:10px 12px"><div style="display:flex;gap:10px;align-items:center"><div style="flex:1"><b style="font-size:16px">${esc(x.nom)}</b><div class="hint">${esc([x.dni?'DNI '+x.dni:'',x.placa?'🚗 '+x.placa.toUpperCase():'',x.proc,x.mot].filter(Boolean).join(' · '))}</div><div style="font-weight:800;font-size:14px;margin-top:2px">⬇ ${esc(x.hi||'')} ${x.hs?' · ⬆ '+esc(x.hs):''}</div></div>${x.firma?`<img src="${x.firma}" alt="firma" style="width:96px;height:36px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:6px">`:'<span style="color:var(--no);font-weight:800;font-size:13px">sin firma</span>'}</div>
   <div class="row" style="margin-top:8px">${x.hs?'':`<button class="btn sm ok" data-sal="${x.id}">⬆ Marcar salida</button>`}<button class="btn sm" data-ed="${x.id}">Ver / editar</button></div></div>`).join('')}`;
+ $('pyOD').onchange=()=>{const id=gr+'|'+pyF,x=REC.pyo[id]||{id,gr,f:pyF};x.txt=$('pyOD').value.trim();x.n=cur.nombre;recPut('pyo',x,['Granja','Fecha','Observación','Registró'],[pgrN(gr),fmtF(pyF),x.txt,x.n]);toast('Observación guardada')};
  $('pyA').onclick=()=>{pyF=lzMas(pyF,-1);renderPyv()};$('pyS').onclick=()=>{if(pyF<hoy()){pyF=lzMas(pyF,1);renderPyv()}};if($('pyN'))$('pyN').onclick=()=>pyEd(null);$('pyP').onclick=pypLista;
  $('pyvBox').querySelectorAll('[data-sal]').forEach(b=>b.onclick=()=>{const x=REC.pyv[b.dataset.sal];modal('⬆ Salida · '+x.nom,`<label>Hora de salida</label><input type="time" id="pyHs" value="${x.f===hoy()?new Date().toTimeString().slice(0,5):''}">`,()=>{const h=$('pyHs').value;if(!h)return'Indica la hora';if(h<x.hi)return'La salida no puede ser antes del ingreso ('+x.hi+')';x.hs=h;pyGuardar(x);renderPyv();exito('Salida registrada')})});
  $('pyvBox').querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>pyEd(REC.pyv[b.dataset.ed]))}
@@ -2993,10 +3019,10 @@ function pyEd(x){const n=!x,gr=pgr();x=x||{id:recId(),gr,f:pyF||hoy(),hi:pyF&&py
   <div class="row"><label>Placa del vehículo<input id="pyPl" value="${esc(x.placa||'')}" placeholder="Si llegó en vehículo" style="text-transform:uppercase"></label></div>
   <label>Procedencia</label><input id="pyPr" value="${esc(x.proc||'')}" placeholder="Empresa o lugar de donde viene">
   <label>Motivo del ingreso</label>${lvChips('pyMo',PYV_MOT.map(m=>[m,m]),PYV_MOT.includes(x.mot)?[x.mot]:x.mot?['Otro']:[])}<input id="pyMoT" value="${esc(PYV_MOT.includes(x.mot)?'':x.mot||'')}" placeholder="Detalle del motivo (opcional)" style="margin-top:6px">
-  <label>Bioseguridad cumplida</label>${lvChips('pyBi',PYV_BIO.map(m=>[m,m]),x.bio||[])}
+  <label>Bioseguridad (toca lo que SÍ cumplió)</label>${lvChips('pyBi',PYV_BIO.map(m=>[m,m]),(x.bio||[]).map(b=>b==='Desinfección del vehículo'?'Desinfección vehicular':b).filter(b=>PYV_BIO.includes(b)))}<div class="hint">En el registro sale ✔ lo que cumplió; lo demás queda en blanco.</div>
   ${n?'':`<label>Hora de salida</label><input type="time" id="pyHs2" value="${x.hs||''}">`}
   <label>Firma de la persona</label><div id="pyFir">${x.firma&&!n?`<img src="${x.firma}" style="width:100%;max-width:300px;background:#fff;border:1px solid var(--line);border-radius:10px;display:block">${soloVer?'':'<button type="button" class="btn sm" id="pyReF" style="margin-top:6px">✍️ Cambiar firma</button>'}`:canvas}</div>
-  <label>Observaciones</label><input id="pyOb" value="${esc(x.obs||'')}" placeholder="Opcional">
+  <label>Observaciones</label><textarea id="pyOb" rows="3" placeholder="Opcional" style="width:100%;font-size:16px;border-radius:12px;padding:10px">${esc(x.obs||'')}</textarea>
   ${n?'<div class="switch" style="margin-top:10px"><input type="checkbox" id="pyAdd" checked> <span>👥 Guardar en la lista de personas (si no está)</span></div>':''}
   ${!n&&puedeBorrar()?'<button type="button" class="btn sm danger" id="pyDel" style="margin-top:10px">🗑 Eliminar</button>':''}`,()=>{
   if(soloVer)return'Solo quien lo registró o el administrador puede modificarlo';if(!puedeDia(pyKey(),x.f))return'No tienes permiso para registrar esa fecha';
@@ -3149,6 +3175,45 @@ function sisExport(){if(!puedeExportar())return expNo();let[a,b]=(()=>{try{retur
   if(isAdmin()&&$('siG')&&$('siG').checked){cfg.sisExp=keys;saveCfg();try{compRevisar()}catch(e){}}
   let o;try{o=sisHojas(keys,a,b)}catch(e){console.error(e);return'No se pudo armar el archivo: '+e.message}if(!o.res.some(([,n])=>n))return'No hay datos en esas fechas para lo que marcaste';
   descargarXlsx('Sistema_Avicola_'+a+(a!==b?'_al_'+b:'')+'.xlsx',o.H)})}
+/* ---------- PERSONAL (galpón, mantenimiento y otras categorías) para la asistencia ---------- */
+const PER_BASE=['Galpón','Mantenimiento'];
+function perCats(){const extra=(cfg.persCats||[]).filter(c=>!PER_BASE.includes(c));return PER_BASE.concat(extra)}
+function perCat(p){return p.cat||((p.galps||[]).length||p.cod?'Galpón':'Otros')}
+function perOrden(L){const C=perCats();return L.slice().sort((a,b)=>{const x=C.indexOf(perCat(a)),y=C.indexOf(perCat(b));return(x<0?99:x)-(y<0?99:y)||((a.galps||[])[0]||999)-((b.galps||[])[0]||999)||asNom(a).localeCompare(asNom(b))})}
+let perFil='',perQ='';
+function renderPer(){const P=perOrden(asPers()),C=perCats(),ed=isAdmin()||asEnc();
+ const L=P.filter(p=>(!perFil||perCat(p)===perFil)&&(!perQ||(asNom(p)+' '+(p.dni||'')+' '+(p.cod||'')).toUpperCase().includes(perQ.toUpperCase())));
+ const cnt=c=>P.filter(p=>perCat(p)===c&&!p.inact).length;
+ $('perBox').innerHTML=`<div class="card"><h3 style="margin:0 0 6px">👷 Personal</h3><div class="hint">Galponeros, mantenimiento y otras categorías. Lo que agregues aquí aparece en el registro de asistencia.</div>
+  <div class="chips" style="margin-top:10px">${[['','Todos ('+P.filter(p=>!p.inact).length+')']].concat(C.map(c=>[c,c+' ('+cnt(c)+')'])).map(([v,t])=>`<button class="chip ${perFil===v?'on':''}" data-f="${esc(v)}">${esc(t)}</button>`).join('')}${isAdmin()?'<button class="chip" id="perCat">➕ Categoría</button>':''}</div>
+  <input id="perQ" placeholder="🔍 Buscar por nombre, DNI o código" value="${esc(perQ)}" style="margin-top:8px">
+  ${ed?'<button class="btn ok w" id="perN" style="min-height:58px;font-size:18px;margin-top:10px">➕ Agregar personal</button>':''}</div>
+  <div class="card">${L.map(p=>`<button class="lzrow" data-p="${p.id}" style="margin-top:6px;text-align:left;${p.inact?'opacity:.5':''}"><span style="flex:1"><b>${esc(asNom(p))}</b>${p.inact?' <small>(inactivo)</small>':''}<br><small style="color:var(--mu)">${esc([perCat(p),(p.galps||[]).length?'G'+p.galps.join(', G'):'',p.cod?'Cód. '+p.cod:'',p.cargo,p.dni?'DNI '+p.dni:''].filter(Boolean).join(' · '))}</small></span>${ed?'<span>✏️</span>':''}</button>`).join('')||'<div class="hint">No hay personal en esta categoría.</div>'}</div>`;
+ $('perBox').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{perFil=b.dataset.f;renderPer()});
+ $('perQ').oninput=()=>{perQ=$('perQ').value;clearTimeout(renderPer._t);renderPer._t=setTimeout(()=>{renderPer();const i=$('perQ');i.focus();i.setSelectionRange(i.value.length,i.value.length)},300)};
+ if($('perN'))$('perN').onclick=()=>perEd(null,perFil||'Galpón');
+ if($('perCat'))$('perCat').onclick=()=>{const t=(prompt('Nombre de la nueva categoría (ej.: Almacén, Vigilancia, Molino)')||'').trim();if(!t)return;if(perCats().some(c=>c.toLowerCase()===t.toLowerCase())){toast('Esa categoría ya existe');return}cfg.persCats=(cfg.persCats||[]).concat([t]);saveCfg();try{compRevisar()}catch(e){}perFil=t;renderPer();toast('Categoría agregada')};
+ $('perBox').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(ed)perEd(b.dataset.p)})}
+function perEd(pid,catIni){const P=asPers(),p=pid?P.find(x=>x.id===pid):{id:'',nom:'',cod:'',galps:[],cat:catIni||'Galpón'};if(!p)return;const C=perCats(),cat=perCat(p);
+ modal(pid?'✏️ '+asNom(p):'➕ Agregar personal',`<label>Apellidos y nombres</label><input id="peNom" value="${esc(p.nom||'')}" style="text-transform:uppercase">
+  <label>Categoría</label><select id="peCat">${C.map(c=>`<option ${c===cat?'selected':''}>${esc(c)}</option>`).join('')}${C.includes(cat)?'':`<option selected>${esc(cat)}</option>`}${isAdmin()?OPT_ADD:''}</select>
+  <div class="row"><label>DNI<input id="peDni" inputmode="numeric" value="${esc(p.dni||'')}"></label><label>Teléfono<input id="peTel" inputmode="tel" value="${esc(p.tel||'')}"></label></div>
+  <label>Cargo / labor</label><input id="peCar" value="${esc(p.cargo||'')}" placeholder="Ej.: galponero, electricista, chofer">
+  <div id="peGalB"><label>Galpones a su cargo (toca los suyos)</label>${lvChips('peGal',[...new Set(pGalpones().map(Number).concat(p.galps||[]))].sort((a,b)=>a-b).map(g=>[String(g),'G'+g+(()=>{const o=P.find(x=>x!==p&&(x.galps||[]).includes(+g)&&!x.inact);return o?' · '+asNom(o).split(' ')[0]:''})()]),(p.galps||[]).map(String))}
+  <div class="hint">Al lado de cada galpón se ve quién lo tiene ahora; si lo marcas, pasa a esta persona.</div><label>Código de galponero</label><input id="peCod" inputmode="numeric" value="${esc(p.cod||'')}"></div>
+  <div class="switch" style="margin-top:10px"><input type="checkbox" id="peAct" ${p.inact?'':'checked'}> <span>Activo (sale en la asistencia)</span></div>
+  ${pid&&(isAdmin()||puedeBorrar())?'<button type="button" class="btn sm danger" id="peBor" style="margin-top:10px">🗑 Quitar de la lista</button>':''}`,()=>{
+  const nom=$('peNom').value.trim().toUpperCase();if(nom.length<3)return'Escribe apellidos y nombres';const c=$('peCat').value;if(!c||c==='__add')return'Elige la categoría';
+  const cod=$('peCod').value.trim(),galps=lvChipsVal('peGal').map(Number).sort((a,b)=>a-b),dni=$('peDni').value.trim();
+  if(cod&&P.some(x=>x!==p&&String(x.cod)===cod))return'Ya existe alguien con el código '+cod;if(dni&&P.some(x=>x!==p&&x.dni===dni))return'Ya existe alguien con el DNI '+dni;
+  Object.assign(p,{nom,cat:c,dni,tel:$('peTel').value.trim(),cargo:$('peCar').value.trim(),cod:c==='Galpón'?cod:(cod||''),galps:c==='Galpón'?galps:[],inact:!$('peAct').checked});if(!p.inact)delete p.inact;
+  if(c==='Galpón'){p.galpsMan=1;P.forEach(x=>{if(x!==p&&(x.galps||[]).some(g=>galps.includes(g))){x.galps=x.galps.filter(g=>!galps.includes(g));x.galpsMan=1}})}
+  if(!pid){p.id='p'+(p.cod||Date.now().toString(36));p.manual=1;P.push(p)}else p.manual=p.manual||(c!=='Galpón'?1:p.manual);
+  asGuardarPers();toast(pid?'Guardado':'Personal agregado');if(!$('t-per').classList.contains('hidden'))renderPer();else try{renderAsi()}catch(e){}});
+ lvChipsToggle('peGal',true);
+ const vis=()=>{$('peGalB').style.display=$('peCat').value==='Galpón'?'':'none'};vis();$('peCat').addEventListener('change',vis);$('peCat').dataset.prev=$('peCat').value;
+ selAdd($('peCat'),'Nombre de la nueva categoría',t=>{if(!perCats().includes(t))cfg.persCats=(cfg.persCats||[]).concat([t])},t=>{const o=document.createElement('option');o.textContent=t;$('peCat').insertBefore(o,$('peCat').querySelector('[value="__add"]'));$('peCat').value=t;vis()});
+ if($('peBor'))$('peBor').onclick=e=>twoTap(e.target,()=>{cfg.pers=P.filter(x=>x!==p);asGuardarPers();$('modal').classList.add('hidden');toast('Quitado de la lista');if(!$('t-per').classList.contains('hidden'))renderPer();else try{renderAsi()}catch(er){}},'¿Quitar?')}
 /* ---------- PESAJE (peso individual de cada ave) ---------- */
 let pes=load('pes',[]);function savePes(){store('pes',pes)}
 const ZONAS={prod:['Tanque','Medio','Fondo'],lev:['A','B','C','D','E','F','G','H']};
@@ -3189,7 +3254,7 @@ setTimeout(()=>{try{if(localStorage.getItem('mortgalpon_fixPes2811'))return;let 
 function renderPesLista(){
  const l=pes.filter(p=>p.tipo===zT).sort((a,b)=>b.fecha.localeCompare(a.fecha)||(b.upd||'').localeCompare(a.upd||'')).slice(0,40);
  $('zLista').innerHTML=l.length?l.map(p=>{const s=statsPes(p);return`<div class="pitw"><button class="pit ${s.jp===s.tot?'ok':''}" data-id="${p.id}"><span class="st">${p.tipo==='prod'?'🥚':'🐣'}</span><span style="flex:1"><span class="pg">Galpón ${p.galpon}</span><br><span class="pl">${fmtF(p.fecha)}${p.lote?' · '+esc(p.lote):''}${p.edad!==''&&p.edad!=null?' · sem '+p.edad:''} · ${s.n} aves · ${s.jp}/${s.tot} jaulas</span></span><span class="pv">${s.prom?s.prom.toFixed(3)+' kg':'—'}<br><span class="pl">promedio</span></span></button>${isAdmin()?`<button class="pdel" data-lsem="${p.id}" aria-label="Lote y semana" style="background:#eef3ff;border-color:#c5d3f5">✏️</button>`:''}${puedeBorrar()?`<button class="pdel" data-del="${p.id}" aria-label="Eliminar pesaje">🗑</button>`:''}</div>`}).join(''):'<div class="hint">Todavía no hay pesajes.</div>';
- $('zLista').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const p=pes.find(x=>x.id===b.dataset.del);if(!p)return;const s=statsPes(p);confirmarBorrado('Eliminar pesaje',`Pesaje del galpón <b>${p.galpon}</b> del <b>${fmtF(p.fecha)}</b> (${s.n} aves pesadas).`,()=>{pes=pes.filter(x=>x!==p);savePes();encolar({op:'pesdel',id:p.id});renderPes();toast('Pesaje eliminado')})});
+ $('zLista').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const p=pes.find(x=>x.id===b.dataset.del);if(!p)return;const s=statsPes(p);confirmarBorrado('Eliminar pesaje',`Pesaje del galpón <b>${p.galpon}</b> del <b>${fmtF(p.fecha)}</b> (${s.n} aves pesadas).`,()=>{pes=pes.filter(x=>x!==p);savePes();borrMarca('pes|'+p.id);encolar({op:'pesdel',id:p.id});renderPes();toast('Pesaje eliminado')})});
  $('zLista').querySelectorAll('[data-lsem]').forEach(b=>b.onclick=()=>pesLoteSem(pes.find(x=>x.id===b.dataset.lsem)));
  $('zLista').querySelectorAll('.pit').forEach(b=>b.onclick=()=>{const p=pes.find(x=>x.id===b.dataset.id);const s=statsPes(p);if(s.jp<s.tot&&puedeDia('pes',p.fecha))abrirZ(p);else verRes(p)});
 }
@@ -3243,6 +3308,12 @@ $('zAnotar').onclick=()=>{const v=pnum(zBuf),R=RANGO[zCur.tipo];
  if(zCur.maxAves&&j.pesos.length>=zCur.maxAves){toast('Jaula '+(zJ+1)+' completa ✔');if(!zMover(1)){verRes(zCur);return}}else renderZ()};
 $('zSig').onclick=()=>{if(zBuf){toast('Primero toca “Anotar” o borra el número');return}if(!zMover(1)){guardarZ();verRes(zCur)}};
 $('zAnt').onclick=()=>zMover(-1);
+$('zMenJ').onclick=()=>{const js=zJaulas();if(js.length<=1){toast('La zona debe tener al menos una jaula');return}const j=js[zJ],n=pesosJ(j).length;
+ const quitar=()=>{js.splice(zJ,1);if(zJ>=js.length)zJ=js.length-1;zBuf='';zConf=false;guardarZ();encolar({op:'pes',p:zCur});renderZ();toast('Jaula quitada · ahora son '+js.length+' en esta zona')};
+ if(n){confirmarBorrado('Quitar jaula','La jaula '+(zJ+1)+' tiene <b>'+n+'</b> peso(s) anotados; se borrarán.',quitar)}else quitar()};
+$('zVac').onclick=()=>{const zs=ZONAS[zCur.tipo];let q=0;zs.forEach(z=>{const a=zCur.zonas[z],k=a.filter(x=>pesosJ(x).length).length;q+=k?a.length-k:a.length-1});
+ if(!q){toast('No hay jaulas sin pesar');return}if(!confirm('Se quitarán '+q+' jaula(s) que no tienen pesos. ¿Continuar?'))return;
+ zs.forEach(z=>{const a=zCur.zonas[z],k=a.filter(x=>pesosJ(x).length);zCur.zonas[z]=k.length?k:a.slice(0,1)});zJ=0;zBuf='';guardarZ();encolar({op:'pes',p:zCur});renderZ();toast(q+' jaula(s) sin pesar quitadas')};
 $('zMasJ').onclick=()=>{zJaulas().push({pesos:[]});zJ=zJaulas().length-1;zBuf='';guardarZ();renderZ()};
 $('zSalir').onclick=()=>{guardarZ();encolar({op:'pes',p:zCur});$('zEd').classList.add('hidden');renderPes()};
 $('zFin').onclick=()=>{guardarZ();verRes(zCur)};
@@ -3258,7 +3329,7 @@ function verRes(p){
  $('zRes').classList.remove('hidden')}
 $('zResCerrar').onclick=()=>{$('zRes').classList.add('hidden');renderPes()};
 $('zResEdit').onclick=()=>{$('zRes').classList.add('hidden');abrirZ(zVer)};
-$('zResDel').onclick=()=>{const p=zVer;confirmarBorrado('Eliminar pesaje',`Pesaje del galpón <b>${p.galpon}</b> del <b>${fmtF(p.fecha)}</b>.`,()=>{pes=pes.filter(x=>x!==p);savePes();encolar({op:'pesdel',id:p.id});$('zRes').classList.add('hidden');renderPes();toast('Pesaje eliminado')})};
+$('zResDel').onclick=()=>{const p=zVer;confirmarBorrado('Eliminar pesaje',`Pesaje del galpón <b>${p.galpon}</b> del <b>${fmtF(p.fecha)}</b>.`,()=>{pes=pes.filter(x=>x!==p);savePes();borrMarca('pes|'+p.id);encolar({op:'pesdel',id:p.id});$('zRes').classList.add('hidden');renderPes();toast('Pesaje eliminado')})};
 function hojasPes(lista){
  const zP=ZONAS.prod,zL=ZONAS.lev;const cab=['Fecha','Tipo','Galpón','Lote','Edad (sem)','Jaulas pesadas','Aves pesadas','Peso prom. kg','Peso mín. kg','Peso máx. kg','Estándar kg','Uniformidad','CV'];
  const res=[{c:cab.concat(zP.map(z=>'Prom '+z),zL.map(z=>'Prom zona '+z),['Registrado por']),s:1}];
@@ -3534,9 +3605,9 @@ $('gsProbar').onclick=async()=>{const lu=limpiarUrl($('gsUrl').value);$('gsUrl')
  else{const ff=/fetch|network|load failed/i.test(vp+vg);$('gsEstado').innerHTML='✖ No se pudo conectar.'+det+(ff?`<div class="hint" style="margin-top:6px;text-align:left">Revisa: la URL termina en <b>/exec</b> con una sola barra en <b>…/macros/s/AKfy…</b>; la implementación es <b>Aplicación web</b>, ejecutar como <b>Yo</b>, acceso <b>Cualquier usuario</b>.</div>`:'')}};
 $('gsSubir').onclick=e=>twoTap(e.target,()=>{const ids=new Set(cola.filter(o=>o.op==='up').map(o=>o.r.id));regs.forEach(r=>{if(!ids.has(r.id))cola.push({op:'up',r})});Object.keys(prod).forEach(f=>Object.keys(prod[f].g||{}).forEach(g=>cola.push({op:'prod',fila:filaBD(f,+g)})));Object.keys(lev).forEach(f=>Object.keys(lev[f].g||{}).forEach(g=>cola.push({op:'lev',fila:filaLev(f,+g)})));pes.forEach(p=>cola.push({op:'pes',p}));store('cola',cola);toast('Subiendo todo a Drive…');sincronizar()},'¿Subir todos?');
 async function bajarRegs(){const j=await gsPost({action:'list'});const loc=new Map(regs.map(r=>[r.id,r]));let n=0,u=0,np=0;
-  (j.regs||[]).forEach(r=>{if(!r.id||!r.fecha)return;if(loc.has(r.id)){const l=loc.get(r.id);if(JSON.stringify(l)!==JSON.stringify(Object.assign({},l,r))){Object.assign(l,r);u++}}else{regs.push(r);n++}});
-  if(n||u)saveRegs();try{const jp=await gsPost({action:'listProd'});(jp.filas||[]).forEach(x=>{if(!x.fecha||!x.datos)return;prod[x.fecha]=prod[x.fecha]||{g:{}};const l=prod[x.fecha].g[x.galpon];if(!l||(x.datos.upd||'')>(l.upd||'')){prod[x.fecha].g[x.galpon]=x.datos;np++}});if(np)saveProd()}catch(e){}
-  try{let nl=0;const jl=await gsPost({action:'listLev'});(jl.filas||[]).forEach(x=>{if(!x.fecha||!x.datos)return;lev[x.fecha]=lev[x.fecha]||{g:{}};const l=lev[x.fecha].g[x.galpon];if(!l||(x.datos.upd||'')>(l.upd||'')){lev[x.fecha].g[x.galpon]=x.datos;nl++}});if(nl)saveLev();np+=nl;const jz=await gsPost({action:'listPes'});(jz.pes||[]).forEach(p=>{const i=pes.findIndex(y=>y.id===p.id);if(i<0){pes.push(p);np++}else if((p.upd||'')>(pes[i].upd||'')){pes[i]=p;np++}});savePes()}catch(e){}
+  (j.regs||[]).forEach(r=>{if(!r.id||!r.fecha||borrEs('reg|'+r.id))return;if(loc.has(r.id)){const l=loc.get(r.id);if(JSON.stringify(l)!==JSON.stringify(Object.assign({},l,r))){Object.assign(l,r);u++}}else{regs.push(r);n++}});
+  borrLimpia('reg|',(j.regs||[]).map(r=>r.id));if(n||u)saveRegs();try{const jp=await gsPost({action:'listProd'});borrLimpia('prod|',(jp.filas||[]).map(x=>x.fecha+'|'+x.galpon));(jp.filas||[]).forEach(x=>{if(!x.fecha||!x.datos||borrEs('prod|'+x.fecha+'|'+x.galpon))return;prod[x.fecha]=prod[x.fecha]||{g:{}};const l=prod[x.fecha].g[x.galpon];if(!l||(x.datos.upd||'')>(l.upd||'')){prod[x.fecha].g[x.galpon]=x.datos;np++}});if(np)saveProd()}catch(e){}
+  try{let nl=0;const jl=await gsPost({action:'listLev'});borrLimpia('lev|',(jl.filas||[]).map(x=>x.fecha+'|'+x.galpon));(jl.filas||[]).forEach(x=>{if(!x.fecha||!x.datos||borrEs('lev|'+x.fecha+'|'+x.galpon))return;lev[x.fecha]=lev[x.fecha]||{g:{}};const l=lev[x.fecha].g[x.galpon];if(!l||(x.datos.upd||'')>(l.upd||'')){lev[x.fecha].g[x.galpon]=x.datos;nl++}});if(nl)saveLev();np+=nl;const jz=await gsPost({action:'listPes'});borrLimpia('pes|',(jz.pes||[]).map(p=>p.id));(jz.pes||[]).forEach(p=>{if(borrEs('pes|'+p.id))return;const i=pes.findIndex(y=>y.id===p.id);if(i<0){pes.push(p);np++}else if((p.upd||'')>(pes[i].upd||'')){pes[i]=p;np++}});savePes()}catch(e){}
   if(n||u)try{renderReg()}catch(e){}return{n,u,np}}
 $('gsBajar').onclick=async()=>{if(!cfg.gsUrl){toast('Primero configura la URL');return}$('gsEstado').textContent='Descargando…';
  try{await sincronizar();const r=await bajarRegs();$('gsEstado').textContent='✔ Mortalidad: '+r.n+' nuevos y '+r.u+' actualizados · Producción/levante/pesaje: '+r.np;toast('Registros de Drive descargados')}
@@ -3958,7 +4029,8 @@ function asCodigos(){// código de galponero (COD GPRO) más reciente de cada ga
  pGalpones().forEach(g=>{let c='';for(const f of fs){const r=prod[f]&&prod[f].g&&prod[f].g[g];if(r&&r.cod&&!asEsLote(r.cod)){c=String(r.cod).trim();break}}
   if(!c){const pc=pcfg(g).cod;if(pc&&!asEsLote(pc))c=String(pc).trim()}if(c)(m[c]=m[c]||[]).push(+g)});
  return m}
-function asRehacer(){const m=asCodigos(),ant=Array.isArray(cfg.pers)?cfg.pers:[],GM=asGalponeroMap(),codG={};Object.entries(m).forEach(([c,gs])=>gs.forEach(g=>codG[g]=c));
+function asRehacer(){const ant=Array.isArray(cfg.pers)?cfg.pers.slice():[];asRehacer0();asConserva(ant,cfg.pers);return cfg.pers}
+function asRehacer0(){const m=asCodigos(),ant=Array.isArray(cfg.pers)?cfg.pers:[],GM=asGalponeroMap(),codG={};Object.entries(m).forEach(([c,gs])=>gs.forEach(g=>codG[g]=c));
  const porNom={};pGalpones().forEach(g=>{const n=GM[g];if(n)(porNom[n]=porNom[n]||[]).push(+g)});
  if(Object.keys(porNom).length){const l=Object.entries(porNom).map(([nom,galps])=>{const cs=[...new Set(galps.map(g=>codG[g]).filter(Boolean))];const cod=SIS_COD[nom]||(cfg.sisCod||{})[nom]||(cs.length===1?cs[0]:'');
    const a=ant.find(p=>p.nom===nom)||(cod&&ant.find(p=>String(p.cod)===cod));return{id:a&&!asEsLote(a.cod)?a.id:'p'+(cod||nom.replace(/\W+/g,'_')),nom,cod,galps:galps.sort((x,y)=>x-y),...(cs.length>1&&!SIS_COD[nom]?{codAlt:cs}:{}),...(cod&&cs.length===1&&cs[0]!==cod?{codParte:cs[0]}:{})}});
@@ -3967,7 +4039,8 @@ function asRehacer(){const m=asCodigos(),ant=Array.isArray(cfg.pers)?cfg.pers:[]
  // conserva a quien se agregó a mano (sin código de parte)
  ant.forEach(p=>{if(!asEsLote(p.cod)&&!m[p.cod]&&p.nom&&!/^Galponero /.test(p.nom)&&!l.some(x=>x.id===p.id))l.push(p)});
  cfg.pers=l.sort((a,b)=>(a.galps[0]||99)-(b.galps[0]||99));return l}
-function asPers(){if(!Array.isArray(cfg.pers)||!cfg.persSis||cfg.pers.some(p=>asEsLote(p.cod))){asRehacer();cfg.persUpd='';saveCfg()}return cfg.pers}
+function asConserva(ant,l){const M={};ant.forEach(p=>M[p.id]=p);l.forEach(p=>{const a=M[p.id]||ant.find(x=>x.nom&&x.nom===p.nom);if(!a)return;['cat','dni','tel','cargo','inact'].forEach(k=>{if(a[k]!=null&&p[k]==null)p[k]=a[k]});if(a.galpsMan){p.galps=a.galps;p.galpsMan=1}});return l}
+function asPers(){if(!Array.isArray(cfg.pers)||!cfg.persSis||cfg.pers.some(p=>asEsLote(p.cod))){const ant=Array.isArray(cfg.pers)?cfg.pers.slice():[];asRehacer();asConserva(ant,cfg.pers);cfg.persUpd='';saveCfg()}return cfg.pers}
 function asNom(p){return p.nom||('Galponero '+(p.cod||''))}
 
 /* lee .xlsx / .xlsm sin librerías: el archivo es un zip con XML adentro */
@@ -4043,7 +4116,7 @@ function asEditar(pid){const P=asPers(),p=pid?P.find(x=>x.id===pid):{id:'',nom:'
   const nom=$('asNom').value.trim();if(!nom)return'Escribe el nombre completo';p.nom=nom;p.cod=$('asCod').value.trim();p.galps=[...new Set($('asGal').value.split(/[^\d]+/).map(Number).filter(Boolean))].sort((a,b)=>a-b);
   if(!pid){if(p.cod&&P.some(x=>String(x.cod)===p.cod))return'Ya existe un galponero con el código '+p.cod;p.id='p'+(p.cod||Date.now().toString(36));p.manual=1;P.push(p)}asGuardarPers();renderAsi()});
  if(pid)$('asBor').onclick=e=>twoTap(e.target,()=>{cfg.pers=P.filter(x=>x.id!==pid);asGuardarPers();$('modal').classList.add('hidden');renderAsi()},'¿Quitar?')}
-$('asNuevo').onclick=()=>asEditar(null);$('asImp').onclick=asImportar;
+$('asNuevo').onclick=()=>perEd(null,'Galpón');$('asImp').onclick=asImportar;
 $('asReh').onclick=e=>twoTap(e.target,()=>{const n=asRehacer().length;asGuardarPers();toast(n+' galponeros según el código del parte');renderAsi()},'¿Rehacer la lista?');
 
 /* --- asistencia: horario, salida y horas trabajadas --- */
@@ -4057,16 +4130,16 @@ function asHtxt(h){if(h==null)return'';const H=Math.floor(h),m=Math.round((h-H)*
 function asGalTxt(p){return(p.galps||[]).length?p.galps.join(' · '):'—'}
 
 function asPintaAsi(){$('asAdm').classList.toggle('hidden',!asEnc());$('asNuevo').classList.toggle('hidden',!asEnc());$('asExp').classList.toggle('hidden',!isAdmin());
- const P=asPers(),f=asF,si=P.filter(p=>(asEst(f,p.id)||{}).e==='si').length,no=P.filter(p=>(asEst(f,p.id)||{}).e==='no').length,sal=P.filter(p=>{const r=asEst(f,p.id);return r&&r.e==='si'&&r.s&&r.s.h}).length;
+ const P=perOrden(asPers().filter(p=>!p.inact)),f=asF,si=P.filter(p=>(asEst(f,p.id)||{}).e==='si').length,no=P.filter(p=>(asEst(f,p.id)||{}).e==='no').length,sal=P.filter(p=>{const r=asEst(f,p.id);return r&&r.e==='si'&&r.s&&r.s.h}).length;
  $('asRes').innerHTML=`<div><b style="color:#15652f">${si}</b><span>llegaron</span></div><div><b style="color:${no?'#b3261e':'inherit'}">${no}</b><span>faltaron</span></div><div><b>${P.length-si-no}</b><span>sin marcar</span></div>`;
  $('asSalTodos').classList.toggle('hidden',!si||sal===si);
- $('asLista').innerHTML=P.map(p=>{const r=asEst(f,p.id),hs=asHoras(r),td=asTarde(r);
+ let catAnt=null;$('asLista').innerHTML=P.map(p=>{const r=asEst(f,p.id),hs=asHoras(r),td=asTarde(r),ct=perCat(p),cab=ct!==catAnt?`<div class="psec" style="margin-top:10px">${esc(ct)}</div>`:'';catAnt=ct;
   let det='';if(r&&r.e==='si')det=`Llegó ${r.h}${td?` <span class="astd">tarde ${td} min</span>`:''}${r.s&&r.s.h?` · salió ${r.s.h}`+(hs!=null?` · <b>${asHtxt(hs)}</b>`:''):''}${r.s&&r.s.mot?`<br><i>Motivo: ${esc(r.s.mot)}</i>`:''}`;else if(r&&r.e==='no')det='Faltó';
-  return`<div class="asrow ${r?r.e:''}"><div class="asgal"><small>GALPÓN</small><b>${asGalTxt(p)}</b></div><div class="asn"><b>${esc(asNom(p))}</b><small>${p.nom?'':'<span style="color:var(--no)">⚠️ falta nombre · </span>'}${det}</small></div>
+  return cab+`<div class="asrow ${r?r.e:''}"><div class="asgal">${(p.galps||[]).length?`<small>GALPÓN</small><b>${asGalTxt(p)}</b>`:`<small>${esc(ct.toUpperCase().slice(0,12))}</small><b>—</b>`}</div><div class="asn"><b>${esc(asNom(p))}</b><small>${p.nom?'':'<span style="color:var(--no)">⚠️ falta nombre · </span>'}${det}</small></div>
   <div class="asbs"><div><button class="asb si ${r&&r.e==='si'?'on':''}" data-p="${p.id}" data-e="si" aria-label="Llegó">✅</button><button class="asb no ${r&&r.e==='no'?'on':''}" data-p="${p.id}" data-e="no" aria-label="Faltó">❌</button></div>
   <div>${r&&r.e==='si'?`<button class="asb ho" data-ho="${p.id}" aria-label="Horario y salida">🚪</button>`:''}${asEnc()?`<button class="asb ed" data-ed="${p.id}" aria-label="Editar">✏️</button>`:''}</div></div></div>`}).join('')||'<div class="hint">Agrega al personal con ➕.</div>';
  $('asLista').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{asMarcar(b.dataset.p,b.dataset.e,true);asPintaAsi()});
- $('asLista').querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>asEditar(b.dataset.ed));
+ $('asLista').querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>perEd(b.dataset.ed));
  $('asLista').querySelectorAll('[data-ho]').forEach(b=>b.onclick=()=>asHorario(b.dataset.ho))}
 function asMarcar(pid,e,toggle){const f=asF,ant=asEst(f,pid);
  if(toggle&&ant&&ant.e===e){if(!isAdmin()&&f!==hoy())return;asis[f][pid]={e:'',t:new Date().toISOString(),u:cur.u}}
@@ -4741,7 +4814,7 @@ $('agAct').onclick=()=>agBajar(true);
 
 /* ---------- USUARIOS Y CONFIGURACIÓN COMPARTIDA ENTRE TODOS LOS CELULARES (vía la hoja de Drive) ---------- */
 // lo que el administrador configura y todos los celulares deben tener igual
-const COMP=['fcm','sanProd','sanArea','sanTC','sanTqG','sanTqP','usuarios','roles','pgal','lgal','causas','causasVer','galpones','kgSaco','aves','maxAvesP','maxAvesL','hxj','jxz','jxzL','hidU','aliGr','aliBalde','aliG','sisGalp','sisCod','vacTpl','hidCfg','aglCfg','regCfg','phcCfg','plMet','saVias','sisExp'];
+const COMP=['fcm','sanProd','sanArea','sanTC','sanTqG','sanTqP','usuarios','roles','pgal','lgal','causas','causasVer','galpones','kgSaco','aves','maxAvesP','maxAvesL','hxj','jxz','jxzL','hidU','aliGr','aliBalde','aliG','sisGalp','sisCod','vacTpl','hidCfg','aglCfg','regCfg','phcCfg','plMet','saVias','sisExp','persCats'];
 function compDatos(){const o={};COMP.forEach(k=>{if(cfg[k]!==undefined)o[k]=cfg[k]});return o}
 function compFirma(){try{return JSON.stringify(compDatos())}catch(e){return''}}
 let compT=null;
