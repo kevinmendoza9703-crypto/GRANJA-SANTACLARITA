@@ -109,8 +109,25 @@ function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt
 function nf(n,d){n=+n||0;return n.toLocaleString("es-PE",{minimumFractionDigits:0,maximumFractionDigits:d==null?2:d})}
 function r2(n){return Math.round((+n||0)*100)/100}
 function gtxt(c){return conteos.filter(x=>x.grp?x.grp==c.grp:x.id==c.id).map(x=>CATS[x.tipo].ic+" "+CATS[x.tipo].n+" ("+nCont(x)+")").join(" · ")}
-function guardar(){LS.s("conteos",conteos)}
-function ir(p,x){$("#bk").style.display=p=="inicio"?"none":"block";$("#bkApp").style.display=p=="inicio"?"block":"none";({inicio,nuevo,contar,fin,catalogoV})[p](x);window.scrollTo(0,0)}
+function guardar(){LS.s("conteos",conteos);clearTimeout(guardar.t);guardar.t=setTimeout(invSubir,2500)}
+/* ---- sincronización con la hoja (todos los celulares ven los mismos conteos) ---- */
+const INV_H="Inventario · Conteos",INV_COLS=["Fecha","Tipo","Grupo","Ubicación","Responsable","Ítems"];
+let invEnv=LS.g("env",{}),invBor=LS.g("bor",{}),invOn=false,vistaAct="inicio";
+function invCfg(){try{const c=JSON.parse(localStorage.getItem("mortgalpon_cfg")||"{}");return c.gsUrl?{u:c.gsUrl,k:c.gsKey||""}:null}catch(e){return null}}
+async function invPost(b){const C=invCfg();if(!C)throw new Error("sin hoja");const r=await fetch(C.u,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({key:C.k},b)),redirect:"follow",credentials:"omit",cache:"no-store"});const j=JSON.parse(await r.text());if(!j.ok)throw new Error(j.error||"error");return j}
+function invOp(x){return{op:"rec",k:"rec|inv|"+x.id,col:"inv",hoja:INV_H,cols:INV_COLS,v:x.del?["","","","","",""]:[x.fecha||"",x.tipo||"",x.grp||"",x.ubic||"",x.resp||"",String(Object.keys(x.it||x.items||{}).length||"")],x}}
+async function invSubir(){if(!invCfg()||navigator.onLine===false||invOn)return;const ids=new Set(conteos.map(c=>c.id)),ops=[],now=new Date().toISOString();
+ conteos.forEach(c=>{const j=JSON.stringify(Object.assign({},c,{upd:undefined}));if(invEnv[c.id]!==j){c.upd=now;ops.push({c,j})}});
+ Object.keys(invEnv).forEach(id=>{if(!ids.has(id)){invBor[id]=now;ops.push({c:{id,del:1,upd:now},j:null})}});
+ if(!ops.length)return;invOn=true;try{for(let i=0;i<ops.length;i+=20){const L=ops.slice(i,i+20);await invPost({ops:L.map(o=>invOp(o.c))});L.forEach(o=>{if(o.j===null)delete invEnv[o.c.id];else invEnv[o.c.id]=o.j})}LS.s("env",invEnv);LS.s("bor",invBor);LS.s("conteos",conteos)}catch(e){}invOn=false}
+async function invBajar(){if(!invCfg()||navigator.onLine===false||invOn)return;try{await invSubir();const j=await invPost({action:"listRec",hoja:INV_H});if(!Array.isArray(j.rec))return;let n=0;
+ j.rec.forEach(x=>{if(!x||!x.id)return;const i=conteos.findIndex(c=>c.id===x.id),l=i>=0?conteos[i]:null;
+  if(x.del){if(l&&(l.upd||"")<=(x.upd||"")&&!(act&&(act.id===x.id))){conteos.splice(i,1);delete invEnv[x.id];n++}return}
+  if(invBor[x.id]&&invBor[x.id]>=(x.upd||""))return;
+  if(!l||(x.upd||"")>(l.upd||"")){if(act&&act.id===x.id)return;if(l)conteos[i]=x;else conteos.push(x);invEnv[x.id]=JSON.stringify(Object.assign({},x,{upd:undefined}));n++}});
+ if(n){LS.s("conteos",conteos);LS.s("env",invEnv);const a=document.activeElement;if(vistaAct==="inicio"&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))ir("inicio")}}catch(e){}}
+setInterval(()=>{if(!document.hidden)invBajar()},20000);setTimeout(invBajar,1500);document.addEventListener("visibilitychange",()=>{if(!document.hidden)invBajar()});window.addEventListener("online",invBajar);
+function ir(p,x){vistaAct=p;$("#bk").style.display=p=="inicio"?"none":"block";$("#bkApp").style.display=p=="inicio"?"block":"none";({inicio,nuevo,contar,fin,catalogoV})[p](x);window.scrollTo(0,0)}
 
 /* ---------- tipo de ítem del molino ---------- */
 function tipoRep(x){if(x[0]!="INSUMO")return x[0];const g=String(x[4]||"").toUpperCase();if(g.includes("ALIM. PREP")||/\(ALIM\. ?PREP\)/.test(x[2]))return"ALIM. PREP";if(g.includes("ALIM. FINAL")||/\(ALIM\. ?SACO\)/.test(x[2]))return"ALIM. FINAL";if(g.includes("SACOS")||/\(PREM\)/.test(x[2]))return"PREMEZCLA";return"INSUMO"}
@@ -421,7 +438,7 @@ async function exportar(ids){const C=conteos.filter(c=>ids.includes(c.id));const
  sh.push([nomHoja("INVENTARIO",us),hojaPlana(C)]);
  bajar(libro(sh),nombre(C,"xlsx"),C)}
 function nombre(C,ext){const c=C[0];return "INVENTARIO "+(C.length>1?"VARIOS":RTIT[c.tipo]+(c.tipo=="GALLINAS"&&c.lote?" "+c.lote:""))+" "+fdm(c.fecha).replace(/\//g,"-")+"."+ext}
-async function bajar(blob,nom,C){const file=new File([blob],nom,{type:blob.type});
+async function bajar(blob,nom,C){if(!(USR&&(USR.rol==="admin"||USR.exp))){toast("Solo el administrador puede exportar. Pídele que active «Puede exportar registros» en tu usuario.");return}const file=new File([blob],nom,{type:blob.type});
  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:nom,text:"Inventario - Aplicativo Granja"});marcar(C);return}}catch(e){if(e.name=="AbortError")return}
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nom;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);marcar(C)}
 function marcar(C){C.forEach(c=>c.exportado=true);guardar();toast("Reporte listo: páselo a la PC o compártalo")}

@@ -771,6 +771,7 @@ function pwModal(){
 const XLSX_T = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 function xlsxFile() { return new File([C.buildWorkbook(S, night, weekMon)], 'Luces_Galpones_' + night + '.xlsx', { type: XLSX_T }); }
 function saveFile(file) {
+  if (/[?&]granja=/.test(location.search)) { try { const u = JSON.parse(localStorage.getItem('mortgalpon_ses') || '""'), c = JSON.parse(localStorage.getItem('mortgalpon_cfg') || 'null'), x = c && (c.usuarios || []).find(y => y.u === u); if (!x || (x.rol !== 'admin' && !x.exp)) { toast('Solo el administrador puede exportar. Pídele que active «Puede exportar registros» en tu usuario.'); return; } } catch (e) {} }
   const url = URL.createObjectURL(file), a = document.createElement('a');
   a.href = url; a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
@@ -1307,7 +1308,7 @@ if (!user) askUser();
 window.addEventListener('online', () => flush());
 window.addEventListener('offline', renderBadge);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) flush(); });
-setInterval(() => { if (!document.hidden) flush(); }, 30000);
+setInterval(() => { if (!document.hidden) flush(); }, 20000); document.addEventListener('visibilitychange', () => { if (!document.hidden) flush(); });
 /* alertas: revisa cada 15 s; refresca la pantalla de recorrido cada 30 s (cuenta regresiva) */
 setInterval(checkAlerts, 15000); setTimeout(checkAlerts, 2500);
 setInterval(() => { if (tab === 'hoy' && !document.hidden && !holdEl && !busy && !document.querySelector('.ov,.flash')) render(true); }, 30000);
