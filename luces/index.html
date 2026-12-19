@@ -619,8 +619,18 @@ async function flush(force) {
   if (EN_GRANJA && !force && !Q.ev.length && !Q.tur.length && !Q.cfgDirty && Date.now() - (Q.last || 0) < 300000) return false;
   flushing = true; let changed = false, okk = false;
   const evs = Q.ev.slice(), tur = Q.tur.slice(), cfgSend = Q.cfgDirty ? { ts: Q.cfgTs, data: cfgData() } : null;
+  // dentro del aplicativo: lo registrado va por Firebase (el aplicativo lo entrega); a la hoja solo se le pide lo de otros
+  let P0 = null; try { P0 = window.parent !== window && window.parent.fsLucesTomar; } catch (e) {}
+  if (EN_GRANJA && P0 && (evs.length || tur.length || cfgSend)) {
+    try { if (P0({ events: evs, turnos: tur, cfg: cfgSend })) {
+      Q.ev = Q.ev.filter(e => !evs.some(x => x.n === e.n && x.g === e.g && x.k === e.k && x.ts === e.ts));
+      Q.tur = Q.tur.filter(t => !tur.some(x => x.u === t.u && x.t === t.t));
+      if (cfgSend && Q.cfgTs === cfgSend.ts) Q.cfgDirty = false; Q.err = ''; saveQ(); } } catch (e) {}
+    if (!force && Date.now() - (Q.last || 0) < 300000) { flushing = false; renderBadge(); if (evs.length) pushRender().catch(() => {}); return true; }
+  }
+  const evsH = P0 && EN_GRANJA ? [] : evs, turH = P0 && EN_GRANJA ? [] : tur, cfgH = P0 && EN_GRANJA ? null : cfgSend;
   try {
-    const r = await post({ a: 'sync', events: evs, turnos: tur, cfg: cfgSend });
+    const r = await post({ a: 'sync', events: evsH, turnos: turH, cfg: cfgH });
     if (!r.ok) throw new Error(r.e === 'clave' ? 'Clave incorrecta' : (r.e || 'error del servidor'));
     Q.ev = Q.ev.filter(e => !evs.some(x => x.n === e.n && x.g === e.g && x.k === e.k && x.ts === e.ts));
     Q.tur = Q.tur.filter(t => !tur.some(x => x.u === t.u && x.t === t.t));
