@@ -877,7 +877,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Aplicativo Granja v10.32 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Aplicativo Granja v10.33 · Kevin Mendoza Astocaza</div>
 </section>
 
 </main>
@@ -2833,7 +2833,12 @@ function pyvPrep(W,S){const Q=[],P=[];const sF6=xlSty(S,'F7'),sA=xlSty(S,'AI7');
  S.set('F6','NOMBRES Y APELLIDOS').set('N6','DNI').set('AI6','ARCO DE DESINFECCIÓN').set('AJ6','PEDILUVIO').set('AK6','DESINFECCIÓN VEHICULAR').set('AL6','DUCHA').set('AM6','CAMBIO DE ROPA').set('AN6','OBSERVACIONES');
  {const h=xlSty(S,'AI6');if(h){const w=xlXf(W,h,{wrapText:'1',horizontal:'center',vertical:'center'});['AI6','AJ6','AK6','AL6','AM6','AN6'].forEach(c=>S.cell(c).setAttribute('s',w))}const R6=S.row(6);R6.setAttribute('ht','46');R6.setAttribute('customHeight','1')}
  if(sA){const w=xlXf(W,sA,{wrapText:'1'});for(let r=7;r<=26;r++)S.cell('AN'+r).setAttribute('s',w)}
- xlAncho(S,35,39,13.5);xlAncho(S,40,43,5);xlAjustarPagina(S);
+ /* fila 5: título agrupado BIOSEGURIDAD CUMPLIDA; los demás encabezados ocupan las filas 5 y 6 */
+ {const h=xlSty(S,'A6'),hb=xlSty(S,'AI6')||h,G=[['A','B'],['C','E'],['F','M'],['N','Q'],['R','T'],['U','X'],['Y','AA'],['AB','AD'],['AE','AH'],['AN','AQ']],quitar=['A5:AQ5'],poner=['AI5:AM5'];
+  const TX=['FECHA','HORA INGRESO','NOMBRES Y APELLIDOS','DNI','PLACA VEHICULO','PROCEDENCIA','MOTIVO INGRESO','HORA SALIDA','FIRMA','OBSERVACIONES'];G.forEach(([a,b],gi)=>{const t=TX[gi],sty=xlSty(S,a+'6')||h;quitar.push(a+'6:'+b+'6');poner.push(a+'5:'+b+'6');for(let c=xlCol(a);c<=xlCol(b);c++)for(let r=5;r<=6;r++)S.cell(xlColL(c)+r).setAttribute('s',sty);S.set(a+'6',null).set(a+'5',t)});
+  const tb=xlXf(W,h,{horizontal:'center',vertical:'center',wrapText:'1'});for(let c=35;c<=39;c++)S.cell(xlColL(c)+'5').setAttribute('s',tb);
+  xlMerge(S,quitar,poner);S.set('AI5','BIOSEGURIDAD CUMPLIDA');const R5=S.row(5);R5.setAttribute('ht','20');R5.setAttribute('customHeight','1')}
+ xlAncho(S,35,39,15);xlAncho(S,40,43,5.6);xlAjustarPagina(S);
  const st=xlSty(S,'AI7')||xlSty(S,'A7'),box=xlXf(W,st,{horizontal:'left',vertical:'top',wrapText:'1'});for(let r=27;r<=29;r++)for(let c=1;c<=43;c++)S.cell(xlColL(c)+r).setAttribute('s',box);xlMerge(S,[],['A27:AQ29']);S.set('A27','OBSERVACIONES:')}
 function rgLista(W,hoja,rows,o){const per=o.rN-o.r0+1,pages=Math.max(1,Math.ceil(rows.length/per)),names=[hoja];
  const S0=new XS(W,hoja);rgHdr(S0,o.hdr||'reg',o.gr,o.anio);if(o.prep)o.prep(S0);if(o.titulo)S0.set('G1',o.titulo);(o.enc||[]).forEach(([c,t])=>S0.set(c,t));S0.limpiar(o.r0,o.rN,1,60);if(o.pie)S0.set(o.pie[0],o.pie[1]);
