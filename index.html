@@ -613,7 +613,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
 
 <!-- LUCES DE GALPONES -->
 <section id="t-luz" class="hidden">
- <iframe id="lzFrame" title="Luces de galpones" style="display:block;width:100%;height:70vh;border:0;border-radius:14px;background:#fff"></iframe>
+ <iframe id="lzFrame" title="Luces de galpones" scrolling="no" style="display:block;width:100%;height:70vh;border:0;background:transparent"></iframe>
  <div id="lzViejo" style="display:none">
  <div class="card"><h2>💡 Luces de galpones</h2>
   <div class="row lznoc"><button class="btn sm" id="lzAnt">◀</button><div id="lzNocT"></div><button class="btn sm" id="lzSig">▶</button></div>
@@ -880,9 +880,9 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Aplicativo Granja v11.4 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Aplicativo Granja v11.5 · Kevin Mendoza Astocaza</div>
 </section>
-<div id="verPie" style="text-align:center;font-size:13px;color:#8a8079;padding:14px 0 6px">Aplicativo Granja v11.4</div>
+<div id="verPie" style="text-align:center;font-size:13px;color:#8a8079;padding:14px 0 6px">Aplicativo Granja v11.5</div>
 
 </main>
 <div id="zEd" class="hidden" role="dialog" aria-modal="true">
@@ -989,7 +989,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
 </div>
 <div id="fotoV" class="hidden"><div class="fvb"><button class="btn sm" id="fvCerrar">✖ Cerrar</button><button class="btn sm" id="fvMenos">－</button><button class="btn sm" id="fvMas">＋</button><button class="btn sm" id="fvGirar">⟳ Girar</button><button class="btn sm danger" id="fvBorrar">Borrar</button></div><div class="fvs" id="fvS"><img id="fvImg" alt="Foto del parte"></div></div>
 <div id="login" class="overlay hidden"><div class="lbox">
- <div class="logo"><div><img src="icon-192.png" alt="" style="width:96px;height:96px;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.3)"></div><b>Aplicativo Granja</b><div style="font-size:13px;font-weight:600;opacity:.75;margin-top:2px">Kevin Mendoza</div><div style="font-size:12px;opacity:.6;margin-top:2px">Aplicativo Granja v11.4</div></div>
+ <div class="logo"><div><img src="icon-192.png" alt="" style="width:96px;height:96px;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.3)"></div><b>Aplicativo Granja</b><div style="font-size:13px;font-weight:600;opacity:.75;margin-top:2px">Kevin Mendoza</div><div style="font-size:12px;opacity:.6;margin-top:2px">Aplicativo Granja v11.5</div></div>
  <div class="card" id="lgNormal">
   <h2>Iniciar sesión</h2>
   <label>Usuario</label><input id="lgU" autocomplete="username" autocapitalize="none">
@@ -3305,8 +3305,13 @@ function fsAplicarLuces(L){if(!L.length)return 0;const r={events:[],turnos:[],cf
  if(r.cfg&&r.cfg.data&&r.cfg.ts>(Q.cfgTs||0)&&!Q.cfgDirty){Object.assign(S,r.cfg.data);Q.cfgTs=r.cfg.ts;try{localStorage.setItem('lg_queue',JSON.stringify(Q))}catch(e){}}
  try{localStorage.setItem('luces_galpones_v1',JSON.stringify(S))}catch(e){}return 1}
 function lzMarcoVentana(){const f=$('lzFrame');try{return f&&f.src&&f.contentWindow&&f.contentWindow.document.readyState==='complete'?f.contentWindow:null}catch(e){return null}}
-function lzMarcoAjustar(){const f=$('lzFrame');if(!f||$('t-luz').classList.contains('hidden'))return;const nv=document.querySelector('nav'),top=f.getBoundingClientRect().top+window.scrollY,nh=nv?nv.getBoundingClientRect().height:0;
- f.style.height=Math.max(320,window.innerHeight-top-nh-4)+'px'}
+/* el marco crece con su contenido (la página se desplaza como en los demás módulos) y le dice qué parte se ve,
+   para que sus ventanas y avisos aparezcan en pantalla */
+function lzMarcoAjustar(){const f=$('lzFrame');if(!f||$('t-luz').classList.contains('hidden'))return;let d;try{d=f.contentDocument}catch(e){}if(!d||!d.body)return;
+ const de=d.documentElement,h=Math.max(400,d.body.scrollHeight);if(Math.abs(f.offsetHeight-h)>2)f.style.height=h+'px';
+ const r=f.getBoundingClientRect(),hd=document.querySelector('header'),nv=document.querySelector('nav'),top=Math.max(r.top,hd?hd.getBoundingClientRect().bottom:0),bot=Math.min(r.bottom,window.innerHeight-(nv?nv.getBoundingClientRect().height:0));
+ de.style.setProperty('--vt',Math.max(0,top-r.top)+'px');de.style.setProperty('--vh',Math.max(200,bot-top)+'px')}
+setInterval(lzMarcoAjustar,400);window.addEventListener('scroll',lzMarcoAjustar,{passive:true});
 function lzAbrirMarco(){try{lzDesdeV7();lzCalendario()}catch(e){}const f=$('lzFrame');
  const u='luces/index.html?granja=1&embed=1&n='+encodeURIComponent(cur?cur.nombre:'');if(!f.src||f.dataset.u!==(cur?cur.u:'')){f.dataset.u=cur?cur.u:'';f.src=u}
  window.scrollTo(0,0);setTimeout(lzMarcoAjustar,50);setTimeout(lzMarcoAjustar,600);fsLucesEspejo()}
