@@ -667,6 +667,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
 <section id="t-rgo" class="hidden"><div id="rgoBox"></div></section>
 <section id="t-phc" class="hidden"><div id="phcBox"></div></section>
 <section id="t-per" class="hidden"><div id="perBox"></div></section>
+<section id="t-resp" class="hidden"><div id="respBox"></div></section>
 <section id="t-insp" class="hidden">
  <div class="card"><h2 id="inTit">📋 Inspección de actividades</h2>
   <div class="row lznoc"><button class="btn sm" id="inAnt">◀</button><div id="inFT"></div><button class="btn sm" id="inSig">▶</button></div>
@@ -880,9 +881,9 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Aplicativo Granja v12.2 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Aplicativo Granja v12.3 · Kevin Mendoza Astocaza</div>
 </section>
-<div id="verPie" style="text-align:center;font-size:13px;color:#8a8079;padding:14px 0 6px">Aplicativo Granja v12.2</div>
+<div id="verPie" style="text-align:center;font-size:13px;color:#8a8079;padding:14px 0 6px">Aplicativo Granja v12.3</div>
 
 </main>
 <div id="zEd" class="hidden" role="dialog" aria-modal="true">
@@ -989,7 +990,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
 </div>
 <div id="fotoV" class="hidden"><div class="fvb"><button class="btn sm" id="fvCerrar">✖ Cerrar</button><button class="btn sm" id="fvMenos">－</button><button class="btn sm" id="fvMas">＋</button><button class="btn sm" id="fvGirar">⟳ Girar</button><button class="btn sm danger" id="fvBorrar">Borrar</button></div><div class="fvs" id="fvS"><img id="fvImg" alt="Foto del parte"></div></div>
 <div id="login" class="overlay hidden"><div class="lbox">
- <div class="logo"><div><img src="icon-192.png" alt="" style="width:96px;height:96px;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.3)"></div><b>Aplicativo Granja</b><div style="font-size:13px;font-weight:600;opacity:.75;margin-top:2px">Kevin Mendoza</div><div style="font-size:12px;opacity:.6;margin-top:2px">Aplicativo Granja v12.2</div></div>
+ <div class="logo"><div><img src="icon-192.png" alt="" style="width:96px;height:96px;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.3)"></div><b>Aplicativo Granja</b><div style="font-size:13px;font-weight:600;opacity:.75;margin-top:2px">Kevin Mendoza</div><div style="font-size:12px;opacity:.6;margin-top:2px">Aplicativo Granja v12.3</div></div>
  <div class="card" id="lgNormal">
   <h2>Iniciar sesión</h2>
   <label>Usuario</label><input id="lgU" autocomplete="username" autocapitalize="none">
@@ -2053,13 +2054,13 @@ function puedeBorrar(){return isAdmin()||!!(cur&&cur.borrar)}
 function admVis(){document.querySelectorAll('.adm').forEach(b=>b.classList.toggle('hidden',!isAdmin()));document.querySelectorAll('.admdel').forEach(b=>b.classList.toggle('hidden',!puedeBorrar()));document.querySelectorAll('.soloAdm').forEach(b=>b.classList.toggle('hidden',!isAdmin()));try{document.querySelectorAll('[data-ex]').forEach(b=>{delete b.dataset.ex;b.classList.remove('noExp')});expMarcar()}catch(e){}}
 
 /* ---------- GRANJAS, MÓDULOS, ACCESOS E INICIO ---------- */
-const TABS=['ini','gra','reg','prd','ali','ruta','luz','asi','insp','agua','san','lev','trab','pes','his','rep','aju','vac','hid','agl','roe','lgr','pyv','lim','rgo','phc','per'];
+const TABS=['ini','gra','reg','prd','ali','ruta','luz','asi','insp','agua','san','lev','trab','pes','his','rep','aju','vac','hid','agl','roe','lgr','pyv','lim','rgo','phc','per','resp'];
 const GRANJAS={
  prod:{n:'Granja de Producción',i:'🥚',d:'Mortalidad, parte diario, pesaje y reportes',
-  mods:[{k:'prod',t:'prd',i:'📝',n:'Parte diario',d:'Producción, alimento y fotos del parte',nav:1},{k:'mort',t:'reg',i:'🎤',n:'Mortalidad',d:'Casuística por voz',nav:1},{k:'pesP',t:'pes',i:'⚖️',n:'Pesaje',d:'Tanque · Medio · Fondo',nav:1},{k:'prod',t:'ruta',i:'🌾',n:'Alimento por cuadro',d:'Cuánto echar en cada cuadro'},{k:'prod',t:'ali',i:'✏️',n:'Aves por cuadro',d:'',hide:1},{k:'luz',t:'luz',i:'💡',n:'Luces de galpones',d:'Recorrido de prender y apagar',nav:1},{k:'asi',t:'asi',i:'👷',n:'Asistencia y labores',d:'Quién llegó y qué hará cada galponero'},{k:'per',t:'per',i:'🧑‍🔧',n:'Personal',d:'Galpón, mantenimiento y otras categorías'},{k:'agua',t:'agua',i:'💧',n:'Tratamiento de agua',d:'Foto de la dosificación · registro diario'},{k:'san',t:'san',i:'💉',n:'Sanidad',d:'Aplicaciones, dosis y costos'},{k:'insp',t:'insp',i:'📋',n:'Inspección de actividades',d:'Foto con marca de agua · envío por WhatsApp'},{k:'trabP',t:'trab',i:'🛠',n:'Trabajos en curso',d:'Observaciones pendientes por jaula'},{k:'roeP',t:'roe',i:'🪤',n:'Control de plagas',d:'Roedores, moscas, larvas · con foto de evidencia'},{k:'pyvP',t:'pyv',i:'🚗',n:'Ingreso de personas y vehículos',d:'Con firma en la pantalla'},{k:'limP',t:'lim',i:'🧽',n:'Limpieza y desinfección',d:'Control diario SI / NO'},{k:'phP',t:'phc',i:'🧪',n:'pH y cloro en galpones',d:'Mínimo 2 veces por semana'},{k:'rgoP',t:'rgo',i:'🗂',n:'Registros oficiales',d:'Formatos SC-RMV en Excel'},{k:'mort',t:'his',i:'📋',n:'Historial',d:'Mortalidad registrada'},{k:'rep',t:'rep',i:'📊',n:'Reportes',d:'Excel y sistema'}]},
+  mods:[{k:'prod',t:'prd',i:'📝',n:'Parte diario',d:'Producción, alimento y fotos del parte',nav:1},{k:'mort',t:'reg',i:'🎤',n:'Mortalidad',d:'Casuística por voz',nav:1},{k:'pesP',t:'pes',i:'⚖️',n:'Pesaje',d:'Tanque · Medio · Fondo',nav:1},{k:'prod',t:'ruta',i:'🌾',n:'Alimento por cuadro',d:'Cuánto echar en cada cuadro'},{k:'prod',t:'ali',i:'✏️',n:'Aves por cuadro',d:'',hide:1},{k:'luz',t:'luz',i:'💡',n:'Luces de galpones',d:'Recorrido de prender y apagar',nav:1},{k:'asi',t:'asi',i:'👷',n:'Asistencia y labores',d:'Quién llegó y qué hará cada galponero'},{k:'per',t:'per',i:'🧑‍🔧',n:'Personal',d:'Galpón, mantenimiento y otras categorías'},{k:'agua',t:'agua',i:'💧',n:'Tratamiento de agua',d:'Foto de la dosificación · registro diario'},{k:'san',t:'san',i:'💉',n:'Sanidad',d:'Aplicaciones, dosis y costos'},{k:'insp',t:'insp',i:'📋',n:'Inspección de actividades',d:'Foto con marca de agua · envío por WhatsApp'},{k:'trabP',t:'trab',i:'🛠',n:'Trabajos en curso',d:'Observaciones pendientes por jaula'},{k:'roeP',t:'roe',i:'🪤',n:'Control de plagas',d:'Roedores, moscas, larvas · con foto de evidencia'},{k:'pyvP',t:'pyv',i:'🚗',n:'Ingreso de personas y vehículos',d:'Con firma en la pantalla'},{k:'limP',t:'lim',i:'🧽',n:'Limpieza y desinfección',d:'Control diario SI / NO'},{k:'phP',t:'phc',i:'🧪',n:'pH y cloro en galpones',d:'Mínimo 2 veces por semana'},{k:'resp',t:'resp',i:'🫁',n:'Respiratorio',d:'Inspección semanal por zonas'},{k:'rgoP',t:'rgo',i:'🗂',n:'Registros oficiales',d:'Formatos SC-RMV en Excel'},{k:'mort',t:'his',i:'📋',n:'Historial',d:'Mortalidad registrada'},{k:'rep',t:'rep',i:'📊',n:'Reportes',d:'Excel y sistema'}]},
  lev:{n:'Granja de Levante',i:'🐣',d:'Alimento, agua, mortalidad y pesaje de pollitas',
   mods:[{k:'lev',t:'lev',i:'📝',n:'Registro diario',d:'Alimento, agua y mortalidad',nav:1},{k:'lev',t:'lgr',i:'📈',n:'Gráficos',d:'Peso, uniformidad, CV, alimento y agua por semana'},{k:'pesL',t:'pes',i:'⚖️',n:'Pesaje',d:'Pollitas · zonas A a H',nav:1},{k:'trab',t:'trab',i:'🛠',n:'Trabajos en curso',d:'Observaciones pendientes por jaula',nav:1},{k:'inspL',t:'insp',i:'📋',n:'Inspección de actividades',d:'Foto con marca de agua · envío por WhatsApp'},{k:'vacL',t:'vac',i:'💉',n:'Vacunación',d:'Programa por fecha de recepción · avisos · salidas de almacén'},{k:'sanL',t:'san',i:'💊',n:'Sanidad',d:'Aplicaciones, dosis y costos'},{k:'hidL',t:'hid',i:'🚰',n:'Hidrómetro',d:'Lectura diaria y consumo de agua'},{k:'aguaL',t:'agl',i:'💧',n:'Tratamiento de agua',d:'Cloro y acidificante'},{k:'roeL',t:'roe',i:'🪤',n:'Control de plagas',d:'Roedores, moscas, larvas · con foto de evidencia'},{k:'pyvL',t:'pyv',i:'🚗',n:'Ingreso de personas y vehículos',d:'Con firma en la pantalla'},{k:'limL',t:'lim',i:'🧽',n:'Limpieza y desinfección',d:'Control diario SI / NO'},{k:'phL',t:'phc',i:'🧪',n:'pH y cloro en galpones',d:'Mínimo 2 veces por semana'},{k:'rgoL',t:'rgo',i:'🗂',n:'Registros oficiales',d:'Formatos SC-RMV en Excel'},{k:'rep',t:'rep',i:'📊',n:'Reportes',d:'Excel y sistema'}]}};
-const MODS=[{k:'prod',g:'prod',i:'📝',n:'Producción · Parte diario'},{k:'mort',g:'prod',i:'🎤',n:'Producción · Mortalidad'},{k:'pesP',g:'prod',i:'⚖️',n:'Producción · Pesaje'},{k:'luz',g:'prod',i:'💡',n:'Producción · Luces de galpones'},{k:'asi',g:'prod',i:'👷',n:'Producción · Asistencia y recorrido de labores'},{k:'lab',g:'prod',i:'🎙',n:'Producción · Designar labores (encargado)'},{k:'per',g:'prod',i:'🧑‍🔧',n:'Producción · Personal (agregar y editar)'},{k:'insp',g:'prod',i:'📋',n:'Producción · Inspección de actividades'},{k:'agua',g:'prod',i:'💧',n:'Producción · Tratamiento de agua'},{k:'san',g:'prod',i:'💉',n:'Producción · Sanidad'},{k:'trabP',g:'prod',i:'🛠',n:'Producción · Trabajos en curso'},{k:'roeP',g:'prod',i:'🪤',n:'Producción · Control de plagas'},{k:'pyvP',g:'prod',i:'🚗',n:'Producción · Ingreso de personas y vehículos'},{k:'limP',g:'prod',i:'🧽',n:'Producción · Limpieza y desinfección'},{k:'phP',g:'prod',i:'🧪',n:'Producción · pH y cloro en galpones'},{k:'rgoP',g:'prod',i:'🗂',n:'Producción · Registros oficiales'},{k:'lev',g:'lev',i:'📝',n:'Levante · Registro diario'},{k:'pesL',g:'lev',i:'⚖️',n:'Levante · Pesaje'},{k:'trab',g:'lev',i:'🛠',n:'Levante · Trabajos en curso'},{k:'inspL',g:'lev',i:'📋',n:'Levante · Inspección de actividades'},{k:'sanL',g:'lev',i:'💊',n:'Levante · Sanidad'},{k:'vacL',g:'lev',i:'💉',n:'Levante · Vacunación'},{k:'hidL',g:'lev',i:'🚰',n:'Levante · Hidrómetro'},{k:'aguaL',g:'lev',i:'💧',n:'Levante · Tratamiento de agua'},{k:'roeL',g:'lev',i:'🪤',n:'Levante · Control de plagas'},{k:'pyvL',g:'lev',i:'🚗',n:'Levante · Ingreso de personas y vehículos'},{k:'limL',g:'lev',i:'🧽',n:'Levante · Limpieza y desinfección'},{k:'phL',g:'lev',i:'🧪',n:'Levante · pH y cloro en galpones'},{k:'rgoL',g:'lev',i:'🗂',n:'Levante · Registros oficiales'},{k:'rep',g:'',i:'📊',n:'Reportes y exportación'},{k:'inv',g:'',i:'📦',n:'Inventario (sanitario, molino, huevos)'}];
+const MODS=[{k:'prod',g:'prod',i:'📝',n:'Producción · Parte diario'},{k:'mort',g:'prod',i:'🎤',n:'Producción · Mortalidad'},{k:'pesP',g:'prod',i:'⚖️',n:'Producción · Pesaje'},{k:'luz',g:'prod',i:'💡',n:'Producción · Luces de galpones'},{k:'asi',g:'prod',i:'👷',n:'Producción · Asistencia y recorrido de labores'},{k:'lab',g:'prod',i:'🎙',n:'Producción · Designar labores (encargado)'},{k:'per',g:'prod',i:'🧑‍🔧',n:'Producción · Personal (agregar y editar)'},{k:'insp',g:'prod',i:'📋',n:'Producción · Inspección de actividades'},{k:'agua',g:'prod',i:'💧',n:'Producción · Tratamiento de agua'},{k:'san',g:'prod',i:'💉',n:'Producción · Sanidad'},{k:'trabP',g:'prod',i:'🛠',n:'Producción · Trabajos en curso'},{k:'roeP',g:'prod',i:'🪤',n:'Producción · Control de plagas'},{k:'pyvP',g:'prod',i:'🚗',n:'Producción · Ingreso de personas y vehículos'},{k:'limP',g:'prod',i:'🧽',n:'Producción · Limpieza y desinfección'},{k:'phP',g:'prod',i:'🧪',n:'Producción · pH y cloro en galpones'},{k:'resp',g:'prod',i:'🫁',n:'Producción · Respiratorio'},{k:'rgoP',g:'prod',i:'🗂',n:'Producción · Registros oficiales'},{k:'lev',g:'lev',i:'📝',n:'Levante · Registro diario'},{k:'pesL',g:'lev',i:'⚖️',n:'Levante · Pesaje'},{k:'trab',g:'lev',i:'🛠',n:'Levante · Trabajos en curso'},{k:'inspL',g:'lev',i:'📋',n:'Levante · Inspección de actividades'},{k:'sanL',g:'lev',i:'💊',n:'Levante · Sanidad'},{k:'vacL',g:'lev',i:'💉',n:'Levante · Vacunación'},{k:'hidL',g:'lev',i:'🚰',n:'Levante · Hidrómetro'},{k:'aguaL',g:'lev',i:'💧',n:'Levante · Tratamiento de agua'},{k:'roeL',g:'lev',i:'🪤',n:'Levante · Control de plagas'},{k:'pyvL',g:'lev',i:'🚗',n:'Levante · Ingreso de personas y vehículos'},{k:'limL',g:'lev',i:'🧽',n:'Levante · Limpieza y desinfección'},{k:'phL',g:'lev',i:'🧪',n:'Levante · pH y cloro en galpones'},{k:'rgoL',g:'lev',i:'🗂',n:'Levante · Registros oficiales'},{k:'rep',g:'',i:'📊',n:'Reportes y exportación'},{k:'inv',g:'',i:'📦',n:'Inventario (sanitario, molino, huevos)'}];
 let granja=load('granja','');
 function accesoU(u,k){if(!u)return false;if(u.rol==='admin')return true;
  if(k==='pes')return accesoU(u,'pesP')||accesoU(u,'pesL');
@@ -2076,7 +2077,7 @@ function irA(t){
  renderNav(t);admVis();
  const G=granja&&t!=='ini'&&t!=='aju'?GRANJAS[granja]:null;
  $('hdrSub').textContent=G?G.i+' '+G.n:'';$('hdrSub').style.display=G?'block':'none';
- ({ini:renderIni,gra:renderGra,reg:renderReg,prd:renderPrd,ali:renderAli,ruta:renderRuta,lev:renderLev,luz:()=>{lzAbrirMarco()},asi:()=>{renderAsi();asBajar(false)},insp:()=>{renderInsp();inBajar(false)},agua:()=>{renderAgua();agBajar(false)},san:()=>{saC=null;renderSan();saBajar(false)},trab:()=>{renderTrab();tbBajar(true)},pes:renderPes,lgr:renderLgr,vac:()=>{renderVac();recBajar(['vacl','vac'],()=>{if(!$('t-vac').classList.contains('hidden'))renderVac()})},hid:()=>{renderHid();recBajar(['hid'],()=>{if(!$('t-hid').classList.contains('hidden'))renderHid()})},agl:()=>{renderAgl();recBajar(['agl','vacl','vac'],()=>{if(!$('t-agl').classList.contains('hidden'))renderAgl()})},roe:()=>{renderRoe();recBajar(['roep','roe','roem','plpr'],()=>{if(!$('t-roe').classList.contains('hidden'))renderRoe()})},pyv:()=>{renderPyv();recBajar(['pyv','pyp','pyo'],()=>{if(!$('t-pyv').classList.contains('hidden'))renderPyv()})},lim:()=>{renderLim();recBajar(['lim'],()=>{if(!$('t-lim').classList.contains('hidden'))renderLim()})},per:()=>{renderPer()},phc:()=>{renderPhc();recBajar(['phc'],()=>{if(!$('t-phc').classList.contains('hidden'))renderPhc()})},rgo:()=>{renderRgo();recBajar(['pyv','lim','roe','roem','plpr','vac','agl','phc'],()=>{if(!$('t-rgo').classList.contains('hidden'))renderRgo()})},his:renderHis,rep:renderRep,aju:renderAju}[t]||(()=>{}))();
+ ({ini:renderIni,gra:renderGra,reg:renderReg,prd:renderPrd,ali:renderAli,ruta:renderRuta,lev:renderLev,luz:()=>{lzAbrirMarco()},asi:()=>{renderAsi();asBajar(false)},insp:()=>{renderInsp();inBajar(false)},agua:()=>{renderAgua();agBajar(false)},san:()=>{saC=null;renderSan();saBajar(false)},trab:()=>{renderTrab();tbBajar(true)},pes:renderPes,lgr:renderLgr,vac:()=>{renderVac();recBajar(['vacl','vac'],()=>{if(!$('t-vac').classList.contains('hidden'))renderVac()})},hid:()=>{renderHid();recBajar(['hid'],()=>{if(!$('t-hid').classList.contains('hidden'))renderHid()})},agl:()=>{renderAgl();recBajar(['agl','vacl','vac'],()=>{if(!$('t-agl').classList.contains('hidden'))renderAgl()})},roe:()=>{renderRoe();recBajar(['roep','roe','roem','plpr'],()=>{if(!$('t-roe').classList.contains('hidden'))renderRoe()})},pyv:()=>{renderPyv();recBajar(['pyv','pyp','pyo'],()=>{if(!$('t-pyv').classList.contains('hidden'))renderPyv()})},lim:()=>{renderLim();recBajar(['lim'],()=>{if(!$('t-lim').classList.contains('hidden'))renderLim()})},per:()=>{renderPer()},resp:()=>{renderResp();recBajar(['resp'],()=>{if(!$('t-resp').classList.contains('hidden'))renderResp()})},phc:()=>{renderPhc();recBajar(['phc'],()=>{if(!$('t-phc').classList.contains('hidden'))renderPhc()})},rgo:()=>{renderRgo();recBajar(['pyv','lim','roe','roem','plpr','vac','agl','phc'],()=>{if(!$('t-rgo').classList.contains('hidden'))renderRgo()})},his:renderHis,rep:renderRep,aju:renderAju}[t]||(()=>{}))();
  window.scrollTo(0,0);
 }
 function renderNav(t){
@@ -3287,7 +3288,7 @@ window.fsLucesTomar=function(r){if(!FS)return false;let n=0;
  (r.turnos||[]).forEach(t=>{const k='tu§'+t.u+'|'+t.t;FS_LZ.env[k]=1;FS.cola.push({c:'luces',k,j:JSON.stringify({tur:t}),del:false});n++});
  if(r.cfg&&r.cfg.ts){FS_LZ.env['cfg'+r.cfg.ts]=1;FS.cola=FS.cola.filter(x=>!(x.c==='luces'&&x.k==='cfg'));FS.cola.push({c:'luces',k:'cfg',j:JSON.stringify({cfg:r.cfg}),del:false});n++}
  store('fsCola',FS.cola);if(n)fsSubir();return true};
-function fsPintarTab(){const R={asi:'renderAsi',insp:'renderInsp',trab:'renderTrab',luz:'renderLuz',san:'renderSan',agua:'renderAgua'};
+function fsPintarTab(){const R={asi:'renderAsi',insp:'renderInsp',trab:'renderTrab',luz:'renderLuz',san:'renderSan',agua:'renderAgua',resp:'renderResp'};
  Object.entries(R).forEach(([t,f])=>{try{const e=$('t-'+t);if(e&&!e.classList.contains('hidden')&&typeof window[f]==='function'&&$('modal').classList.contains('hidden')){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;window[f]()}}catch(e){}})}
 /* --- LUCES dentro del aplicativo: la pantalla de luces corre dentro de esta página (marco) y su información
    viaja en vivo por Firestore (colección «luces») igual que los demás módulos --- */
@@ -3324,7 +3325,7 @@ function lzMarcoAjustar(){const f=$('lzFrame');if(!f||$('t-luz').classList.conta
  de.style.setProperty('--vt',Math.max(0,top-r.top)+'px');de.style.setProperty('--vh',Math.max(200,bot-top)+'px')}
 setInterval(lzMarcoAjustar,400);window.addEventListener('scroll',lzMarcoAjustar,{passive:true});
 function lzAbrirMarco(){try{lzDesdeV7();lzCalendario()}catch(e){}const f=$('lzFrame');
- const u='luces/index.html?granja=1&embed=1&v=12.2&n='+encodeURIComponent(cur?cur.nombre:'');if(!f.src||f.dataset.u!==(cur?cur.u:'')){f.dataset.u=cur?cur.u:'';f.src=u}
+ const u='luces/index.html?granja=1&embed=1&v=12.3&n='+encodeURIComponent(cur?cur.nombre:'');if(!f.src||f.dataset.u!==(cur?cur.u:'')){f.dataset.u=cur?cur.u:'';f.src=u}
  window.scrollTo(0,0);setTimeout(lzMarcoAjustar,50);setTimeout(lzMarcoAjustar,600);fsLucesEspejo()}
 window.addEventListener('resize',lzMarcoAjustar);
 let FS_REF=null;function fsRefrescar(){clearTimeout(FS_REF);FS_REF=setTimeout(()=>{try{refrescarVista()}catch(e){}fsPintarTab();try{if(typeof renderReg==='function'&&!$('t-reg').classList.contains('hidden'))renderReg()}catch(e){}},400)}
@@ -3342,6 +3343,72 @@ async function fsIniciar(){if(FS.db||FS.cargando||!cur)return;FS.cargando=true;
   FS.db=firebase.firestore();fsMigrarColas();fsEscuchar();fsSubir()}
  catch(e){FS.err=e.code||e.message||'sin conexión';FS.db=null;setTimeout(fsIniciar,30000)}finally{FS.cargando=false;pintaSync()}}
 window.addEventListener('online',()=>{fsIniciar();fsSubir()});
+
+/* ---------- RESPIRATORIO (Granja de producción): inspección semanal por galpón y zona ---------- */
+REC_H.resp='Registros · Respiratorio';REC.resp=load('rec_resp',{});
+const RS_Z=[['tq','Tanque'],['md','Medio'],['fn','Final']];
+const RS_N=[['sin','Sin problema','var(--ok)',0],['leve','Leve','#c99a00',1],['mod','Moderado','#e07000',2],['grave','Grave','var(--no)',3]];
+const rsN=k=>RS_N.find(x=>x[0]===k)||RS_N[0];
+function rsCfg(){cfg.respCfg=Object.assign({dia:1,h:'08:00'},cfg.respCfg||{});return cfg.respCfg}
+function rsGals(){return misGalpones(pGalpones()).sort((a,b)=>a-b)}
+function rsSem(lun){const dom=lzMas(lun,6),M={};recList('resp').filter(x=>x.f>=lun&&x.f<=dom).sort((a,b)=>(a.f+(a.h||'')).localeCompare(b.f+(b.h||''))).forEach(x=>{M[x.g]=x});return M}
+function rsPeor(x){return x?Math.max(...RS_Z.map(z=>rsN(x.z&&x.z[z[0]]).at(3))):-1}
+function rsTag(k,small){const n=rsN(k),c={sin:'Sin',leve:'Leve',mod:'Mod.',grave:'Grave'};return`<span style="display:inline-block;border-radius:8px;padding:${small?'2px 6px':'4px 8px'};font-weight:900;color:#fff;background:${n[2]};white-space:nowrap">${small?c[n[0]]:n[1]}</span>`}
+function rsGuardar(x){const t=z=>rsN(x.z[z]).at(1);recPut('resp',x,['Fecha','Hora','Semana del','Galpón','Tanque','Medio','Final','Estado del galpón','Responsable','Observaciones'],[fmtF(x.f),x.h||'',fmtF(x.sem),x.g,t('tq'),t('md'),t('fn'),RS_N[rsPeor(x)][1],x.n||'',x.obs||''])}
+let rsLun=null;
+function renderResp(){if(!rsLun)rsLun=phcLunes(hoy());const dom=lzMas(rsLun,6),G=rsGals(),S=rsSem(rsLun),esta=rsLun===phcLunes(hoy()),C=rsCfg();
+ const falt=G.filter(g=>!S[g]),hechos=G.filter(g=>S[g]);
+ $('respBox').innerHTML=`<div class="card"><div style="display:flex;align-items:center;gap:8px"><button class="btn sm" id="rsA">◀</button><b style="flex:1;text-align:center;font-size:16px">Semana ${fmtF(rsLun).slice(0,5)} al ${fmtF(dom).slice(0,5)}</b><button class="btn sm" id="rsS" ${esta?'disabled':''}>▶</button></div>
+  <div class="hint" style="margin-top:6px">Una inspección por semana en cada galpón: <b>tanque, medio y final</b>. Día programado: <b>${PHC_DN[C.dia]}</b> desde las ${esc(C.h)}.</div>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">${G.map(g=>{const x=S[g],p=rsPeor(x),c=x?RS_N[p][2]:'#999';return`<button class="btn sm" data-g="${g}" style="border:2px solid ${c};color:${x?'#fff':c};background:${x?c:'transparent'};font-weight:900">G${g} ${x?'✔':''}</button>`}).join('')||'<span class="hint">No hay galpones de producción activos.</span>'}</div>
+  <div style="margin-top:8px;font-weight:800">${hechos.length} de ${G.length} galpones inspeccionados</div>
+  ${esta&&falt.length?`<button class="btn ok w" id="rsN" style="min-height:64px;font-size:19px;margin-top:10px">🫁 Inspeccionar${hechos.length?' (siguen '+falt.length+')':''}</button>`:''}
+  ${hechos.length?'<button class="btn w" id="rsR" style="min-height:54px;font-size:17px;margin-top:8px">📊 Reporte de la semana</button>':''}
+  ${isAdmin()?'<button class="btn sm" id="rsP" style="margin-top:8px">📅 Día de la inspección y aviso</button>':''}</div>
+  ${hechos.length?`<div class="card"><table class="tbl" style="width:100%;font-size:15px"><tr><th>Galpón</th>${RS_Z.map(z=>'<th>'+z[1]+'</th>').join('')}<th></th></tr>${hechos.map(g=>{const x=S[g];return`<tr><td><b>G${g}</b><div class="hint">${esc(fmtF(x.f).slice(0,5))}</div></td>${RS_Z.map(z=>'<td>'+rsTag(x.z[z[0]],1)+'</td>').join('')}<td>${esta&&(puedeBorrar()||x.n===cur.nombre)?`<button class="btn sm" data-ed="${x.id}">✏️</button>`:''}</td></tr>`}).join('')}</table></div>`:''}`;
+ $('rsA').onclick=()=>{rsLun=lzMas(rsLun,-7);renderResp()};$('rsS').onclick=()=>{if(!esta){rsLun=lzMas(rsLun,7);renderResp()}};
+ if($('rsN'))$('rsN').onclick=()=>rsForm(falt[0],null);
+ if($('rsR'))$('rsR').onclick=()=>rsReporte(rsLun);
+ $('respBox').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=+b.dataset.g,x=S[g];if(x)rsForm(g,x);else if(esta)rsForm(g,null)});
+ $('respBox').querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{const x=REC.resp[b.dataset.ed];if(x)rsForm(x.g,x)});
+ if($('rsP'))$('rsP').onclick=()=>{const ord=[1,2,3,4,5,6,0];modal('📅 Inspección respiratoria',`<label>Día de la semana</label>${lvChips('rsD',ord.map(x=>[String(x),PHC_DN[x]]),[String(C.dia)])}<label>Hora del aviso</label><input type="time" id="rsH" value="${C.h}"><div class="hint" style="margin-top:8px">Ese día, desde la hora indicada, el celular avisa a los usuarios del módulo hasta que se inspeccionen todos los galpones.</div>`,()=>{const d=lvChipsVal('rsD')[0];if(d==null)return'Elige un día';Object.assign(C,{dia:+d,h:$('rsH').value||'08:00'});saveCfg();try{compRevisar()}catch(e){}renderResp();toast('Guardado')});lvChipsToggle('rsD',false)}}
+function rsForm(g,x){const esta=rsLun===phcLunes(hoy());if(x&&!(esta&&(puedeBorrar()||x.n===cur.nombre))){rsVer(x);return}
+ const G=rsGals(),S=rsSem(phcLunes(hoy()));
+ modal('🫁 Galpón '+g+' · respiratorio',`${x?'':`<label>Galpón</label><select id="rsG">${G.map(z=>`<option value="${z}" ${z===g?'selected':''}>G${z}${S[z]?' ✔':''}</option>`).join('')}</select>`}
+  <div class="hint" style="margin:6px 0">Recorre el galpón e indica cómo están las aves en cada zona.</div>
+  ${RS_Z.map(z=>`<div style="margin-top:10px"><b style="font-size:17px">${z[1]}</b>${lvChips('rsZ'+z[0],RS_N.map(n=>[n[0],n[1]]),[x&&x.z?x.z[z[0]]:''])}</div>`).join('')}
+  <label style="margin-top:10px">Observación</label><input id="rsO" value="${esc(x?x.obs||'':'')}" placeholder="Opcional (ej.: estornudos en jaulas de arriba)">`,()=>{
+  const gg=x?x.g:+$('rsG').value,z={};for(const q of RS_Z){const v=lvChipsVal('rsZ'+q[0])[0];if(!v)return'Indica el estado en '+q[1];z[q[0]]=v}
+  const S2=rsSem(phcLunes(hoy()));if(!x&&S2[gg])return'El G'+gg+' ya se inspeccionó esta semana; tócalo en la lista para corregirlo.';
+  const f=x?x.f:hoy(),r=Object.assign(x||{id:recId(),gr:'prod',f,h:new Date().toTimeString().slice(0,5),g:gg,sem:phcLunes(f)},{z,obs:$('rsO').value.trim()});
+  rsGuardar(r);renderResp();const fl=rsGals().filter(q=>!rsSem(phcLunes(hoy()))[q]);
+  if(!x&&fl.length){toast('G'+gg+' guardado');setTimeout(()=>rsForm(fl[0],null),250)}
+  else if(!x){toast('Inspección completa');setTimeout(()=>rsReporte(phcLunes(hoy())),250)}else toast('Guardado')});
+ RS_Z.forEach(z=>lvChipsToggle('rsZ'+z[0],false))}
+function rsVer(x){modal('🫁 G'+x.g+' · '+fmtF(x.f),RS_Z.map(z=>`<div style="margin:6px 0"><b>${z[1]}:</b> ${rsTag(x.z[z[0]])}</div>`).join('')+(x.obs?`<div class="hint">${esc(x.obs)}</div>`:'')+`<div class="hint">Registró: ${esc(x.n||'')} ${esc(x.h||'')}</div>`,()=>{})}
+/* reporte de la semana: estado por galpón, resumen y comparación con la semana anterior */
+function rsDatos(lun){const S=rsSem(lun),P=rsSem(lzMas(lun,-7)),G=rsGals();
+ const fil=G.map(g=>{const x=S[g],p=rsPeor(x),a=rsPeor(P[g]);return{g,x,p,a,ev:!x||a<0?'':p<a?'Mejoró':p>a?'Empeoró':'Igual'}});
+ const cnt=RS_N.map((n,i)=>fil.filter(r=>r.x&&r.p===i).length);return{fil,cnt,falt:fil.filter(r=>!r.x).map(r=>r.g)}}
+function rsTexto(lun){const D=rsDatos(lun),dom=lzMas(lun,6);let t='🫁 *Respiratorio · Granja de producción*\nSemana '+fmtF(lun)+' al '+fmtF(dom)+'\n\n';
+ t+=RS_N.map((n,i)=>n[1]+': '+D.cnt[i]).join(' · ')+'\n';
+ [3,2,1].forEach(i=>{const L=D.fil.filter(r=>r.x&&r.p===i);if(L.length)t+='\n*'+RS_N[i][1]+'*\n'+L.map(r=>'G'+r.g+': '+RS_Z.map(z=>z[1]+' '+rsN(r.x.z[z[0]]).at(1).toLowerCase()).join(', ')+(r.ev&&r.ev!=='Igual'?' ('+r.ev.toLowerCase()+')':'')+(r.x.obs?' – '+r.x.obs:'')).join('\n')+'\n'});
+ if(D.falt.length)t+='\nSin inspeccionar: '+D.falt.map(g=>'G'+g).join(', ');return t.trim()}
+function rsReporte(lun){const D=rsDatos(lun),dom=lzMas(lun,6),ev=e=>e==='Mejoró'?'<span style="color:var(--ok);font-weight:800">▼ mejoró</span>':e==='Empeoró'?'<span style="color:var(--no);font-weight:800">▲ empeoró</span>':e==='Igual'?'<span class="hint">= igual</span>':'';
+ modal('📊 Reporte respiratorio',`<div class="hint">Semana ${fmtF(lun)} al ${fmtF(dom)}</div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${RS_N.map((n,i)=>`<div style="flex:1;min-width:70px;text-align:center;border-radius:10px;padding:6px;background:${n[2]};color:#fff"><div style="font-size:24px;font-weight:900">${D.cnt[i]}</div><div style="font-size:13px;font-weight:800">${n[1]}</div></div>`).join('')}</div>
+  <div class="hint" style="margin-bottom:4px">Sin = sin problema · Mod. = moderado</div><table class="tbl" style="width:100%;font-size:14px"><tr><th>G</th>${RS_Z.map(z=>'<th>'+z[1]+'</th>').join('')}<th>Estado</th></tr>${D.fil.slice().sort((a,b)=>b.p-a.p||a.g-b.g).map(r=>`<tr><td><b>G${r.g}</b></td>${r.x?RS_Z.map(z=>'<td>'+rsTag(r.x.z[z[0]],1)+'</td>').join('')+'<td>'+rsTag(RS_N[r.p][0],1)+'<div>'+ev(r.ev)+'</div></td>':'<td colspan="4" class="hint">sin inspeccionar</td>'}</tr>`).join('')}</table>
+  ${D.fil.some(r=>r.x&&r.x.obs)?'<div style="margin-top:8px"><b>Observaciones</b>'+D.fil.filter(r=>r.x&&r.x.obs).map(r=>`<div class="hint">G${r.g}: ${esc(r.x.obs)}</div>`).join('')+'</div>':''}
+  <div class="row" style="margin-top:10px"><button class="btn sm" id="rsW">📤 Compartir</button><button class="btn sm noExp" id="rsX">⬇ Excel</button></div>`,()=>{});
+ $('rsW').onclick=async()=>{const t=rsTexto(lun);try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(t);toast('Reporte copiado')}catch(e){location.href='https://wa.me/?text='+encodeURIComponent(t)}};
+ $('rsX').onclick=()=>{const r=[{c:['Reporte respiratorio · Granja de producción · semana '+fmtF(lun)+' al '+fmtF(dom)],s:1},{c:['Galpón',...RS_Z.map(z=>z[1]),'Estado del galpón','Semana anterior','Evolución','Fecha','Responsable','Observaciones'],s:1}];
+  D.fil.forEach(x=>r.push({c:x.x?['G'+x.g,...RS_Z.map(z=>rsN(x.x.z[z[0]]).at(1)),RS_N[x.p][1],x.a>=0?RS_N[x.a][1]:'',x.ev,fmtF(x.x.f),x.x.n||'',x.x.obs||'']:['G'+x.g,'','','','Sin inspeccionar','','','','','']}));
+  r.push({c:[]});RS_N.forEach((n,i)=>r.push({c:[n[1],D.cnt[i]]}));
+  descargarXlsx('Respiratorio_'+lun+'.xlsx',[['Respiratorio',sheetXml(r,[9,13,13,13,16,16,11,11,16,30])]])}}
+/* aviso semanal hasta que se inspeccionen todos los galpones */
+function rsTick(){if(!cur||!acceso('resp'))return;const C=rsCfg(),d=new Date(),hy=hoy(),lun=phcLunes(hy);if(d.getDay()!==C.dia||d.toTimeString().slice(0,5)<C.h||d.getHours()>=20)return;
+ const fl=rsGals().filter(g=>!rsSem(lun)[g]);if(fl.length&&!lvAvisado('rs|'+hy+'|'+Math.floor(d.getHours()/2)))appNotificar('🔔 Toca la inspección respiratoria','Faltan '+fl.length+' galpón(es).','resp')}
+setInterval(rsTick,60000);setTimeout(rsTick,15000);
 
 /* ---------- PESAJE (peso individual de cada ave) ---------- */
 let pes=load('pes',[]);function savePes(){store('pes',pes)}
@@ -3807,7 +3874,7 @@ $('hdrSync').onclick=()=>{syncTodo(true);syncDiag()};
 setInterval(()=>{if(cur&&!document.hidden)syncTodo(false)},20000);setInterval(()=>{if(cur&&!FS.db)fsIniciar();else{fsMigrarColas();fsLucesEspejo();if(FS.cola.length)fsSubir()}},5000);setTimeout(()=>{if(cur)syncTodo(true)},3000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cur)setTimeout(()=>syncTodo(false),800)});
 function refrescarVista(){try{if(document.hidden||!$('modal').classList.contains('hidden'))return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;
- const t=TABS.find(t=>$('t-'+t)&&!$('t-'+t).classList.contains('hidden'));if(!t||!['ini','gra','his','rep','lgr','vac','roe','pyv','lim','san','agua','hid','agl','rgo','phc'].includes(t))return;const y=window.scrollY;irA(t);window.scrollTo(0,y)}catch(e){}}
+ const t=TABS.find(t=>$('t-'+t)&&!$('t-'+t).classList.contains('hidden'));if(!t||!['ini','gra','his','rep','lgr','vac','roe','pyv','lim','san','agua','hid','agl','rgo','phc','resp'].includes(t))return;const y=window.scrollY;irA(t);window.scrollTo(0,y)}catch(e){}}
 function syncDiag(){const nC=cola.length,nL=colaL.length,nT=colaT.length,er=[syncErr,lzErr,tbErr].filter(Boolean),nom={rec:'Registro',san:'Sanidad',agua:'Agua',compartida:'Usuarios y configuración',calsan:'Alarma de sanidad',calal:'Alarma',prod:'Parte diario',lev:'Levante',up:'Mortalidad',pes:'Pesaje',luz:'Luces',asis:'Asistencia',insp:'Inspección',usrpass:'Contraseña'};
  const lx=colaX.map((o,i)=>`<div style="border-bottom:1px solid var(--line);padding:6px 0"><b>${esc(nom[o.op]||o.op)}${o.hoja?' · '+esc(o.hoja):''}</b><div class="hint" style="color:var(--no)">${esc(o._e||'')}</div><div class="hint">${o._t?esc(new Date(o._t).toLocaleString('es-PE')):''}</div></div>`).join('');
  modal('☁️ Sincronización',`<div style="font-size:16px;line-height:1.5">${navigator.onLine===false?'⚪ Sin internet en este celular.<br>':''}Por subir: <b>${nC+nL+nT}</b>${nC+nL+nT?` (registros ${nC}, módulos ${nL}, fotos/trabajos ${nT})`:' ✔'}<br>Última sincronización correcta: <b>${esc(auto.ok||'—')}</b>${nC?'<br><span class="hint">En la cola: '+esc(Object.entries(cola.reduce((m,o)=>(m[nom[o.op]||o.op]=(m[nom[o.op]||o.op]||0)+1,m),{})).map(([k,v])=>k+' '+v).join(' · '))+'</span>':''}<br><span class="hint">Firebase por enviar: ${typeof FS==='object'&&FS?FS.cola.length:0}${auto.fsy?' · Copia a la hoja: '+esc(String(auto.fsy).replace('T',' ').slice(0,16)):''}${auto.fsyErr?' · ⚠ '+esc(auto.fsyErr.slice(0,80)):''}</span><br><span class="hint">Hoja: …${esc(limpiarUrl(cfg.gsUrl||'').replace(/\/exec$/,'').slice(-8))} · Firebase: ${typeof FS==='object'&&FS&&FS.ok?'⚡ conectado':esc((typeof FS==='object'&&FS&&FS.err)||'sin conectar')}</span></div>
@@ -4962,7 +5029,7 @@ $('agAct').onclick=()=>agBajar(true);
 
 /* ---------- USUARIOS Y CONFIGURACIÓN COMPARTIDA ENTRE TODOS LOS CELULARES (vía la hoja de Drive) ---------- */
 // lo que el administrador configura y todos los celulares deben tener igual
-const COMP=['fcm','sanProd','sanArea','sanTC','sanTqG','sanTqP','usuarios','roles','pgal','lgal','causas','causasVer','galpones','kgSaco','aves','maxAvesP','maxAvesL','hxj','jxz','jxzL','hidU','aliGr','aliBalde','aliG','sisGalp','sisCod','vacTpl','hidCfg','aglCfg','regCfg','phcCfg','plMet','saVias','sisExp','persCats'];
+const COMP=['fcm','sanProd','sanArea','sanTC','sanTqG','sanTqP','usuarios','roles','pgal','lgal','causas','causasVer','galpones','kgSaco','aves','maxAvesP','maxAvesL','hxj','jxz','jxzL','hidU','aliGr','aliBalde','aliG','sisGalp','sisCod','vacTpl','hidCfg','aglCfg','regCfg','phcCfg','plMet','saVias','sisExp','persCats','respCfg'];
 function compDatos(){const o={};COMP.forEach(k=>{if(cfg[k]!==undefined)o[k]=cfg[k]});return o}
 function compFirma(){try{return JSON.stringify(compDatos())}catch(e){return''}}
 let compT=null;
