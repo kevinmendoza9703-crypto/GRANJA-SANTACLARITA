@@ -826,7 +826,7 @@ header .sub{font-size:12px;line-height:1.2}
   <h2>☁️ Google Drive (hoja de cálculo)</h2>
   <div class="hint" style="margin:0 0 10px">Cada registro se guarda también en tu hoja de Google Sheets. Si no hay internet, se guarda en el celular y se sube solo cuando vuelve la señal.</div>
   <label>URL de la aplicación web (termina en /exec)</label><input id="gsUrl" placeholder="https://script.google.com/macros/s/.../exec" autocapitalize="none">
-  <label style="margin-top:10px">Clave (la misma del código de la hoja)</label><input id="gsKey" autocapitalize="none">
+  <div class="hint" style="margin-top:8px">🔐 Cada celular entra con el permiso del usuario que inició sesión; ya no se usa una clave común.</div><input id="gsKey" type="hidden">
   <div id="gsEstado" class="hint" style="font-weight:700"></div>
   <div class="row" style="margin-top:10px"><button class="btn sm" id="gsProbar">Guardar y probar</button><button class="btn sm" id="gsSubir">Subir todo</button></div>
   <button class="btn sm w" id="gsBajar" style="margin-top:8px">⬇ Traer registros de todos los celulares</button>
@@ -895,9 +895,9 @@ header .sub{font-size:12px;line-height:1.2}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Aplicativo Granja v12.8 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Aplicativo Granja v13.0 · Kevin Mendoza Astocaza</div>
 </section>
-<div id="verPie" style="text-align:center;font-size:13px;color:#8a8079;padding:14px 0 6px">Aplicativo Granja v12.8</div>
+<div id="verPie" style="text-align:center;font-size:13px;color:#8a8079;padding:14px 0 6px">Aplicativo Granja v13.0</div>
 
 </main>
 <div id="zEd" class="hidden" role="dialog" aria-modal="true">
@@ -1004,7 +1004,7 @@ header .sub{font-size:12px;line-height:1.2}
 </div>
 <div id="fotoV" class="hidden"><div class="fvb"><button class="btn sm" id="fvCerrar">✖ Cerrar</button><button class="btn sm" id="fvMenos">－</button><button class="btn sm" id="fvMas">＋</button><button class="btn sm" id="fvGirar">⟳ Girar</button><button class="btn sm danger" id="fvBorrar">Borrar</button></div><div class="fvs" id="fvS"><img id="fvImg" alt="Foto del parte"></div></div>
 <div id="login" class="overlay hidden"><div class="lbox">
- <div class="logo"><div><img src="icon-192.png" alt="" style="width:96px;height:96px;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.3)"></div><b>Aplicativo Granja</b><div style="font-size:13px;font-weight:600;opacity:.75;margin-top:2px">Kevin Mendoza</div><div style="font-size:12px;opacity:.6;margin-top:2px">Aplicativo Granja v12.8</div></div>
+ <div class="logo"><div><img src="icon-192.png" alt="" style="width:96px;height:96px;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.3)"></div><b>Aplicativo Granja</b><div style="font-size:13px;font-weight:600;opacity:.75;margin-top:2px">Kevin Mendoza</div><div style="font-size:12px;opacity:.6;margin-top:2px">Aplicativo Granja v13.0</div></div>
  <div class="card" id="lgNormal">
   <h2>Iniciar sesión</h2>
   <label>Usuario</label><input id="lgU" autocomplete="username" autocapitalize="none">
@@ -1065,8 +1065,8 @@ const GRUPO_LOTE={19:'L26-2',23:'L26-2',25:'L26-2',17:'L26-1',18:'L26-1',20:'L26
 const DEF_PGAL=[[19,'2158',28,'P1',96],[23,'2156',28,'P1',96],[25,'2219',28,'P1',96],[17,'2109',35,'P1+SAL',95],[18,'2112',35,'P1+SAL',95],[20,'2140',35,'P1',95],[28,'',60,'P2',89],[29,'2340',60,'P2',89],[30,'2347',60,'P2',89],[31,'2137',60,'P2',89],[13,'2091',69,'P2',86],[14,'2151',69,'P2',86],[21,'2318',69,'P2',86],[24,'2314',69,'P2',86],[12,'3352',77,'P3',81],[16,'2208',77,'P3',81],[22,'2024',77,'P3',81],[26,'2179',77,'P3',81],[15,'2214',85,'DV',77],[32,'',85,'DV',77],[33,'2326',85,'DV',77],[34,'2059',85,'DV',77]].map(([g,cod,edad,dieta,tabla])=>({g,lote:GRUPO_LOTE[g]||'',cod,edad,ref:'2026-11-22',dieta,tabla}));
 let cfg=load('cfg',null)||{galpones:'11-34',causas:DEF_CAUSAS.map(c=>({...c})),aves:{},tts:true,auto:true,usuarios:[]};
 // conexión de la granja ya incluida: al instalar en un celular nuevo queda conectado a la hoja (luego pide iniciar sesión)
-const GS_DEF={u:'https://script.google.com/macros/s/AKfycbzB8Nh311nwLfXALsfZphiRmeFxMs86mZ5flPU16F2e_8KE5s2juDnlzIU1bfSPxzd5/exec',k:'kevin2026'};
-if(!cfg.gsUrl){cfg.gsUrl=GS_DEF.u;cfg.gsKey=GS_DEF.k;store('cfg',cfg)}
+const GS_DEF={u:'https://script.google.com/macros/s/AKfycbzB8Nh311nwLfXALsfZphiRmeFxMs86mZ5flPU16F2e_8KE5s2juDnlzIU1bfSPxzd5/exec'};
+if(!cfg.gsUrl){cfg.gsUrl=GS_DEF.u;cfg.gsKey='';store('cfg',cfg)}
 if(!Array.isArray(cfg.usuarios))cfg.usuarios=[];
 if(!cfg.causasVer||cfg.causasVer<4){cfg.causas=DEF_CAUSAS.map(c=>({...c}));cfg.causasVer=4}
 if(cfg.causasVer===2){cfg.causas.forEach(c=>{if(c.c==='CG'&&/por confirmar/i.test(c.n)){c.n='Gato';c.s='gato, gatos, comida por gato, cg, c g, ce ge, cege'}if(c.c==='OTR')c.s=String(c.s).replace(/,\s*sin causa/,'')});if(!cfg.causas.some(c=>c.c==='NI'))cfg.causas.push({c:'NI',n:'No indica',s:'no indica, no indica mortalidad, sin causa, no se sabe'});cfg.causasVer=3}
@@ -3257,7 +3257,7 @@ async function fsSubir(){if(!FS.db||!FS.cola.length||FS.pend)return;const L=FS.c
  try{const b=FS.db.batch(),ts=firebase.firestore.FieldValue.serverTimestamp();
   L.forEach(x=>b.set(FS.db.collection(x.c).doc(fsId(x.k)),{k:x.k,j:x.j,del:!!x.del,dev:FS.dev,u:cur?cur.nombre:'',t:ts}));
   await b.commit();const S=new Set(L);FS.cola=FS.cola.filter(x=>!S.has(x));store('fsCola',FS.cola);FS.err=''}
- catch(e){FS.err=e.code||e.message||'error';setTimeout(fsSubir,15000)}finally{FS.pend=0;pintaSync()}if(FS.cola.length)fsSubir()}
+ catch(e){FS.err=e.code||e.message||'error';if(e.code==='permission-denied')fsSinPermiso();setTimeout(fsSubir,15000)}finally{FS.pend=0;pintaSync()}if(FS.cola.length)fsSubir()}
 /* aplica lo que llega de otro celular, con la misma lógica que la descarga de la hoja */
 function fsAplicar(c,x){let d=null;try{d=x.j?JSON.parse(x.j):null}catch(e){return 0}const k=x.k;if(!k)return 0;if((c==='prod'||c==='lev')&&d&&d.clave&&d.datos)d=d.datos;
  if(c==='reg'){const i=regs.findIndex(r=>r.id===k);if(x.del||!d){if(i<0)return 0;regs.splice(i,1);borrMarca('reg|'+k);return 1}
@@ -3339,7 +3339,7 @@ function lzMarcoAjustar(){const f=$('lzFrame');if(!f||$('t-luz').classList.conta
  de.style.setProperty('--vt',Math.max(0,top-r.top)+'px');de.style.setProperty('--vh',Math.max(200,bot-top)+'px')}
 setInterval(lzMarcoAjustar,400);window.addEventListener('scroll',lzMarcoAjustar,{passive:true});
 function lzAbrirMarco(){try{lzDesdeV7();lzCalendario()}catch(e){}const f=$('lzFrame');
- const u='luces/index.html?granja=1&embed=1&v=12.8&n='+encodeURIComponent(cur?cur.nombre:'');if(!f.src||f.dataset.u!==(cur?cur.u:'')){f.dataset.u=cur?cur.u:'';f.src=u}
+ const u='luces/index.html?granja=1&embed=1&v=13.0&n='+encodeURIComponent(cur?cur.nombre:'');if(!f.src||f.dataset.u!==(cur?cur.u:'')){f.dataset.u=cur?cur.u:'';f.src=u}
  window.scrollTo(0,0);setTimeout(lzMarcoAjustar,50);setTimeout(lzMarcoAjustar,600);fsLucesEspejo()}
 window.addEventListener('resize',lzMarcoAjustar);
 let FS_REF=null;function fsRefrescar(){clearTimeout(FS_REF);FS_REF=setTimeout(()=>{try{refrescarVista()}catch(e){}fsPintarTab();try{if(typeof renderReg==='function'&&!$('t-reg').classList.contains('hidden'))renderReg()}catch(e){}},400)}
@@ -3350,10 +3350,30 @@ function fsEscuchar(){FS.subs.forEach(u=>{try{u()}catch(e){}});FS.subs=[];
    try{sn.docChanges().forEach(ch=>{if(ch.type==='removed')return;const x=ch.doc.data();const tm=x.t&&x.t.toMillis?x.t.toMillis():0;if(tm>mx)mx=tm;if(x.dev===FS.dev)return;if(c==='luces'){try{LZ.push(JSON.parse(x.j))}catch(e){}return}n+=c==='otros'?fsAplicarO(x):fsAplicar(c,x)});if(LZ.length&&fsAplicarLuces(LZ)){FS.ultRx=new Date().toTimeString().slice(0,5)}}finally{FS.apl=false}
    if(mx>ult)store(kL,mx);FS.ok=true;FS.err='';
    if(n){if(c==='reg')saveRegs();else if(c==='prod')saveProd();else if(c==='lev')saveLev();else if(c==='pes')savePes();store('borr',BORR);FS.ultRx=new Date().toTimeString().slice(0,5);fsRefrescar()}pintaSync()},
-   e=>{FS.ok=false;FS.err=e.code||e.message;pintaSync();clearTimeout(FS.t);FS.t=setTimeout(fsEscuchar,20000)}))})}
+   e=>{FS.ok=false;FS.err=e.code||e.message;pintaSync();if(e.code==='permission-denied'){fsSinPermiso();if(!FS.db)return}clearTimeout(FS.t);FS.t=setTimeout(fsEscuchar,20000)}))})}
+/* ---------- ACCESO: permiso personal por usuario (Apps Script 8.0) ----------
+   Con usuario y contraseña la hoja entrega un permiso de 30 días para la hoja (cfg.gsKey) y otro para Firebase. Se renueva solo. */
+const APP_V='13.0';let SES_P=null,SES_FB=null,SES_NO=null;
+function sesOk(){return !!cur&&/^s1\./.test(cfg.gsKey||'')&&load('sesU','')===cur.u&&+load('sesHasta',0)>Date.now()}
+async function sesPedir(u,h){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),60000);let j;
+ try{const r=await fetch(limpiarUrl(cfg.gsUrl),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'entrar',u,h,v:APP_V}),redirect:'follow',credentials:'omit',cache:'no-store',signal:ac.signal});j=JSON.parse(await r.text())}
+ catch(e){throw new Error('Sin respuesta de la hoja; se reintentará')}finally{clearTimeout(tm)}
+ if(!j.ok||!j.key){const e=new Error(j.error||'No se pudo verificar el usuario');e.cod=j.cod||'';throw e}
+ cfg.gsKey=j.key;store('cfg',cfg);store('sesU',u);store('sesHasta',j.hasta);SES_FB={t:j.fb,at:Date.now(),u};SES_NO=null;return j}
+function sesRenovar(){if(SES_P)return SES_P;if(!cur)return Promise.reject(new Error('Inicia sesión'));const u=cur.u,h=cur.h;
+ if(SES_NO&&SES_NO.k===u+h&&Date.now()-SES_NO.at<SES_NO.ms)return Promise.reject(SES_NO.e);
+ SES_P=sesPedir(u,h).catch(e=>{const ms=e.cod?300000:20000;if(e.cod==='cred')e=new Error('Tu contraseña cambió: toca Salir y vuelve a ingresar');SES_NO={k:u+h,at:Date.now(),e,ms};throw e}).finally(()=>{SES_P=null});return SES_P}
+async function sesAsegurar(){if(!cur)throw new Error('Inicia sesión');if(!sesOk())await sesRenovar()}
+/* Firebase con el permiso personal; si ya tiene uno vigente no pide nada */
+async function sesFirebase(){const A=firebase.auth();await new Promise(r=>{let q=null,f=0;q=A.onAuthStateChanged(()=>{f=1;if(q)q();r()});if(f&&q)q()});
+ const U=A.currentUser;if(U&&U.uid==='u_'+cur.u&&!FS.forzar){const c=(await U.getIdTokenResult()).claims||{};if(c.granja===true&&+c.hasta-Date.now()>10*864e5)return}
+ if(FS.forzar||!SES_FB||SES_FB.u!==cur.u||Date.now()-SES_FB.at>50*60000)await sesRenovar();
+ await A.signInWithCustomToken(SES_FB.t);FS.forzar=false}
+/* permiso vencido o rechazado: se pide otro (como máximo cada 5 minutos) */
+function fsSinPermiso(){if(Date.now()-(FS.renov||0)<300000)return;FS.renov=Date.now();FS.subs.forEach(u=>{try{u()}catch(e){}});FS.subs=[];clearTimeout(FS.t);FS.db=null;FS.ok=false;FS.forzar=true;setTimeout(fsIniciar,1000)}
 async function fsIniciar(){if(FS.db||FS.cargando||!cur)return;FS.cargando=true;
  try{await fbCargar(['auth','firestore']);if(!firebase.apps.length)firebase.initializeApp(FB_CFG);
-  if(!firebase.auth().currentUser)await firebase.auth().signInAnonymously();
+  await sesFirebase();if(!cur)throw new Error('sin sesión');
   FS.db=firebase.firestore();fsMigrarColas();fsEscuchar();fsSubir()}
  catch(e){FS.err=e.code||e.message||'sin conexión';FS.db=null;setTimeout(fsIniciar,30000)}finally{FS.cargando=false;pintaSync()}}
 window.addEventListener('online',()=>{fsIniciar();fsSubir()});
@@ -3779,7 +3799,7 @@ $('lXlsx').onclick=()=>{const f=$('lFecha').value||hoy();const gs=lGalpones().fi
 /* ---------- ajustes ---------- */
 function renderAju(){
  renderUsers();
- try{pushPinta()}catch(e){}if(document.activeElement!==$('gsUrl'))$('gsUrl').value=cfg.gsUrl||'';if(document.activeElement!==$('gsKey'))$('gsKey').value=cfg.gsKey||'';updSync();
+ try{pushPinta()}catch(e){}if(document.activeElement!==$('gsUrl'))$('gsUrl').value=cfg.gsUrl||'';if(document.activeElement!==$('gsKey'))$('gsKey').value='';updSync();
  $('cGal').value=cfg.galpones;$('cTts').checked=!!cfg.tts;$('cAuto').checked=!!cfg.auto;$('cVel').value=String(cfg.vel||0.95);
  $('cAves').innerHTML=galList().map(g=>`<div>G-${g}<input inputmode="numeric" data-g="${g}" value="${cfg.aves[g]||''}" placeholder="aves"></div>`).join('');
  $('cAves').querySelectorAll('input').forEach(i=>i.onchange=()=>{const v=parseInt(i.value)||0;if(v)cfg.aves[i.dataset.g]=v;else delete cfg.aves[i.dataset.g];saveCfg()});
@@ -3811,7 +3831,7 @@ $('cVel').onchange=e=>{cfg.vel=+e.target.value;saveCfg()};
 $('cProbar').onclick=()=>{const t=cfg.tts;cfg.tts=true;hablar('Entendí. Galpón 15. Prolapso: 3. Picaje: 2. Total: 5 muertas. ¿Es correcto?');cfg.tts=t};
 $('bkExp').onclick=()=>{const b=new Blob([JSON.stringify({cfg,regs,prod,lev,pes},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='respaldo_SantaClarita_'+hoy()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1000)};
 $('bkImp').onclick=()=>$('bkFile').click();
-$('bkFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const o=JSON.parse(rd.result);if(o.cfg){['galpones','causas','causasVer','aves','tts','auto','vel','gsUrl','gsKey','pgal','kgSaco','hxj','lgal','hidU','jxz','jxzL','maxAvesP','maxAvesL'].forEach(k=>{if(k in o.cfg)cfg[k]=o.cfg[k]});(o.cfg.usuarios||[]).forEach(x=>{if(x&&x.u&&!findU(x.u))cfg.usuarios.push(x)})}if(Array.isArray(o.regs)){const ids=new Set(regs.map(r=>r.id));o.regs.forEach(r=>{if(!ids.has(r.id))regs.push(r)})}if(o.prod&&typeof o.prod==='object'){Object.entries(o.prod).forEach(([f,d])=>{if(!d||!d.g)return;prod[f]=prod[f]||{g:{}};if(d.band&&(!prod[f].band||(d.band.upd||'')>=(prod[f].band.upd||'')))prod[f].band=d.band;Object.entries(d.g).forEach(([g,r])=>{const l=prod[f].g[g];if(!l||(r.upd||'')>=(l.upd||''))prod[f].g[g]=r})});saveProd()}
+$('bkFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const o=JSON.parse(rd.result);if(o.cfg){['galpones','causas','causasVer','aves','tts','auto','vel','gsUrl','pgal','kgSaco','hxj','lgal','hidU','jxz','jxzL','maxAvesP','maxAvesL'].forEach(k=>{if(k in o.cfg)cfg[k]=o.cfg[k]});(o.cfg.usuarios||[]).forEach(x=>{if(x&&x.u&&!findU(x.u))cfg.usuarios.push(x)})}if(Array.isArray(o.regs)){const ids=new Set(regs.map(r=>r.id));o.regs.forEach(r=>{if(!ids.has(r.id))regs.push(r)})}if(o.prod&&typeof o.prod==='object'){Object.entries(o.prod).forEach(([f,d])=>{if(!d||!d.g)return;prod[f]=prod[f]||{g:{}};if(d.band&&(!prod[f].band||(d.band.upd||'')>=(prod[f].band.upd||'')))prod[f].band=d.band;Object.entries(d.g).forEach(([g,r])=>{const l=prod[f].g[g];if(!l||(r.upd||'')>=(l.upd||''))prod[f].g[g]=r})});saveProd()}
  if(o.lev&&typeof o.lev==='object'){Object.entries(o.lev).forEach(([f,d])=>{if(!d||!d.g)return;lev[f]=lev[f]||{g:{}};Object.entries(d.g).forEach(([g,r])=>{const l=lev[f].g[g];if(!l||(r.upd||'')>=(l.upd||''))lev[f].g[g]=r})});saveLev()}
  if(Array.isArray(o.pes)){o.pes.forEach(p=>{const i=pes.findIndex(x=>x.id===p.id);if(i<0)pes.push(p);else if((p.upd||'')>=(pes[i].upd||''))pes[i]=p});savePes()}
  saveCfg();saveRegs();renderAju();toast('Respaldo importado')}catch(err){toast('Archivo no válido')}};rd.readAsText(f);e.target.value=''};
@@ -3831,10 +3851,11 @@ function encolar(op){if(FS&&FS_SOLO.includes(op.op)){fsEspejo(op);return}if(op.o
 /* Un celular envía sus escrituras de una en una (no compiten entre sí por la hoja); las fotos van aparte. */
 let GS_COLA=Promise.resolve();
 function gsPost(body,modo){if(!body||!body.ops||(body.ops.length&&body.ops.every(o=>o.op==='trabmed')))return gsPost0(body,modo);const p=GS_COLA.then(()=>gsPost0(body,modo));GS_COLA=p.catch(()=>{});return p}
-async function gsPost0(body,modo){const txt=JSON.stringify(Object.assign({key:cfg.gsKey||''},body));let r,e1;const U=limpiarUrl(cfg.gsUrl);
+async function gsPost0(body,modo,otra){await sesAsegurar();const txt=JSON.stringify(Object.assign({key:cfg.gsKey||''},body));let r,e1;const U=limpiarUrl(cfg.gsUrl);
  if(modo!=='get'){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),90000);try{r=await fetch(U,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:txt,redirect:'follow',credentials:'omit',cache:'no-store',signal:ac.signal})}catch(e){if(e.name==='AbortError')throw new Error('La hoja tardó demasiado en responder; se reintentará');e1=e}finally{clearTimeout(tm)}}
  if(!r){if(modo==='post')throw e1||new Error('Failed to fetch');if(txt.length>6000)throw new Error('Failed to fetch (envío por POST)');try{r=await fetch(U+'?d='+encodeURIComponent(txt),{redirect:'follow',credentials:'omit',cache:'no-store'})}catch(e2){throw new Error('Failed to fetch (POST y GET)')}}
  const t=await r.text();let j;try{j=JSON.parse(t)}catch(e){throw new Error(/<title>([^<]*)/i.test(t)?'Google respondió: '+t.match(/<title>([^<]*)/i)[1]:'Respuesta no válida del servidor')}
+ if(!j.ok&&j.error==='Clave incorrecta'&&!otra){store('sesHasta',0);return gsPost0(body,modo,1)}
  if(!j.ok){const er=new Error(j.error||'Error del servidor');er.srv=j.n!==undefined;throw er}return j}
 /* luces (pantalla v7): lo pendiente de esa pantalla lo sube la sincronización general del aplicativo */
 async function lucesV7Subir(){if(!cfg.gsUrl||navigator.onLine===false)return;let Q;try{Q=JSON.parse(localStorage.getItem('lg_queue')||'null')}catch(e){}if(!Q)return;
@@ -3868,7 +3889,7 @@ window.addEventListener('online',sincronizar);setInterval(sincronizar,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sincronizar()});
 const VERSION_HOJA='5.0';
 $('gsDiag').onclick=async()=>{const R=$('gsDiagRes');const linea=(ok,t,ayuda)=>`<div class="ftot ${ok?'':'bad'}"><span>${ok?'✅':'❌'} ${t}</span></div>${!ok&&ayuda?`<div class="hint" style="font-size:15px;margin:4px 0 8px">${ayuda}</div>`:''}`;
- cfg.gsUrl=limpiarUrl($('gsUrl').value);$('gsUrl').value=cfg.gsUrl;cfg.gsKey=$('gsKey').value.trim();saveCfg();
+ cfg.gsUrl=limpiarUrl($('gsUrl').value);$('gsUrl').value=cfg.gsUrl;saveCfg();
  if(!cfg.gsUrl){R.innerHTML=linea(false,'Falta la URL de la hoja','Pega la URL que termina en /exec (Apps Script → Implementar).');return}
  R.innerHTML='<div class="hint">Probando… puede tardar unos segundos.</div>';let h='';
  try{const j=await gsPost({action:'ping'});h+=linea(true,'Conexión con la hoja “'+esc(j.hoja)+'”');
@@ -3881,9 +3902,9 @@ $('gsDiag').onclick=async()=>{const R=$('gsDiagRes');const linea=(ok,t,ayuda)=>`
  }catch(e){h+=linea(false,'No se pudo conectar: '+esc(e.message),e.message==='Clave incorrecta'?'La clave escrita aquí no es igual a la de la línea <b>const CLAVE</b> del código.':'Revisa que la URL termine en <b>/exec</b>, que la implementación tenga acceso para <b>Cualquier usuario</b> y que haya internet.')}
  R.innerHTML=h};
 function limpiarUrl(u){u=String(u||'').trim().replace(/\s+/g,'');u=u.replace(/(\/macros\/s)\/+/,'$1/').replace(/([^:])\/{2,}/g,'$1/');const m=u.match(/^(https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec)/);return m?m[1]:u}
-$('gsUrl').addEventListener('change',()=>{const v=limpiarUrl($('gsUrl').value);$('gsUrl').value=v;cfg.gsUrl=v;saveCfg()});$('gsKey').addEventListener('change',()=>{cfg.gsKey=$('gsKey').value.trim();saveCfg()});
+$('gsUrl').addEventListener('change',()=>{const v=limpiarUrl($('gsUrl').value);$('gsUrl').value=v;cfg.gsUrl=v;saveCfg()});$('gsKey').addEventListener('change',()=>{saveCfg()});
 if(cfg.gsUrl&&limpiarUrl(cfg.gsUrl)!==cfg.gsUrl){cfg.gsUrl=limpiarUrl(cfg.gsUrl);store('cfg',cfg)}
-$('gsProbar').onclick=async()=>{const lu=limpiarUrl($('gsUrl').value);$('gsUrl').value=lu;cfg.gsUrl=lu;cfg.gsKey=$('gsKey').value.trim();saveCfg();
+$('gsProbar').onclick=async()=>{const lu=limpiarUrl($('gsUrl').value);$('gsUrl').value=lu;cfg.gsUrl=lu;saveCfg();
  if(!cfg.gsUrl){updSync();$('gsEstado').textContent='Conexión con Drive desactivada';return}
  $('gsEstado').textContent='Probando…';
  syncErr='';let j=null,vp='',vg='';
@@ -5142,10 +5163,10 @@ setInterval(()=>{if(!document.hidden)compBajar(false)},180000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)compBajar(false)});
 
 /* --- enlace para conectar otro celular a la misma hoja --- */
-function compEnlace(){const d=btoa(unescape(encodeURIComponent(JSON.stringify({u:cfg.gsUrl,k:cfg.gsKey||''}))));return location.origin+location.pathname+'#conectar='+encodeURIComponent(d)}
+function compEnlace(){const d=btoa(unescape(encodeURIComponent(JSON.stringify({u:cfg.gsUrl}))));return location.origin+location.pathname+'#conectar='+encodeURIComponent(d)}
 async function compConectarDesdeEnlace(){const m=location.hash.match(/#conectar=([^&]+)/);if(!m)return false;history.replaceState(null,'',location.pathname+location.search);
- try{const o=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));if(!o.u)return false;cfg.gsUrl=o.u;cfg.gsKey=o.k||'';store('cfg',cfg);store('ses','');cur=null;
-  toast('Conectando a la hoja de la granja…');const ok=await compBajar(false);toast(ok?'✔ Conectado: ya puedes ingresar con tu usuario':'Conectado; no se pudo traer los usuarios todavía');showLogin();return true}catch(e){toast('El enlace no es válido');return false}}
+ try{const o=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));if(!o.u)return false;cfg.gsUrl=o.u;cfg.gsKey='';store('cfg',cfg);store('ses','');cur=null;
+  toast('✔ Conectado: ingresa con tu usuario');showLogin();return true}catch(e){toast('El enlace no es válido');return false}}
 
 /* ---------- tipos de usuario ---------- */
 // Solo "Administrador" tiene acceso total; los demás tipos usan los módulos que se les marquen.
@@ -5236,12 +5257,11 @@ function puede(r){return isAdmin()||(!!cur&&r.usuario===cur.u&&r.fecha===hoy())}
 function findU(u){u=String(u||'').trim().toLowerCase();return cfg.usuarios.find(x=>x.u===u)}
 async function hashPw(u,p){const s='mg|'+String(u).toLowerCase()+'|'+p;try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=5381,h2=52711;for(const c of s){h=((h<<5)+h+c.charCodeAt(0))>>>0;h2=((h2<<5)+h2^c.charCodeAt(0))>>>0}return'f'+h.toString(16)+h2.toString(16)}}
 function adminsActivos(){return cfg.usuarios.filter(x=>x.rol==='admin'&&x.activo)}
-function showLogin(){const setup=!cfg.usuarios.length;$('login').classList.remove('hidden');$('lgSetup').classList.toggle('hidden',!setup);$('lgNormal').classList.toggle('hidden',setup);$('lgErr').textContent='';$('uBox').classList.add('hidden');if(setup&&cfg.gsUrl){$('cnUrl').value=cfg.gsUrl;$('cnKey').value=cfg.gsKey||''}setTimeout(()=>{try{if(!setup)$('lgU').focus()}catch(e){}},100)}
+function showLogin(){const setup=!cfg.usuarios.length&&!cfg.gsUrl;$('login').classList.remove('hidden');$('lgSetup').classList.toggle('hidden',!setup);$('lgNormal').classList.toggle('hidden',setup);$('lgErr').textContent='';$('uBox').classList.add('hidden');if(setup&&cfg.gsUrl){$('cnUrl').value=cfg.gsUrl;$('cnKey').value=cfg.gsKey||''}setTimeout(()=>{try{if(!setup)$('lgU').focus()}catch(e){}},100)}
 async function iniciarSesion(){if(await compConectarDesdeEnlace())return;
- if(!cfg.usuarios.length&&cfg.gsUrl)await compBajar(false);
  const u=findU(load('ses',''));if(u&&u.activo)entrar(u,true);else showLogin();
- setTimeout(()=>compBajar(false),1500)}
-function entrar(u,silencioso){cur=u;store('ses',u.u);$('login').classList.add('hidden');$('lgP').value='';$('lgU').value='';aplicarPermisos();if(!silencioso)toast('Bienvenido, '+u.nombre);
+ setTimeout(()=>{if(cur)compBajar(false)},1500)}
+function entrar(u,silencioso){cur=u;store('ses',u.u);setTimeout(()=>{try{fsIniciar()}catch(e){}},300);$('login').classList.add('hidden');$('lgP').value='';$('lgU').value='';aplicarPermisos();if(!silencioso)toast('Bienvenido, '+u.nombre);
  if(location.hash==='#prod'){history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>{try{elegirGranja('prod');irA('gra')}catch(e){}},50)}
  setTimeout(()=>{try{if(isAdmin()&&cfg.gsUrl){lzDesdeV7();lzCalendario()}}catch(e){}},4000);
  setTimeout(()=>{try{compRevisar()}catch(e){}},2500);setTimeout(()=>{try{pintaSync()}catch(e){}},800);setTimeout(()=>{try{pushActivar(true)}catch(e){}},4000)}
@@ -5253,11 +5273,14 @@ function aplicarPermisos(){
  const gs=['prod','lev'].filter(granjaOk);if(gs.length===1&&!isAdmin()){granja=gs[0];store('granja',granja);zT=granja==='lev'?'lev':'prod';irA('gra')}else irA('ini');
  setTimeout(()=>{if(cur&&!nec&&necSesPend()&&acceso('mort'))modal('↻ Necropsia sin terminar','<div class="hint" style="font-size:17px">La app se cerró durante la necropsia (llamada, mensaje o batería). Todo lo registrado está guardado. ¿Quieres continuar y agregar lo que falte?</div>',()=>{granja='prod';store('granja','prod');irA('reg');necAbrir(necSesPend())})},700);
 }
-$('lgBtn').onclick=async()=>{let u=findU($('lgU').value);const p=$('lgP').value;
- if((!u||u.h!==await hashPw(u.u,p))&&cfg.gsUrl){$('lgErr').textContent='Buscando usuario en la hoja…';await compBajar(false);u=findU($('lgU').value);$('lgErr').textContent=''}
- if(!u||u.h!==await hashPw(u.u,p)){$('lgErr').textContent='Usuario o contraseña incorrectos';return}
- if(!u.activo){$('lgErr').textContent='Usuario desactivado. Consulta al administrador.';return}
- entrar(u)};
+$('lgBtn').onclick=async()=>{const n=$('lgU').value.trim().toLowerCase(),p=$('lgP').value,E=t=>{$('lgErr').textContent=t};if(!n||!p){E('Escribe tu usuario y tu contraseña');return}
+ if($('lgBtn').disabled)return;$('lgBtn').disabled=true;try{const h=await hashPw(n,p);let u=findU(n);const local=!!(u&&u.activo&&u.h===h);
+  if(cfg.gsUrl&&navigator.onLine!==false){E('Verificando usuario…');
+   try{const j=await sesPedir(n,h);compAplicar(j);u=findU(n);if(!u||u.h!==h)u=(j.d.usuarios||[]).find(x=>x.u===n)}
+   catch(e){if(e.cod==='cred'){E('Usuario o contraseña incorrectos. Si lo acaban de crear o cambiar, espera 2 minutos.');return}if(e.cod||!local){E(e.message);return}}}
+  else if(!local){E('Usuario o contraseña incorrectos, o este celular necesita internet para verificarte la primera vez.');return}
+  if(!u||!u.activo){E('Usuario desactivado. Consulta al administrador.');return}
+  E('');entrar(u)}finally{$('lgBtn').disabled=false}};
 $('lgP').onkeydown=e=>{if(e.key==='Enter')$('lgBtn').click()};
 $('lgU').onkeydown=e=>{if(e.key==='Enter')$('lgP').focus()};
 $('cnBtn').onclick=async()=>{const u=limpiarUrl($('cnUrl').value),k=$('cnKey').value.trim();if(!/^https:\/\/script\.google\.com\/.+\/exec/.test(u)){$('cnErr').textContent='La URL debe terminar en /exec';return}
