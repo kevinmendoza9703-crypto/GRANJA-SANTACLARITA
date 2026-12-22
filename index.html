@@ -895,9 +895,9 @@ header .sub{font-size:12px;line-height:1.2}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Aplicativo Granja v12.7 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Aplicativo Granja v12.8 · Kevin Mendoza Astocaza</div>
 </section>
-<div id="verPie" style="text-align:center;font-size:13px;color:#8a8079;padding:14px 0 6px">Aplicativo Granja v12.7</div>
+<div id="verPie" style="text-align:center;font-size:13px;color:#8a8079;padding:14px 0 6px">Aplicativo Granja v12.8</div>
 
 </main>
 <div id="zEd" class="hidden" role="dialog" aria-modal="true">
@@ -1004,7 +1004,7 @@ header .sub{font-size:12px;line-height:1.2}
 </div>
 <div id="fotoV" class="hidden"><div class="fvb"><button class="btn sm" id="fvCerrar">✖ Cerrar</button><button class="btn sm" id="fvMenos">－</button><button class="btn sm" id="fvMas">＋</button><button class="btn sm" id="fvGirar">⟳ Girar</button><button class="btn sm danger" id="fvBorrar">Borrar</button></div><div class="fvs" id="fvS"><img id="fvImg" alt="Foto del parte"></div></div>
 <div id="login" class="overlay hidden"><div class="lbox">
- <div class="logo"><div><img src="icon-192.png" alt="" style="width:96px;height:96px;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.3)"></div><b>Aplicativo Granja</b><div style="font-size:13px;font-weight:600;opacity:.75;margin-top:2px">Kevin Mendoza</div><div style="font-size:12px;opacity:.6;margin-top:2px">Aplicativo Granja v12.7</div></div>
+ <div class="logo"><div><img src="icon-192.png" alt="" style="width:96px;height:96px;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.3)"></div><b>Aplicativo Granja</b><div style="font-size:13px;font-weight:600;opacity:.75;margin-top:2px">Kevin Mendoza</div><div style="font-size:12px;opacity:.6;margin-top:2px">Aplicativo Granja v12.8</div></div>
  <div class="card" id="lgNormal">
   <h2>Iniciar sesión</h2>
   <label>Usuario</label><input id="lgU" autocomplete="username" autocapitalize="none">
@@ -3339,7 +3339,7 @@ function lzMarcoAjustar(){const f=$('lzFrame');if(!f||$('t-luz').classList.conta
  de.style.setProperty('--vt',Math.max(0,top-r.top)+'px');de.style.setProperty('--vh',Math.max(200,bot-top)+'px')}
 setInterval(lzMarcoAjustar,400);window.addEventListener('scroll',lzMarcoAjustar,{passive:true});
 function lzAbrirMarco(){try{lzDesdeV7();lzCalendario()}catch(e){}const f=$('lzFrame');
- const u='luces/index.html?granja=1&embed=1&v=12.7&n='+encodeURIComponent(cur?cur.nombre:'');if(!f.src||f.dataset.u!==(cur?cur.u:'')){f.dataset.u=cur?cur.u:'';f.src=u}
+ const u='luces/index.html?granja=1&embed=1&v=12.8&n='+encodeURIComponent(cur?cur.nombre:'');if(!f.src||f.dataset.u!==(cur?cur.u:'')){f.dataset.u=cur?cur.u:'';f.src=u}
  window.scrollTo(0,0);setTimeout(lzMarcoAjustar,50);setTimeout(lzMarcoAjustar,600);fsLucesEspejo()}
 window.addEventListener('resize',lzMarcoAjustar);
 let FS_REF=null;function fsRefrescar(){clearTimeout(FS_REF);FS_REF=setTimeout(()=>{try{refrescarVista()}catch(e){}fsPintarTab();try{if(typeof renderReg==='function'&&!$('t-reg').classList.contains('hidden'))renderReg()}catch(e){}},400)}
@@ -3379,25 +3379,30 @@ function renderResp(){if(!rsLun)rsLun=phcLunes(hoy());const dom=lzMas(rsLun,6),G
   ${esta&&falt.length?`<button class="btn ok w" id="rsN" style="min-height:64px;font-size:19px;margin-top:10px">🫁 Inspeccionar${hechos.length?' (siguen '+falt.length+')':''}</button>`:''}
   <div class="row" style="margin-top:8px">${hechos.length?'<button class="btn" id="rsR" style="min-height:54px;font-size:16px">📊 Reporte de la semana</button>':''}<button class="btn" id="rsSg" style="min-height:54px;font-size:16px">📈 Seguimiento semanal</button></div>
   ${isAdmin()?'<button class="btn sm" id="rsP" style="margin-top:8px">📅 Día de la inspección y aviso</button>':''}</div>
-  ${hechos.length?`<div class="card"><table class="tbl" style="width:100%;font-size:15px"><tr><th>Galpón</th>${RS_Z.map(z=>'<th>'+z[1]+'</th>').join('')}<th></th></tr>${hechos.map(g=>{const x=S[g];return`<tr><td><b>G${g}</b><div class="hint">${esc(fmtF(x.f).slice(0,5))}</div></td>${RS_Z.map(z=>'<td>'+rsTag(x.z[z[0]],1)+'</td>').join('')}<td>${esta&&(puedeBorrar()||x.n===cur.nombre)?`<button class="btn sm" data-ed="${x.id}">✏️</button>`:''}</td></tr>`}).join('')}</table></div>`:''}`;
+  ${hechos.length?`<div class="card"><table class="tbl" style="width:100%;font-size:15px"><tr><th>Galpón</th>${RS_Z.map(z=>'<th>'+z[1]+'</th>').join('')}<th></th></tr>${hechos.map(g=>{const x=S[g];return`<tr><td><b>G${g}</b><div class="hint">${esc(fmtF(x.f).slice(0,5))}</div></td>${RS_Z.map(z=>'<td>'+rsTag(x.z[z[0]],1)+'</td>').join('')}<td><div style="display:flex;gap:4px">${rsPuede(x)?`<button class="btn sm" style="padding:6px 8px" data-ed="${x.id}" aria-label="Editar">✏️</button>`:''}${puedeBorrar()?`<button class="btn sm danger" style="padding:6px 8px" data-rdel="${x.id}" aria-label="Eliminar">🗑</button>`:''}</div></td></tr>`}).join('')}</table></div>`:''}`;
  $('rsA').onclick=()=>{rsLun=lzMas(rsLun,-7);renderResp()};$('rsS').onclick=()=>{if(!esta){rsLun=lzMas(rsLun,7);renderResp()}};
  if($('rsN'))$('rsN').onclick=()=>rsForm(falt[0],null);
  if($('rsR'))$('rsR').onclick=()=>rsReporte(rsLun);$('rsSg').onclick=()=>rsSeguimiento(6);
  $('respBox').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=+b.dataset.g,x=S[g];if(x)rsForm(g,x);else if(esta)rsForm(g,null)});
+ $('respBox').querySelectorAll('[data-rdel]').forEach(b=>b.onclick=()=>{const x=REC.resp[b.dataset.rdel];if(x)rsBorrar(x)});
  $('respBox').querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{const x=REC.resp[b.dataset.ed];if(x)rsForm(x.g,x)});
  if($('rsP'))$('rsP').onclick=()=>{const ord=[1,2,3,4,5,6,0];modal('📅 Inspección respiratoria',`<label>Día de la semana</label>${lvChips('rsD',ord.map(x=>[String(x),PHC_DN[x]]),[String(C.dia)])}<label>Hora del aviso</label><input type="time" id="rsH" value="${C.h}"><div class="hint" style="margin-top:8px">Ese día, desde la hora indicada, el celular avisa a los usuarios del módulo hasta que se inspeccionen todos los galpones.</div>`,()=>{const d=lvChipsVal('rsD')[0];if(d==null)return'Elige un día';Object.assign(C,{dia:+d,h:$('rsH').value||'08:00'});saveCfg();try{compRevisar()}catch(e){}renderResp();toast('Guardado')});lvChipsToggle('rsD',false)}}
-function rsForm(g,x){const esta=rsLun===phcLunes(hoy());if(x&&!(esta&&(puedeBorrar()||x.n===cur.nombre))){rsVer(x);return}
+/* el administrador (o quien tenga permiso de eliminar) corrige y elimina cualquier semana; los demás solo lo suyo de esta semana */
+function rsPuede(x){return puedeBorrar()||(phcLunes(x.f)===phcLunes(hoy())&&x.n===cur.nombre)}
+function rsBorrar(x){const lun=phcLunes(x.f),dom=lzMas(lun,6);$('modal').classList.add('hidden');confirmarBorrado('Eliminar inspección','Se eliminará la inspección respiratoria del <b>galpón '+x.g+'</b> de la semana del '+fmtF(lun)+'.',()=>{recList('resp').filter(q=>+q.g===+x.g&&q.f>=lun&&q.f<=dom).forEach(q=>{q.del=1;rsGuardar(q)});renderResp();toast('Inspección eliminada')})}
+function rsForm(g,x){if(x&&!rsPuede(x)){rsVer(x);return}
  const G=rsGals(),S=rsSem(phcLunes(hoy()));
  modal('🫁 Galpón '+g+' · respiratorio',`${x?'':`<label>Galpón</label><select id="rsG">${G.map(z=>`<option value="${z}" ${z===g?'selected':''}>G${z}${S[z]?' ✔':''}</option>`).join('')}</select>`}
   <div class="hint" style="margin:6px 0">Recorre el galpón e indica cómo están las aves en cada zona.</div>
   ${RS_Z.map(z=>`<div style="margin-top:10px"><b style="font-size:17px">${z[1]}</b>${lvChips('rsZ'+z[0],RS_N.map(n=>[n[0],n[1]]),[x&&x.z?x.z[z[0]]:''])}</div>`).join('')}
-  <label style="margin-top:10px">Observación</label><input id="rsO" value="${esc(x?x.obs||'':'')}" placeholder="Opcional (ej.: estornudos en jaulas de arriba)">`,()=>{
+  <label style="margin-top:10px">Observación</label><input id="rsO" value="${esc(x?x.obs||'':'')}" placeholder="Opcional (ej.: estornudos en jaulas de arriba)">${x&&puedeBorrar()?'<button type="button" class="btn sm danger w" id="rsDel" style="margin-top:12px">🗑 Eliminar inspección</button>':''}`,()=>{
   const gg=x?x.g:+$('rsG').value,z={};for(const q of RS_Z){const v=lvChipsVal('rsZ'+q[0])[0];if(!v)return'Indica el estado en '+q[1];z[q[0]]=v}
   const S2=rsSem(phcLunes(hoy()));if(!x&&S2[gg])return'El G'+gg+' ya se inspeccionó esta semana; tócalo en la lista para corregirlo.';
   const f=x?x.f:hoy(),r=Object.assign(x||{id:recId(),gr:'prod',f,h:new Date().toTimeString().slice(0,5),g:gg,sem:phcLunes(f)},{z,obs:$('rsO').value.trim()});
   rsGuardar(r);renderResp();const fl=rsGals().filter(q=>!rsSem(phcLunes(hoy()))[q]);
   if(!x&&fl.length){toast('G'+gg+' guardado');setTimeout(()=>rsForm(fl[0],null),250)}
   else if(!x){toast('Inspección completa');setTimeout(()=>rsReporte(phcLunes(hoy())),250)}else toast('Guardado')});
+ if($('rsDel'))$('rsDel').onclick=()=>rsBorrar(x);
  RS_Z.forEach(z=>lvChipsToggle('rsZ'+z[0],false))}
 function rsVer(x){modal('🫁 G'+x.g+' · '+fmtF(x.f),RS_Z.map(z=>`<div style="margin:6px 0"><b>${z[1]}:</b> ${rsTag(x.z[z[0]])}</div>`).join('')+(x.obs?`<div class="hint">${esc(x.obs)}</div>`:'')+`<div class="hint">Registró: ${esc(x.n||'')} ${esc(x.h||'')}</div>`,()=>{})}
 /* reporte de la semana: estado por galpón, resumen y comparación con la semana anterior */
