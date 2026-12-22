@@ -723,7 +723,9 @@ header .sub{font-size:12px;line-height:1.2}
 
 <!-- PESAJE -->
 <section id="t-pes" class="hidden">
- <div class="card">
+ <div id="zVista" class="hidden" style="display:flex;gap:8px;margin-bottom:10px"><button class="btn" id="zV1" style="flex:1">⚖️ Pesajes</button><button class="btn" id="zV2" style="flex:1">📊 Peso del lote</button></div>
+ <div id="zSemBox" class="hidden"></div>
+ <div class="card" id="zNuevo">
   <h2 id="zTipoTit">⚖️ Nuevo pesaje</h2>
   <div id="zTipoBox" class="hidden"><label>¿Qué aves vas a pesar?</label>
   <div class="row tipo"><button class="btn" data-tipo="prod">🥚 Producción<br><small>Tanque · Medio · Fondo</small></button><button class="btn" data-tipo="lev">🐣 Levante<br><small>Zonas A a H</small></button></div></div>
@@ -748,7 +750,7 @@ header .sub{font-size:12px;line-height:1.2}
   <div id="zErr" class="err"></div>
   <button class="btn ok w" id="zEmpezar" style="min-height:64px;font-size:21px">▶ Empezar pesaje</button>
  </div>
- <div class="card"><h2>Pesajes registrados</h2><div id="zLista"></div></div>
+ <div class="card" id="zRegs"><h2>Pesajes registrados</h2><div id="zLista"></div></div>
 </section>
 
 <!-- PRODUCCIÓN -->
@@ -895,9 +897,9 @@ header .sub{font-size:12px;line-height:1.2}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Aplicativo Granja v13.1 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Aplicativo Granja v13.2 · Kevin Mendoza Astocaza</div>
 </section>
-<div id="verPie" style="text-align:center;font-size:13px;color:#8a8079;padding:14px 0 6px">Aplicativo Granja v13.1</div>
+<div id="verPie" style="text-align:center;font-size:13px;color:#8a8079;padding:14px 0 6px">Aplicativo Granja v13.2</div>
 
 </main>
 <div id="zEd" class="hidden" role="dialog" aria-modal="true">
@@ -1004,7 +1006,7 @@ header .sub{font-size:12px;line-height:1.2}
 </div>
 <div id="fotoV" class="hidden"><div class="fvb"><button class="btn sm" id="fvCerrar">✖ Cerrar</button><button class="btn sm" id="fvMenos">－</button><button class="btn sm" id="fvMas">＋</button><button class="btn sm" id="fvGirar">⟳ Girar</button><button class="btn sm danger" id="fvBorrar">Borrar</button></div><div class="fvs" id="fvS"><img id="fvImg" alt="Foto del parte"></div></div>
 <div id="login" class="overlay hidden"><div class="lbox">
- <div class="logo"><div><img src="icon-192.png" alt="" style="width:96px;height:96px;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.3)"></div><b>Aplicativo Granja</b><div style="font-size:13px;font-weight:600;opacity:.75;margin-top:2px">Kevin Mendoza</div><div style="font-size:12px;opacity:.6;margin-top:2px">Aplicativo Granja v13.1</div></div>
+ <div class="logo"><div><img src="icon-192.png" alt="" style="width:96px;height:96px;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.3)"></div><b>Aplicativo Granja</b><div style="font-size:13px;font-weight:600;opacity:.75;margin-top:2px">Kevin Mendoza</div><div style="font-size:12px;opacity:.6;margin-top:2px">Aplicativo Granja v13.2</div></div>
  <div class="card" id="lgNormal">
   <h2>Iniciar sesión</h2>
   <label>Usuario</label><input id="lgU" autocomplete="username" autocapitalize="none">
@@ -3349,7 +3351,7 @@ function lzMarcoAjustar(){const f=$('lzFrame');if(!f||$('t-luz').classList.conta
  de.style.setProperty('--vt',Math.max(0,top-r.top)+'px');de.style.setProperty('--vh',Math.max(200,bot-top)+'px')}
 setInterval(lzMarcoAjustar,400);window.addEventListener('scroll',lzMarcoAjustar,{passive:true});
 function lzAbrirMarco(){try{lzDesdeV7();lzCalendario()}catch(e){}const f=$('lzFrame');
- const u='luces/index.html?granja=1&embed=1&v=13.1&n='+encodeURIComponent(cur?cur.nombre:'');if(!f.src||f.dataset.u!==(cur?cur.u:'')){f.dataset.u=cur?cur.u:'';f.src=u}
+ const u='luces/index.html?granja=1&embed=1&v=13.2&n='+encodeURIComponent(cur?cur.nombre:'');if(!f.src||f.dataset.u!==(cur?cur.u:'')){f.dataset.u=cur?cur.u:'';f.src=u}
  window.scrollTo(0,0);setTimeout(lzMarcoAjustar,50);setTimeout(lzMarcoAjustar,600);fsLucesEspejo()}
 window.addEventListener('resize',lzMarcoAjustar);
 let FS_REF=null;function fsRefrescar(){clearTimeout(FS_REF);FS_REF=setTimeout(()=>{try{refrescarVista()}catch(e){}fsPintarTab();try{if(typeof renderReg==='function'&&!$('t-reg').classList.contains('hidden'))renderReg()}catch(e){}},400)}
@@ -3363,7 +3365,7 @@ function fsEscuchar(){FS.subs.forEach(u=>{try{u()}catch(e){}});FS.subs=[];
    e=>{FS.ok=false;FS.err=e.code||e.message;pintaSync();if(e.code==='permission-denied'){fsSinPermiso();if(!FS.db)return}clearTimeout(FS.t);FS.t=setTimeout(fsEscuchar,20000)}))})}
 /* ---------- ACCESO: permiso personal por usuario (Apps Script 8.0) ----------
    Con usuario y contraseña la hoja entrega un permiso de 30 días para la hoja (cfg.gsKey) y otro para Firebase. Se renueva solo. */
-const APP_V='13.1';let SES_P=null,SES_FB=null,SES_NO=null;
+const APP_V='13.2';let SES_P=null,SES_FB=null,SES_NO=null;
 function sesOk(){return !!cur&&/^s1\./.test(cfg.gsKey||'')&&load('sesU','')===cur.u&&+load('sesHasta',0)>Date.now()}
 async function sesPedir(u,h){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),60000);let j;
  try{const r=await fetch(limpiarUrl(cfg.gsUrl),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'entrar',u,h,v:APP_V}),redirect:'follow',credentials:'omit',cache:'no-store',signal:ac.signal});j=JSON.parse(await r.text())}
@@ -3559,7 +3561,7 @@ let zT='prod',zCur=null,zZ=0,zJ=0,zBuf='',zConf=false;
 function defJxz(t){return t==='prod'?(cfg.jxz||10):(cfg.jxzL||1)}
 function defMax(t){return t==='prod'?(cfg.maxAvesP??6):(cfg.maxAvesL??'')}
 document.querySelectorAll('.tipo .btn').forEach(b=>b.onclick=()=>{zT=b.dataset.tipo;$('zJxz').value=defJxz(zT);$('zMax').value=defMax(zT);renderPesSetup()});
-function renderPes(){const t0=granja==='lev'?'lev':'prod';if(zT!==t0){zT=t0;$('zJxz').value=defJxz(zT);$('zMax').value=defMax(zT)}$('zTipoTit').textContent=zT==='prod'?'⚖️ Pesaje de gallinas · Tanque, Medio y Fondo':'⚖️ Pesaje de pollitas · Zonas A a H';if(!$('zFecha').value)$('zFecha').value=hoy();if(!$('zJxz').value)$('zJxz').value=defJxz(zT);if($('zMax').value==='')$('zMax').value=defMax(zT);renderPesSetup();renderPesLista()}
+function renderPes(){const t0=granja==='lev'?'lev':'prod';if(zT!==t0){zT=t0;$('zJxz').value=defJxz(zT);$('zMax').value=defMax(zT)}$('zTipoTit').textContent=zT==='prod'?'⚖️ Pesaje de gallinas · Tanque, Medio y Fondo':'⚖️ Pesaje de pollitas · Zonas A a H';if(!$('zFecha').value)$('zFecha').value=hoy();if(!$('zJxz').value)$('zJxz').value=defJxz(zT);if($('zMax').value==='')$('zMax').value=defMax(zT);renderPesSetup();renderPesLista();renderPesSem()}
 function renderPesSetup(){
  document.querySelectorAll('.tipo .btn').forEach(b=>b.classList.toggle('on',b.dataset.tipo===zT));
  const gs=(zT==='prod'?cfg.pgal:cfg.lgal||[]).map(x=>x.g).filter(g=>g!=='');
@@ -3588,6 +3590,67 @@ function pesFijar(p,lote,sem){p.lote=lote;p.edad=sem;p.upd=new Date().toISOStrin
 function pesLoteSem(p){if(!p||!isAdmin())return;modal('✏️ Pesaje · Galpón '+p.galpon+' · '+fmtF(p.fecha),`<div class="row"><label>Lote<input id="plL" value="${esc(p.lote||'')}" style="text-transform:uppercase"></label><label>Semana<input id="plS" type="number" inputmode="numeric" value="${p.edad??''}"></label></div><div class="hint">El peso, la uniformidad y el CV pasan al registro diario y a los gráficos con esta semana.</div>`,()=>{const sem=pnum($('plS').value);if(sem==null||sem<0||sem>120)return'Escribe la semana';pesFijar(p,$('plL').value.trim().toUpperCase(),sem);renderPes();toast('Pesaje actualizado')})}
 /* corrección pedida: pesajes del 28/11/2026 del lote 26-3 = semana 20 */
 setTimeout(()=>{try{if(localStorage.getItem('mortgalpon_fixPes2811'))return;let n=0;pes.forEach(p=>{if(p.tipo==='lev'&&p.fecha==='2026-11-28'&&/26-3/.test(p.lote||'L26-3')&&+p.edad!==20){pesFijar(p,p.lote||'L26-3',20);n++}});localStorage.setItem('mortgalpon_fixPes2811','1');if(n&&!$('t-pes').classList.contains('hidden'))renderPes()}catch(e){}},2500);
+/* ---------- PRODUCCIÓN: peso del lote por semana de edad ---------- */
+let zVista='reg',psLote=null,psAb=null,psG=load('psG','sem');
+const psNom=l=>String(l||'').trim().toUpperCase().replace(/^L(?=\d)/,'');
+function psDatos(){const D={};let sin=0;pes.filter(p=>p.tipo==='prod').forEach(p=>{const s=statsPes(p);if(!s.n)return;const pc=pcfg(p.galpon),l=psNom(p.lote||pc.lote);let w=pnum(p.edad);if(w==null&&l===psNom(pc.lote))w=pnum(edadEn(pc,p.fecha));
+  if(w!=null)w=Math.round(w);if(!l||(psG==='sem'&&w==null)){sin++;return}if(psG==='fec')w=p.fecha;const L=D[l]=D[l]||{ult:'',W:{}};if(p.fecha>L.ult)L.ult=p.fecha;(L.W[w]=L.W[w]||[]).push({p,s})});
+ return{D,sin}}
+/* promedio de todas las aves pesadas del lote en esa semana, de todos sus galpones */
+function psSem(a){const t=a.flatMap(x=>x.s.all),n=t.length,m=t.reduce((x,y)=>x+y,0)/n,o={n,m,gs:[...new Set(a.map(x=>+x.p.galpon))].sort((x,y)=>x-y),falta:a.some(x=>x.s.jp<x.s.tot)};
+ if(n>1){o.cv=Math.sqrt(t.reduce((x,y)=>x+(y-m)**2,0)/(n-1))/m*100;o.un=t.filter(x=>Math.abs(x-m)<=.1*m).length/n*100}return o}
+const psTit=(k,l)=>psG==='fec'?(l?'Pesaje del ':'')+fmtF(k):'Semana '+k;
+const psSub=a=>{if(psG!=='fec')return[...new Set(a.map(x=>x.p.fecha))].sort().map(f=>fmtF(f)).join(', ');const e=[...new Set(a.map(x=>x.p.edad).filter(x=>x!==''&&x!=null))].sort((x,y)=>x-y);return e.length?'Semana '+e.join(', '):''};
+function psFilas(){const{D,sin}=psDatos(),LS=Object.keys(D).sort((a,b)=>D[b].ult.localeCompare(D[a].ult)||b.localeCompare(a));if(!LS.includes(psLote))psLote=LS[0]||null;if(!psLote)return{LS,sin,R:[]};
+ const W=D[psLote].W,R=Object.keys(W).sort((a,b)=>psG==='fec'?a.localeCompare(b):a-b).map(w=>({w,a:W[w].slice().sort((x,y)=>x.p.galpon-y.p.galpon||x.p.fecha.localeCompare(y.p.fecha)),...psSem(W[w])}));R.forEach((x,i)=>{x.d=i?Math.round(x.m*1000)-Math.round(R[i-1].m*1000):null});return{LS,sin,R}}
+function psPdf(){const{R}=psFilas();if(!R.length)throw new Error('no hay pesajes de este lote');const W=595,H=842,M=36,pages=[];let ops=[],y=0;const G='0.4 0.4 0.4',tt='Reporte de peso - Lote '+psLote,porF=psG==='fec';
+ const txt=(t,x,yy,z,b,c)=>ops.push(`BT ${c||'0 0 0'} rg /${b?'F2':'F1'} ${z} Tf ${x.toFixed(1)} ${yy.toFixed(1)} Td (${inPdfTxt(String(t))}) Tj ET`),rect=(x,yy,w,h,c)=>ops.push(`${c} rg ${x.toFixed(1)} ${yy.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re f`),
+  lin=(x1,y1,x2,y2,c,g)=>ops.push(`${c} RG ${g} w ${x1.toFixed(1)} ${y1.toFixed(1)} m ${x2.toFixed(1)} ${y2.toFixed(1)} l S`);
+ const cab=sub=>{if(ops.length)pages.push(ops);ops=[];rect(0,H-80,W,80,'0.478 0.122 0.169');txt('GRANJA SANTA CLARITA - Granja de producción',M,H-38,16,true,'1 1 1');txt(tt+'  -  '+sub,M,H-60,12,false,'1 1 1');y=H-106};
+ const pc=(v,d)=>v==null?'-':v.toFixed(d)+'%',df=x=>x.d==null?'-':(x.d>0?'+':'')+x.d+' g',cd=x=>x.d<0?'0.78 0.16 0.16':x.d>0?'0.11 0.48 0.24':G;
+ cab((porF?'por fecha de pesaje':'por semana de edad')+'  -  emitido el '+fmtF(hoy()));const u=R[R.length-1];
+ txt((porF?'Último pesaje: ':'Última semana: ')+(porF?fmtF(u.w):u.w),M,y,11,false,G);y-=28;txt(u.m.toFixed(3)+' kg',M,y,26,true,'0.478 0.122 0.169');txt('Uniformidad '+pc(u.un,0)+'     CV '+pc(u.cv,1)+'     '+u.n+' aves     '+u.gs.length+(u.gs.length===1?' galpón':' galpones'),M+150,y+4,11,true);y-=26;
+ if(R.length>1){const h=130,x0=M+36,x1=W-M-24,yb=y-h,v=R.map(x=>x.m),mn=Math.min(...v),mx=Math.max(...v),q=Math.max((mx-mn)*.15,.01),a=mn-q,b=mx+q,k=R.map(x=>porF?dnum(x.w):+x.w),X=i=>x0+(k[i]-k[0])/((k[k.length-1]-k[0])||1)*(x1-x0),Y=z=>yb+14+(z-a)/(b-a)*(h-30);
+  for(let i=0;i<4;i++){const z=a+(b-a)*i/3;lin(x0-6,Y(z),x1+10,Y(z),'0.87 0.87 0.87',.5);txt(z.toFixed(3),M,Y(z)-3,8,false,G)}
+  R.forEach((x,i)=>{if(i)lin(X(i-1),Y(v[i-1]),X(i),Y(v[i]),'0.478 0.122 0.169',1.8)});let ul=-99;R.forEach((x,i)=>{rect(X(i)-2.5,Y(v[i])-2.5,5,5,'0.478 0.122 0.169');const f=i===R.length-1;if(f||(X(i)-ul>=36&&X(R.length-1)-X(i)>=36)){txt(x.m.toFixed(3),X(i)-11,Y(v[i])+6,8,true);txt(porF?fmtF(x.w).slice(0,5):'Sem '+x.w,X(i)-12,yb,8,false,G);ul=X(i)}});y=yb-26}
+ const fila=(c,cx,z,b,col)=>c.forEach((t,i)=>txt(t,cx[i],y,z,b,col&&col[i])),hd=(c,cx)=>{rect(M,y-6,W-2*M,20,'0.93 0.93 0.93');fila(c,cx,9.5,true);y-=23};
+ const C1=[M+4,M+84,M+236,M+306,M+372,M+442,M+486],H1=[porF?'Fecha':'Semana',porF?'Semana':'Fecha(s)','Peso prom.','Variación','Uniform.','CV','Aves'];
+ txt('Resumen del lote',M,y,12,true);y-=22;hd(H1,C1);
+ R.slice().reverse().forEach(x=>{if(y<M+30){cab('continuación');hd(H1,C1)}let q=psSub(x.a).replace('Semana ','');if(q.length>26)q=q.split(', ')[0]+' y más';fila([psTit(x.w).replace('Semana ',''),q,x.m.toFixed(3)+' kg',df(x),pc(x.un,0),pc(x.cv,1),x.n],C1,10,false,{3:cd(x)});y-=9;lin(M,y+2,W-M,y+2,'0.85 0.85 0.85',.5);y-=11});
+ const C2=[M+4,M+54,M+124,M+190,M+246,M+302,M+358,M+420,M+470],H2=['Galpón','Fecha','Prom. kg',...ZONAS.prod,'Uniform.','CV','Aves'];y-=16;
+ if(y<M+110)cab('detalle por galpón');txt('Detalle por galpón',M,y,12,true);y-=22;
+ R.slice().reverse().forEach(x=>{if(y<M+70)cab('detalle por galpón');txt(psTit(x.w,1)+'  -  lote '+x.m.toFixed(3)+' kg',M,y,11,true,'0.478 0.122 0.169');y-=20;hd(H2,C2);
+  x.a.forEach(({p,s})=>{if(y<M+24){cab('detalle por galpón');hd(H2,C2)}fila(['G'+p.galpon,fmtF(p.fecha),s.prom.toFixed(3),...s.zonas.map(z=>z.prom?z.prom.toFixed(3):'-'),pc(s.unif,0),pc(s.cv,1),s.n+(s.jp<s.tot?' *':'')],C2,9.5);y-=9;lin(M,y+2,W-M,y+2,'0.88 0.88 0.88',.5);y-=11});y-=12});
+ if(y<M+30)cab('notas');txt('Peso del lote = promedio de todas las aves pesadas. Uniformidad = aves a +/-10% del promedio.'+(R.some(x=>x.falta)?' * Pesaje con jaulas sin pesar.':''),M,y,8,false,G);
+ pages.push(ops);return new File([rsPdfArmar(pages,W,H)],'Peso_Lote_'+psLote.replace(/[^\w-]/g,'_')+'_'+hoy()+'.pdf',{type:'application/pdf'})}
+async function psPdfCompartir(){if(!puedeExportar())return;let f;try{f=psPdf()}catch(e){toast('No se pudo crear el PDF: '+e.message);return}
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:f.name});return}}catch(e){if(e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('PDF descargado')}
+function psSvg(P){const W=360,H=210,L=42,R=16,T=22,B=34,v=P.map(p=>p[1]);let a=Math.min(...v),b=Math.max(...v);const st=[.02,.05,.1,.2,.5].find(q=>(b-a)/q<=4)||1;a=Math.floor((a-st/4)/st+1e-9)*st;b=Math.ceil((b+st/4)/st-1e-9)*st;
+ const x0=P[0][0],x1=P[P.length-1][0],X=w=>L+12+(w-x0)/((x1-x0)||1)*(W-L-R-12),Y=q=>T+(1-(q-a)/(b-a))*(H-T-B);let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block" role="img" aria-label="Peso del lote por semana">`;
+ for(let q=a;q<=b+1e-9;q+=st)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(q)}" y2="${Y(q)}" stroke="#e3e3e3"/><text x="${L-5}" y="${Y(q)+4}" text-anchor="end" font-size="11" fill="#666">${q.toFixed(2)}</text>`;
+ s+=`<polyline points="${P.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="none" stroke="#7b1f2b" stroke-width="2.6" stroke-linejoin="round"/>`;let ux=-99,ul=-99;
+ P.forEach((p,i)=>{const x=X(p[0]),fin=i===P.length-1;s+=`<circle cx="${x}" cy="${Y(p[1])}" r="4.5" fill="#7b1f2b" stroke="#fff"/>`;if(fin||(x-ux>=34&&X(x1)-x>=34)){s+=`<text x="${x}" y="${H-B+15}" text-anchor="middle" font-size="11" fill="#444">${p[2]}</text>`;ux=x}
+  if(fin||(x-ul>=42&&X(x1)-x>=42)){s+=`<text x="${Math.min(x,W-18)}" y="${Y(p[1])-9}" text-anchor="middle" font-size="11" font-weight="700" fill="#222">${p[1].toFixed(3)}</text>`;ul=x}});
+ return s+`<text x="${(L+W-R)/2}" y="${H-4}" text-anchor="middle" font-size="11" fill="#444" font-weight="700">${psG==='fec'?'Fecha de pesaje':'Semana de edad'} · peso en kg</text></svg>`}
+function renderPesSem(){const prod=zT==='prod',sem=prod&&zVista==='sem',B=$('zSemBox');$('zVista').classList.toggle('hidden',!prod);$('zVista').style.display=prod?'flex':'none';
+ $('zV1').classList.toggle('p',!sem);$('zV2').classList.toggle('p',sem);$('zNuevo').classList.toggle('hidden',sem);$('zRegs').classList.toggle('hidden',sem);B.classList.toggle('hidden',!sem);if(!sem)return;
+ const{LS,sin,R}=psFilas(),fec=psG==='fec';
+ const seg=`<div style="display:flex;gap:8px;margin-top:10px"><button class="btn sm ${fec?'':'p'}" id="psG1" style="flex:1">Por semana</button><button class="btn sm ${fec?'p':''}" id="psG2" style="flex:1">Por fecha</button></div>`;
+ const u=R[R.length-1],gp=n=>n+(n===1?' galpón':' galpones'),dif=x=>x.d==null?'<span class="hint">—</span>':`<span style="font-weight:800;color:${x.d<0?'var(--no)':x.d>0?'var(--ok)':'#666'}">${x.d>0?'+':x.d<0?'−':''}${Math.abs(x.d)} g</span>`;
+ B.innerHTML=!R.length?`<div class="card"><h2>📊 Peso del lote</h2>${seg}<div class="hint" style="margin-top:10px">Aún no hay pesajes de producción con lote${fec?'':' y semana'}.</div></div>`:`<div class="card"><h2>📊 Peso del lote</h2><label>Lote<select id="psL">${LS.map(l=>`<option value="${esc(l)}" ${l===psLote?'selected':''}>Lote ${esc(l)}</option>`).join('')}</select></label>${seg}
+  <div style="text-align:center;margin-top:12px"><div class="hint">${psTit(u.w,1)} · lo más reciente</div><div style="font-size:48px;font-weight:900;color:var(--pri);line-height:1.1">${u.m.toFixed(3)} <span style="font-size:22px">kg</span></div><div class="hint">${u.n} aves · ${gp(u.gs.length)}</div>${R.length>1?`<div class="hint">${dif(u)} respecto a ${fec?'la fecha anterior':'la semana '+R[R.length-2].w}</div>`:''}</div>
+  <div style="display:flex;justify-content:center;gap:28px;margin-top:10px;text-align:center"><div><b style="font-size:22px">${u.un!=null?u.un.toFixed(0)+'%':'—'}</b><div class="hint">uniformidad</div></div><div><b style="font-size:22px">${u.cv!=null?u.cv.toFixed(1)+'%':'—'}</b><div class="hint">CV</div></div></div>
+  ${R.length>1?'<div style="margin-top:12px">'+psSvg(R.map(x=>[fec?dnum(x.w):+x.w,x.m,fec?fmtF(x.w).slice(0,5):x.w]))+'</div>':''}
+  ${puedeExportar()?'<button class="btn ok w" id="psPdfB" style="margin-top:12px">📄 Reporte en PDF</button>':''}</div>
+ <div class="card"><h2>${fec?'Fecha por fecha':'Semana por semana'}</h2><div class="hint" style="margin-bottom:8px">Toca una ${fec?'fecha':'semana'} para ver el peso de cada galpón.</div>${R.map(x=>{const ab=psAb===x.w;return`<div style="border:2px solid ${ab?'var(--pri)':'#ddd6cf'};border-radius:14px;margin-bottom:8px;overflow:hidden"><button type="button" data-psw="${x.w}" aria-expanded="${ab}" style="width:100%;border:0;background:#fff;color:inherit;padding:12px;display:flex;align-items:center;gap:10px;text-align:left"><span style="flex:1;min-width:0"><b style="font-size:20px">${psTit(x.w)}</b><br><span class="hint">${psSub(x.a)}<br>${gp(x.gs.length)} · ${x.n} aves${x.falta?' · incompleto':''}</span></span><span style="text-align:right"><b style="font-size:20px;white-space:nowrap">${x.m.toFixed(3)} kg</b><br>${dif(x)}</span><span style="color:#888">${ab?'▲':'▼'}</span></button>
+  ${ab?`<div style="padding:0 12px 10px;background:#faf8f6">${x.a.map(y=>`<button type="button" data-psp="${y.p.id}" style="width:100%;min-width:0;border:0;border-top:1px solid #e5dfd9;border-radius:0;background:none;color:inherit;padding:10px 0;display:flex;justify-content:space-between;gap:8px;text-align:left"><span style="flex:1;min-width:0"><b style="font-size:17px">Galpón ${y.p.galpon}</b><br><span class="hint">${fec?'':fmtF(y.p.fecha)+' · '}${y.s.n} aves${y.s.unif!=null?' · unif. '+y.s.unif.toFixed(0)+'%':''}${y.s.cv!=null?' · CV '+y.s.cv.toFixed(1)+'%':''}</span></span><b style="font-size:17px;white-space:nowrap;flex:none">${y.s.prom.toFixed(3)} kg</b></button>`).join('')}</div>`:''}</div>`}).reverse().join('')}
+  <div class="hint">El peso del lote es el promedio de todas las aves pesadas en sus galpones.${sin?` Hay ${sin} pesaje(s) sin lote${fec?'':' o sin semana'} que no se cuentan aquí.`:''}</div></div>`;
+ const gr=v=>()=>{psG=v;store('psG',v);psAb=null;renderPesSem()};$('psG1').onclick=gr('sem');$('psG2').onclick=gr('fec');if(!R.length)return;
+ $('psL').onchange=()=>{psLote=$('psL').value;psAb=null;renderPesSem()};if($('psPdfB'))$('psPdfB').onclick=psPdfCompartir;
+ B.querySelectorAll('[data-psw]').forEach(b=>b.onclick=()=>{psAb=psAb===b.dataset.psw?null:b.dataset.psw;renderPesSem()});
+ B.querySelectorAll('[data-psp]').forEach(b=>b.onclick=()=>{const p=pes.find(x=>x.id===b.dataset.psp);if(p)verRes(p)})}
+$('zV1').onclick=()=>{zVista='reg';renderPesSem()};$('zV2').onclick=()=>{zVista='sem';psAb=null;renderPesSem()};
 function renderPesLista(){
  const l=pes.filter(p=>p.tipo===zT).sort((a,b)=>b.fecha.localeCompare(a.fecha)||(b.upd||'').localeCompare(a.upd||'')).slice(0,40);
  $('zLista').innerHTML=l.length?l.map(p=>{const s=statsPes(p);return`<div class="pitw"><button class="pit ${s.jp===s.tot?'ok':''}" data-id="${p.id}"><span class="st">${p.tipo==='prod'?'🥚':'🐣'}</span><span style="flex:1"><span class="pg">Galpón ${p.galpon}</span><br><span class="pl">${fmtF(p.fecha)}${p.lote?' · '+esc(p.lote):''}${p.edad!==''&&p.edad!=null?' · sem '+p.edad:''} · ${s.n} aves · ${s.jp}/${s.tot} jaulas</span></span><span class="pv">${s.prom?s.prom.toFixed(3)+' kg':'—'}<br><span class="pl">promedio</span></span></button>${isAdmin()?`<button class="pdel" data-lsem="${p.id}" aria-label="Lote y semana" style="background:#eef3ff;border-color:#c5d3f5">✏️</button>`:''}${puedeBorrar()?`<button class="pdel" data-del="${p.id}" aria-label="Eliminar pesaje">🗑</button>`:''}</div>`}).join(''):'<div class="hint">Todavía no hay pesajes.</div>';
