@@ -891,9 +891,9 @@ header .sub{font-size:12px;line-height:1.2}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Aplicativo Granja v12.5 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Aplicativo Granja v12.6 · Kevin Mendoza Astocaza</div>
 </section>
-<div id="verPie" style="text-align:center;font-size:13px;color:#8a8079;padding:14px 0 6px">Aplicativo Granja v12.5</div>
+<div id="verPie" style="text-align:center;font-size:13px;color:#8a8079;padding:14px 0 6px">Aplicativo Granja v12.6</div>
 
 </main>
 <div id="zEd" class="hidden" role="dialog" aria-modal="true">
@@ -1000,7 +1000,7 @@ header .sub{font-size:12px;line-height:1.2}
 </div>
 <div id="fotoV" class="hidden"><div class="fvb"><button class="btn sm" id="fvCerrar">✖ Cerrar</button><button class="btn sm" id="fvMenos">－</button><button class="btn sm" id="fvMas">＋</button><button class="btn sm" id="fvGirar">⟳ Girar</button><button class="btn sm danger" id="fvBorrar">Borrar</button></div><div class="fvs" id="fvS"><img id="fvImg" alt="Foto del parte"></div></div>
 <div id="login" class="overlay hidden"><div class="lbox">
- <div class="logo"><div><img src="icon-192.png" alt="" style="width:96px;height:96px;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.3)"></div><b>Aplicativo Granja</b><div style="font-size:13px;font-weight:600;opacity:.75;margin-top:2px">Kevin Mendoza</div><div style="font-size:12px;opacity:.6;margin-top:2px">Aplicativo Granja v12.5</div></div>
+ <div class="logo"><div><img src="icon-192.png" alt="" style="width:96px;height:96px;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.3)"></div><b>Aplicativo Granja</b><div style="font-size:13px;font-weight:600;opacity:.75;margin-top:2px">Kevin Mendoza</div><div style="font-size:12px;opacity:.6;margin-top:2px">Aplicativo Granja v12.6</div></div>
  <div class="card" id="lgNormal">
   <h2>Iniciar sesión</h2>
   <label>Usuario</label><input id="lgU" autocomplete="username" autocapitalize="none">
@@ -3335,7 +3335,7 @@ function lzMarcoAjustar(){const f=$('lzFrame');if(!f||$('t-luz').classList.conta
  de.style.setProperty('--vt',Math.max(0,top-r.top)+'px');de.style.setProperty('--vh',Math.max(200,bot-top)+'px')}
 setInterval(lzMarcoAjustar,400);window.addEventListener('scroll',lzMarcoAjustar,{passive:true});
 function lzAbrirMarco(){try{lzDesdeV7();lzCalendario()}catch(e){}const f=$('lzFrame');
- const u='luces/index.html?granja=1&embed=1&v=12.5&n='+encodeURIComponent(cur?cur.nombre:'');if(!f.src||f.dataset.u!==(cur?cur.u:'')){f.dataset.u=cur?cur.u:'';f.src=u}
+ const u='luces/index.html?granja=1&embed=1&v=12.6&n='+encodeURIComponent(cur?cur.nombre:'');if(!f.src||f.dataset.u!==(cur?cur.u:'')){f.dataset.u=cur?cur.u:'';f.src=u}
  window.scrollTo(0,0);setTimeout(lzMarcoAjustar,50);setTimeout(lzMarcoAjustar,600);fsLucesEspejo()}
 window.addEventListener('resize',lzMarcoAjustar);
 let FS_REF=null;function fsRefrescar(){clearTimeout(FS_REF);FS_REF=setTimeout(()=>{try{refrescarVista()}catch(e){}fsPintarTab();try{if(typeof renderReg==='function'&&!$('t-reg').classList.contains('hidden'))renderReg()}catch(e){}},400)}
@@ -3420,26 +3420,27 @@ function rsReporte(lun){const D=rsDatos(lun),dom=lzMas(lun,6),ev=e=>e==='Mejoró
 function rsSeguimiento(nS){nS=nS||8;const L0=phcLunes(hoy()),W=[];for(let i=nS-1;i>=0;i--)W.push(lzMas(L0,-7*i));const SM=W.map(l=>rsSem(l)),G=rsGals();
  const peor=(g,i)=>{const x=SM[i][g];return x?rsPeor(x):-1};
  const tend=g=>{const v=W.map((_,i)=>peor(g,i)).filter(p=>p>=0);if(v.length<2)return'';const a=v[v.length-2],b=v[v.length-1];return b<a?'▼':b>a?'▲':'='};
- const cel=p=>p<0?'<td class="hint" style="text-align:center">–</td>':`<td style="text-align:center"><span title="${RS_N[p][1]}" style="display:inline-block;width:22px;height:22px;border-radius:6px;background:${RS_N[p][2]}"></span></td>`;
+ const cel=(g,i)=>{const x=SM[i][g];if(!x)return'<td class="hint" style="text-align:center">–</td>';return`<td style="text-align:center;white-space:nowrap;padding:4px 2px">${RS_Z.map(z=>`<span title="${z[1]}: ${rsN(x.z[z[0]]).at(1)}" style="display:inline-block;width:11px;height:20px;margin:0 1px;border-radius:3px;background:${rsN(x.z[z[0]]).at(2)}"></span>`).join('')}</td>`};
  const cnt=W.map((_,i)=>RS_N.map((n,k)=>G.filter(g=>peor(g,i)===k).length));
- modal('📈 Seguimiento semanal',`<div class="hint">Últimas ${nS} semanas · color = peor zona del galpón esa semana</div>
+ modal('📈 Seguimiento semanal',`<div class="hint">Últimas ${nS} semanas · cada casilla muestra las 3 zonas: <b>tanque · medio · final</b></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0">${RS_N.map(n=>`<span style="font-size:13px"><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${n[2]}"></span> ${n[1]}</span>`).join('')}</div>
   <div style="overflow-x:auto"><table class="tbl" style="font-size:13px;min-width:100%"><tr><th>G</th>${W.map(l=>'<th style="text-align:center">'+fmtF(l).slice(0,5)+'</th>').join('')}<th></th></tr>
-  ${G.map(g=>`<tr><td><b>G${g}</b></td>${W.map((_,i)=>cel(peor(g,i))).join('')}<td style="font-weight:900;color:${tend(g)==='▲'?'var(--no)':tend(g)==='▼'?'var(--ok)':'#888'}">${tend(g)}</td></tr>`).join('')}
+  ${G.map(g=>`<tr><td><b>G${g}</b></td>${W.map((_,i)=>cel(g,i)).join('')}<td style="font-weight:900;color:${tend(g)==='▲'?'var(--no)':tend(g)==='▼'?'var(--ok)':'#888'}">${tend(g)}</td></tr>`).join('')}
   <tr><td><b>Graves</b></td>${cnt.map(c=>'<td style="text-align:center;font-weight:800;color:var(--no)">'+(c[3]||'')+'</td>').join('')}<td></td></tr>
-  <tr><td><b>Mod.</b></td>${cnt.map(c=>'<td style="text-align:center;font-weight:800;color:#e07000">'+(c[2]||'')+'</td>').join('')}<td></td></tr></table></div>
-  <div class="hint" style="margin-top:6px">▲ empeoró · ▼ mejoró · = igual (última semana contra la anterior). Toca una semana en ◀ ▶ para ver el detalle por zona.</div>
+  <tr><td><b>Mod.</b></td>${cnt.map(c=>'<td style="text-align:center;font-weight:800;color:#e07000">'+(c[2]||'')+'</td>').join('')}<td></td></tr>
+  ${RS_Z.map(z=>`<tr><td style="white-space:nowrap;font-size:12px"><b>${z[1]}</b></td>${W.map((_,i)=>{const c=G.filter(g=>{const x=SM[i][g];return x&&rsN(x.z[z[0]]).at(3)>=2}).length;return'<td style="text-align:center;font-weight:800">'+(c||'')+'</td>'}).join('')}<td></td></tr>`).join('')}</table></div>
+  <div class="hint" style="margin-top:6px">Filas Tanque / Medio / Final: cuántos galpones tienen esa zona en moderado o grave.<br>▲ empeoró · ▼ mejoró · = igual (última semana contra la anterior). Toca una semana en ◀ ▶ para ver el detalle por zona.</div>
   <div class="row" style="margin-top:10px"><button class="btn sm" id="rsSW">📤 Texto</button><button class="btn sm" id="rsP2">📄 PDF</button><button class="btn sm noExp" id="rsSX">⬇ Excel</button></div><button class="btn sm w" id="rsP4" style="margin-top:6px">📄 PDF con reporte + seguimiento</button>`,()=>{});
  $('rsP2').onclick=()=>rsPdfCompartir('seg');$('rsP4').onclick=()=>rsPdfCompartir('ambos');
  $('rsSW').onclick=async()=>{let t='📈 *Seguimiento respiratorio · Producción*\n'+fmtF(W[0])+' al '+fmtF(lzMas(W[W.length-1],6))+'\n';
-  const ab=['S','L','M','G'];t+='(S sin problema · L leve · M moderado · G grave)\n\n';G.forEach(g=>{t+='G'+g+': '+W.map((_,i)=>{const p=peor(g,i);return p<0?'–':ab[p]}).join(' ')+(tend(g)?' '+tend(g):'')+'\n'});
+  const ab=['S','L','M','G'];t+='(S sin problema · L leve · M moderado · G grave)\n\n';t+='Cada semana: tanque/medio/final\n\n';G.forEach(g=>{t+='G'+g+': '+W.map((_,i)=>{const x=SM[i][g];return x?RS_Z.map(z=>ab[rsN(x.z[z[0]]).at(3)]).join(''):'–'}).join(' · ')+(tend(g)?' '+tend(g):'')+'\n'});
   try{if(navigator.share){await navigator.share({text:t.trim()});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(t.trim());toast('Seguimiento copiado')}catch(e){location.href='https://wa.me/?text='+encodeURIComponent(t.trim())}};
  $('rsSX').onclick=()=>{const r=[{c:['Seguimiento respiratorio · Granja de producción · '+fmtF(W[0])+' al '+fmtF(lzMas(W[W.length-1],6))],s:1},{c:['Galpón',...W.map(l=>'Sem. '+fmtF(l)),'Tendencia'],s:1}];
-  G.forEach(g=>r.push({c:['G'+g,...W.map((_,i)=>{const p=peor(g,i);return p<0?'':RS_N[p][1]}),tend(g)==='▲'?'Empeoró':tend(g)==='▼'?'Mejoró':tend(g)==='='?'Igual':'']}));
+  G.forEach(g=>r.push({c:['G'+g,...W.map((_,i)=>{const x=SM[i][g];return x?RS_Z.map(z=>z[1][0]+': '+rsN(x.z[z[0]]).at(1)).join(' / '):''}),tend(g)==='▲'?'Empeoró':tend(g)==='▼'?'Mejoró':tend(g)==='='?'Igual':'']}));
   r.push({c:[]});r.push({c:['Galpones graves',...cnt.map(c=>c[3])]});r.push({c:['Galpones moderados',...cnt.map(c=>c[2])]});r.push({c:['Galpones leves',...cnt.map(c=>c[1])]});r.push({c:['Sin problema',...cnt.map(c=>c[0])]});
   const r2=[{c:['Semana','Fecha','Galpón',...RS_Z.map(z=>z[1]),'Estado del galpón','Responsable','Observaciones'],s:1}];
   W.forEach((l,i)=>G.forEach(g=>{const x=SM[i][g];if(x)r2.push({c:[fmtF(l),fmtF(x.f),'G'+g,...RS_Z.map(z=>rsN(x.z[z[0]]).at(1)),RS_N[rsPeor(x)][1],x.n||'',x.obs||'']})}));
-  descargarXlsx('Respiratorio_seguimiento_'+hoy()+'.xlsx',[['Seguimiento',sheetXml(r,[18,...W.map(()=>14),12])],['Detalle',sheetXml(r2,[12,11,8,13,13,13,16,16,30])]])}}
+  descargarXlsx('Respiratorio_seguimiento_'+hoy()+'.xlsx',[['Seguimiento',sheetXml(r,[18,...W.map(()=>34),12])],['Detalle',sheetXml(r2,[12,11,8,13,13,13,16,16,30])]])}}
 /* PDF del reporte semanal, del seguimiento o de ambos (sin librerías, se comparte por WhatsApp) */
 const RS_RGB={sin:'0.11 0.48 0.24',leve:'0.79 0.6 0',mod:'0.88 0.44 0',grave:'0.78 0.16 0.16'};
 function rsPdfArmar(pages,W,H){const parts=[],offs=[];let len=0;const add=b=>{if(typeof b==='string')b=Uint8Array.from(b,c=>c.charCodeAt(0)&255);parts.push(b);len+=b.length};
@@ -3467,8 +3468,8 @@ function rsPdf(cual){const W=595,H=842,M=36,pages=[];let ops=[],y=0;const lun=rs
   const tend=g=>{const v=Wk.map((_,i)=>peor(g,i)).filter(p=>p>=0);if(v.length<2)return'';const a=v[v.length-2],b=v[v.length-1];return b<a?'Mejoró':b>a?'Empeoró':'Igual'};
   cab('Seguimiento semanal respiratorio',fmtF(Wk[0])+' al '+fmtF(lzMas(Wk[nS-1],6)));
   const c0=M+60,cw=(W-2*M-60-80)/nS;rect(M,y-6,W-2*M,20,'0.93 0.93 0.93');txt('Galpón',M+4,y,10,true);Wk.forEach((l,i)=>txt('Sem '+fmtF(l).slice(0,5),c0+i*cw,y,9,true,null,true,cw));txt('Tendencia',c0+nS*cw+6,y,10,true);y-=24;
-  G.forEach(g=>{if(y<M+60)cab('Seguimiento semanal respiratorio','continuación');txt('G'+g,M+4,y,11,true);Wk.forEach((_,i)=>{const p=peor(g,i);if(p<0)txt('-',c0+i*cw,y,10,false,'0.5 0.5 0.5',true,cw);else etq(RS_N[p][0],c0+i*cw+3,y,cw-6)});const t=tend(g);txt(t,c0+nS*cw+6,y,10,true,t==='Empeoró'?'0.78 0.16 0.16':t==='Mejoró'?'0.11 0.48 0.24':'0.4 0.4 0.4');y-=22;linea(y+9)});
-  y-=6;[[3,'Graves'],[2,'Moderados'],[1,'Leves'],[0,'Sin problema']].forEach(([k,n])=>{txt(n,M+4,y,9,true);Wk.forEach((_,i)=>{const c=G.filter(g=>peor(g,i)===k).length;txt(c?String(c):'-',c0+i*cw,y,10,true,RS_RGB[RS_N[k][0]],true,cw)});y-=16});y-=10;leyenda()}
+  G.forEach(g=>{if(y<M+60)cab('Seguimiento semanal respiratorio','continuación');txt('G'+g,M+4,y,11,true);Wk.forEach((_,i)=>{const x=SM[i][g];if(!x){txt('-',c0+i*cw,y,10,false,'0.5 0.5 0.5',true,cw);return}const bw=(cw-10)/3;RS_Z.forEach((z,k)=>{const n=rsN(x.z[z[0]]),xx=c0+i*cw+3+k*(bw+2);rect(xx,y-5,bw,17,RS_RGB[n[0]]);txt(z[1][0],xx,y,8,true,'1 1 1',true,bw)})});const t=tend(g);txt(t,c0+nS*cw+6,y,10,true,t==='Empeoró'?'0.78 0.16 0.16':t==='Mejoró'?'0.11 0.48 0.24':'0.4 0.4 0.4');y-=22;linea(y+9)});
+  y-=4;txt('Cada semana: T = tanque, M = medio, F = final (color = estado de esa zona)',M+4,y,8,false,'0.4 0.4 0.4');y-=14;RS_Z.forEach(z=>{txt(z[1]+' mod./grave',M+4,y,8,true);Wk.forEach((_,i)=>{const c=G.filter(g=>{const x=SM[i][g];return x&&rsN(x.z[z[0]]).at(3)>=2}).length;txt(c?String(c):'-',c0+i*cw,y,9,true,null,true,cw)});y-=14});y-=4;[[3,'Graves'],[2,'Moderados'],[1,'Leves'],[0,'Sin problema']].forEach(([k,n])=>{txt(n,M+4,y,9,true);Wk.forEach((_,i)=>{const c=G.filter(g=>peor(g,i)===k).length;txt(c?String(c):'-',c0+i*cw,y,10,true,RS_RGB[RS_N[k][0]],true,cw)});y-=16});y-=10;leyenda()}
  pages.push(ops);return new File([rsPdfArmar(pages,W,H)],'Respiratorio_'+(cual==='sem'?'semana_':cual==='seg'?'seguimiento_':'reporte_')+lun+'.pdf',{type:'application/pdf'})}
 async function rsPdfCompartir(cual){let f;try{f=rsPdf(cual)}catch(e){toast('No se pudo crear el PDF: '+e.message);return}
  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:f.name});return}}catch(e){if(e.name==='AbortError')return}
