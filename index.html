@@ -880,9 +880,9 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Aplicativo Granja v12.1 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Aplicativo Granja v12.2 · Kevin Mendoza Astocaza</div>
 </section>
-<div id="verPie" style="text-align:center;font-size:13px;color:#8a8079;padding:14px 0 6px">Aplicativo Granja v12.1</div>
+<div id="verPie" style="text-align:center;font-size:13px;color:#8a8079;padding:14px 0 6px">Aplicativo Granja v12.2</div>
 
 </main>
 <div id="zEd" class="hidden" role="dialog" aria-modal="true">
@@ -989,7 +989,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
 </div>
 <div id="fotoV" class="hidden"><div class="fvb"><button class="btn sm" id="fvCerrar">✖ Cerrar</button><button class="btn sm" id="fvMenos">－</button><button class="btn sm" id="fvMas">＋</button><button class="btn sm" id="fvGirar">⟳ Girar</button><button class="btn sm danger" id="fvBorrar">Borrar</button></div><div class="fvs" id="fvS"><img id="fvImg" alt="Foto del parte"></div></div>
 <div id="login" class="overlay hidden"><div class="lbox">
- <div class="logo"><div><img src="icon-192.png" alt="" style="width:96px;height:96px;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.3)"></div><b>Aplicativo Granja</b><div style="font-size:13px;font-weight:600;opacity:.75;margin-top:2px">Kevin Mendoza</div><div style="font-size:12px;opacity:.6;margin-top:2px">Aplicativo Granja v12.1</div></div>
+ <div class="logo"><div><img src="icon-192.png" alt="" style="width:96px;height:96px;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.3)"></div><b>Aplicativo Granja</b><div style="font-size:13px;font-weight:600;opacity:.75;margin-top:2px">Kevin Mendoza</div><div style="font-size:12px;opacity:.6;margin-top:2px">Aplicativo Granja v12.2</div></div>
  <div class="card" id="lgNormal">
   <h2>Iniciar sesión</h2>
   <label>Usuario</label><input id="lgU" autocomplete="username" autocapitalize="none">
@@ -2421,7 +2421,7 @@ function roeGuardarP(p){recPut('roep',p,['Granja','Plaga','Programa','Tipo','Zon
 function roeGuardarR(r){recPut('roe',r,['Fecha','Hora','Granja','Plaga','Tipo','Programa','Zona','Galpones','Producto','Concentración','Lote producto','Dosis','Método','Cantidad usada','Costo S/','Litros de mezcla','Área (m²)','Estaciones revisadas','Con consumo / novedad','Indicador','Actividad','Fotos','Duración (min)','Registrado por','Observación'],
  [fmtF(r.f),r.h||'',pgrN(r.gr),plg(r).n,r.tipo==='apl'?'Aplicación':'Revisión',r.pnom||'',r.zona||'',(r.gs||[]).join(', '),r.prod||'',r.conc||'',r.lote||'',r.dosis||'',r.met||'',r.cant||'',r.costo??'',r.lit??'',r.area??'',r.est??'',r.con??'',r.cap??'',(ROE_ACT.find(a=>a[0]===r.act)||['',''])[1],roeNFotos(r),r.dur??'',r.n||'',r.obs||''])}
 function roeNFotos(r){return(r.fotos||[]).length+Object.values(r.st||{}).filter(s=>s.mid).length}
-function roeCal(p){if(!cfg.gsUrl)return;const ev=[];if(!p.del&&p.act!==false){let f=roeProx(p);for(let i=0;i<6&&f;i++){if(f>=hoy())ev.push({f,h:'07:00',hAnt:'08:00',titulo:plg(p).i+' '+p.nom+' · '+p.zona+' ('+pgrN(p.gr).toLowerCase()+')',desc:roeQue(p)+'. Registra en Control de plagas con foto.'});f=lzMas(f,+p.cada||7)}}
+function roeCal(p){if(!cfg.gsUrl)return;const ev=[];if(!p.del&&p.act!==false){let f=roeProx(p);for(let i=0;i<6&&f;i++){if(f>=hoy())ev.push({f,h:'07:00',hAnt:'08:00',titulo:'Control de plagas · '+p.zona+' ('+pgrN(p.gr).toLowerCase()+')',desc:'Regístralo con foto.'});f=lzMas(f,+p.cada||7)}}
  lzEncolar({op:'calsan',k:'cs|roe_'+p.id,id:'roe_'+p.id,t:'roe',eventos:ev,correos:calCorreos('roe').split(',').filter(z=>/@/.test(z)),tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Lima'})}
 /* foto de evidencia: solo de la cámara en este momento, con marca de agua (fecha, hora, GPS, usuario) */
 function roeFotoAhora(){return new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.setAttribute('capture','environment');
@@ -2487,7 +2487,7 @@ function roeRegEd(p,r){const n=!r;r=r||{id:recId(),gr:pgr(),f:hoy(),h:new Date()
   const nuevas=fotos.filter(x=>!(r.fotos||[]).some(y=>y.mid===x.mid));
   Object.assign(r,{f,h:$('rrH').value,plaga:lvChipsVal('rrPl')[0]||'roe',tipo:lvChipsVal('rrT')[0]||'apl',gs:lvChipsVal('rrG').map(Number),zona:$('rrZ').value.trim(),est,con,cap:pnum($('rrCap').value),act,prod:$('rrP').value.trim(),dosis:$('rrD').value.trim(),cant:$('rrQ').value.trim()?$('rrQ').value.trim()+' '+(rrUnd||''):'',und:rrUnd||'',prodId:rrPid,conc:rrConc,lote:rrLote,cantN:pnum($('rrQ').value),costo:(()=>{const c=plCosto((plProd(rrPid)||{}).sa,pnum($('rrQ').value));return c==null?null:+c.toFixed(2)})(),lit:pnum($('rrL').value),area:pnum($('rrAr').value),met:$('rrM').value,obs:$('rrO').value.trim(),fotos});if(n)r.n=cur.nombre;
   tbEncolarMedia(nuevas.map(x=>({mid:x.mid,tipo:'foto',mime:'image/jpeg'})),'plaga_'+r.id);roeGuardarR(r);if(p)roeCal(p);renderRoe();
-  if(act==='alta')appNotificar(plg(r).i+' Actividad ALTA: '+plg(r).n,(r.zona||(r.gs||[]).map(g=>'G'+g).join(', '))+'. Refuerza el control.','roe');else exito('Registro guardado')});
+  if(act==='alta')appNotificar('⚠️ Actividad alta · control de plagas',(r.zona||(r.gs||[]).map(g=>'G'+g).join(', '))||'Revisa el registro.','roe');else exito('Registro guardado')});
  let rrPid=r.prodId||'',rrConc=r.conc||'',rrLote=r.lote||'',rrUnd=r.und||'';if(!n&&r.cant&&rrUnd&&String(r.cant).endsWith(' '+rrUnd))$('rrQ').value=String(r.cant).slice(0,-rrUnd.length-1);
  const metOpts=sel=>{const k=lvChipsVal('rrPl')[0]||'roe';const L=['',...plMets(k)];if(sel&&!L.includes(sel))L.splice(1,0,sel);$('rrM').innerHTML=L.map(x=>`<option ${sel===x?'selected':''}>${esc(x)}</option>`).join('')+OPT_ADD;$('rrM').dataset.prev=$('rrM').value};
  setTimeout(()=>selAdd($('rrM'),'Nuevo método de aplicación',t=>plMetAdd(lvChipsVal('rrPl')[0]||'roe',t),t=>{r.met=t;metOpts(t)}),0);
@@ -2518,9 +2518,9 @@ function roeXlsx(){const R=recList('roe').sort((a,b)=>(a.f+(a.h||'')).localeComp
  descargarXlsx('Control_de_plagas_acumulado_'+hoy()+'.xlsx',[['ACUMULADO',sheetXml(rows,[11,7,12,16,11,24,20,14,24,24,12,20,26,13,10,10,11,11,10,10,9,9,18,32],3)],['RESUMEN',sheetXml(r2,[12,9,18,12,11,12,11,8,40],3)],['ESTACIONES',sheetXml(m3,[11,12,24,9,18,18,9,11,10,10,8,18,28],3)],['PROGRAMAS',sheetXml(r4,[12,16,26,11,22,10,11,24,20,26,8],3)],['PRODUCTOS',sheetXml(r5,[26,28,12,11,24,26,8,24,16,30],3)]])}
 function roeTick(){if(!cur||!lvAlOn('roe'))return;const h=new Date().getHours(),hy=hoy(),mn=lzMas(hy,1);
  for(const gr of['prod','lev']){if(!acceso(gr==='prod'?'roeP':'roeL'))continue;for(const p of roeProgs(gr)){const f=roeProx(p),txt=roeQue(p);
-  if(f===mn&&h>=8&&!lvAvisado('rm|'+p.id+f)){appNotificar(plg(p).i+' Mañana: '+p.nom,'Granja '+pgrN(gr).toLowerCase()+' · '+p.zona+' · '+txt,'roe');return}
-  if(f<=hy&&h>=7&&!lvAvisado('rh|'+p.id+hy+'|'+Math.floor(h/4))){appNotificar(plg(p).i+' '+(f<hy?'ATRASADO':'HOY')+': '+p.nom,'Granja '+pgrN(gr).toLowerCase()+' · '+p.zona+' · '+txt+'. Regístralo con foto en Control de plagas.','roe');return}}}}
-setInterval(roeTick,60000);setTimeout(roeTick,11000);
+  if(f===mn&&h>=8&&!lvAvisado('rm|'+p.id+f)){appNotificar('🔔 Mañana: control de plagas',pgrN(gr)+' · '+p.zona,'roe');return}
+  if(f<=hy&&h>=7&&!lvAvisado('rh|'+p.id+hy+'|'+Math.floor(h/4))){appNotificar('🔔 '+(f<hy?'Atrasado':'HOY')+': control de plagas',pgrN(gr)+' · '+p.zona+'. Regístralo con foto.','roe');return}}}}
+setInterval(roeTick,60000);setTimeout(()=>{try{if(isAdmin()&&!load('roeTxt2',0)){['prod','lev'].forEach(gr=>roeProgs(gr).forEach(p=>roeCal(p)));store('roeTxt2',1)}}catch(e){}},20000);setTimeout(roeTick,11000);
 
 /* ---- croquis de estaciones y recorrido con evidencia (por granja) ---- */
 function puedeCroquis(){return isAdmin()||!!(cur&&cur.croq)}
@@ -2626,7 +2626,7 @@ function rrTerminar(p){const E=roeEstDe(p),fal=E.filter(e=>!rr.st[e.id]);
   obs:[fal.length?fal.length+' sin revisar':'',lejos?lejos+' fotos lejos de su estación':'',rev.length>3&&durMin<rev.length*0.5?'recorrido muy rápido ('+durMin+' min)':''].filter(Boolean).join(' · ')};
  const media=Object.values(st).filter(s=>s.mid).map(s=>({mid:s.mid,tipo:'foto',mime:'image/jpeg'}));tbEncolarMedia(media,'plaga_'+r.id);
  roeGuardarR(r);roeCal(p);store(rr.k,null);rr=null;$('roeRec').classList.add('hidden');renderRoe();
- if(act==='alta')appNotificar(plg(p).i+' Actividad ALTA: '+plg(p).n,p.zona+' · '+con+' estaciones con consumo'+(cap?' · '+cap+' roedores':'')+'. Refuerza cebaderos y trampas.','roe');else exito('Recorrido registrado: '+rev.length+'/'+E.length)}
+ if(act==='alta')appNotificar('⚠️ Actividad alta · control de plagas',p.zona+' · '+con+' estaciones con consumo.','roe');else exito('Recorrido registrado: '+rev.length+'/'+E.length)}
 async function roeVerRecorrido(r){const m=roeMapa(r.gr),col={};Object.keys(r.st||{}).forEach(id=>{const e=ROE_EST.find(z=>z[0]===r.st[id].e);col[id]=e?e[2]:'#9e9e9e'});const bg=await roeBgUrl(m);
  const rows=Object.keys(r.st||{}).map(id=>{const e=m.est.find(x=>x.id===id)||{id,tipo:'ceb',n:'?'},s=r.st[id],es=ROE_EST.find(z=>z[0]===s.e);return{e,s,es}}).sort((a,b)=>(a.s.ts||'z').localeCompare(b.s.ts||'z'));
  modal(plg(r).i+' Recorrido '+fmtF(r.f),`<div style="font-size:15px;line-height:1.5"><b>${esc(r.pnom||'')}</b> · ${esc(r.n||'')}<br>${r.est}/${r.nTot||r.est} estaciones revisadas · ${r.con} con consumo · ${r.cap||0} roedores<br>Duración: ${r.dur||0} min${r.lejos?' · <b style="color:var(--no)">'+r.lejos+' fotos lejos de su estación</b>':''}${r.obs?'<br><b style="color:#8a5a00">'+esc(r.obs)+'</b>':''}</div>
@@ -3324,7 +3324,7 @@ function lzMarcoAjustar(){const f=$('lzFrame');if(!f||$('t-luz').classList.conta
  de.style.setProperty('--vt',Math.max(0,top-r.top)+'px');de.style.setProperty('--vh',Math.max(200,bot-top)+'px')}
 setInterval(lzMarcoAjustar,400);window.addEventListener('scroll',lzMarcoAjustar,{passive:true});
 function lzAbrirMarco(){try{lzDesdeV7();lzCalendario()}catch(e){}const f=$('lzFrame');
- const u='luces/index.html?granja=1&embed=1&v=12.1&n='+encodeURIComponent(cur?cur.nombre:'');if(!f.src||f.dataset.u!==(cur?cur.u:'')){f.dataset.u=cur?cur.u:'';f.src=u}
+ const u='luces/index.html?granja=1&embed=1&v=12.2&n='+encodeURIComponent(cur?cur.nombre:'');if(!f.src||f.dataset.u!==(cur?cur.u:'')){f.dataset.u=cur?cur.u:'';f.src=u}
  window.scrollTo(0,0);setTimeout(lzMarcoAjustar,50);setTimeout(lzMarcoAjustar,600);fsLucesEspejo()}
 window.addEventListener('resize',lzMarcoAjustar);
 let FS_REF=null;function fsRefrescar(){clearTimeout(FS_REF);FS_REF=setTimeout(()=>{try{refrescarVista()}catch(e){}fsPintarTab();try{if(typeof renderReg==='function'&&!$('t-reg').classList.contains('hidden'))renderReg()}catch(e){}},400)}
