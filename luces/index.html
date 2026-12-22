@@ -586,6 +586,7 @@ function enqueueAll() { Object.keys(S.reg).forEach(n => Object.keys(S.reg[n]).fo
 function scheduleFlush(ms) { clearTimeout(flushT); flushT = setTimeout(() => flush(), ms || 1500); }
 async function post(body) {
   const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 90000);
+  if (EN_GRANJA) try { const g = JSON.parse(localStorage.getItem('mortgalpon_cfg') || 'null'); if (g && g.gsKey && g.gsKey !== SY.key) { SY.key = g.gsKey; saveSY(); } } catch (e) {}   // permiso vigente del usuario
   try { const res = await fetch(SY.url, { method: 'POST', body: JSON.stringify(Object.assign({ key: SY.key }, body)), signal: ctl.signal, redirect: 'follow' }); return await res.json(); }
   finally { clearTimeout(to); }
 }
