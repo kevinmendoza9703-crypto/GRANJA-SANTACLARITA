@@ -396,6 +396,16 @@ tr.tot td{font-weight:900;background:#faf1ec}
 .psec{font-size:15px;font-weight:800;color:var(--pri);margin:14px 0 6px}
 .sinExp .noExp{display:none!important}
 .tbl{border-collapse:collapse}.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:5px 4px;text-align:left}
+
+/* encabezado compacto (v12.5) */
+header{padding:5px 10px;gap:6px}
+header h1{font-size:16px;line-height:1.15}
+header .autor{display:none}
+header .sub{font-size:12px;line-height:1.2}
+.hsync{font-size:11.5px;padding:1px 7px;margin-top:2px}
+.uch{gap:4px}
+.uch button{min-height:34px;padding:4px 9px;font-size:13px;border-radius:8px}
+.uch span{font-size:12px;max-width:88px}
 </style>
 </head>
 <body>
@@ -881,9 +891,9 @@ tr.tot td{font-weight:900;background:#faf1ec}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Aplicativo Granja v12.3 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Aplicativo Granja v12.5 · Kevin Mendoza Astocaza</div>
 </section>
-<div id="verPie" style="text-align:center;font-size:13px;color:#8a8079;padding:14px 0 6px">Aplicativo Granja v12.3</div>
+<div id="verPie" style="text-align:center;font-size:13px;color:#8a8079;padding:14px 0 6px">Aplicativo Granja v12.5</div>
 
 </main>
 <div id="zEd" class="hidden" role="dialog" aria-modal="true">
@@ -990,7 +1000,7 @@ tr.tot td{font-weight:900;background:#faf1ec}
 </div>
 <div id="fotoV" class="hidden"><div class="fvb"><button class="btn sm" id="fvCerrar">✖ Cerrar</button><button class="btn sm" id="fvMenos">－</button><button class="btn sm" id="fvMas">＋</button><button class="btn sm" id="fvGirar">⟳ Girar</button><button class="btn sm danger" id="fvBorrar">Borrar</button></div><div class="fvs" id="fvS"><img id="fvImg" alt="Foto del parte"></div></div>
 <div id="login" class="overlay hidden"><div class="lbox">
- <div class="logo"><div><img src="icon-192.png" alt="" style="width:96px;height:96px;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.3)"></div><b>Aplicativo Granja</b><div style="font-size:13px;font-weight:600;opacity:.75;margin-top:2px">Kevin Mendoza</div><div style="font-size:12px;opacity:.6;margin-top:2px">Aplicativo Granja v12.3</div></div>
+ <div class="logo"><div><img src="icon-192.png" alt="" style="width:96px;height:96px;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.3)"></div><b>Aplicativo Granja</b><div style="font-size:13px;font-weight:600;opacity:.75;margin-top:2px">Kevin Mendoza</div><div style="font-size:12px;opacity:.6;margin-top:2px">Aplicativo Granja v12.5</div></div>
  <div class="card" id="lgNormal">
   <h2>Iniciar sesión</h2>
   <label>Usuario</label><input id="lgU" autocomplete="username" autocapitalize="none">
@@ -3325,7 +3335,7 @@ function lzMarcoAjustar(){const f=$('lzFrame');if(!f||$('t-luz').classList.conta
  de.style.setProperty('--vt',Math.max(0,top-r.top)+'px');de.style.setProperty('--vh',Math.max(200,bot-top)+'px')}
 setInterval(lzMarcoAjustar,400);window.addEventListener('scroll',lzMarcoAjustar,{passive:true});
 function lzAbrirMarco(){try{lzDesdeV7();lzCalendario()}catch(e){}const f=$('lzFrame');
- const u='luces/index.html?granja=1&embed=1&v=12.3&n='+encodeURIComponent(cur?cur.nombre:'');if(!f.src||f.dataset.u!==(cur?cur.u:'')){f.dataset.u=cur?cur.u:'';f.src=u}
+ const u='luces/index.html?granja=1&embed=1&v=12.5&n='+encodeURIComponent(cur?cur.nombre:'');if(!f.src||f.dataset.u!==(cur?cur.u:'')){f.dataset.u=cur?cur.u:'';f.src=u}
  window.scrollTo(0,0);setTimeout(lzMarcoAjustar,50);setTimeout(lzMarcoAjustar,600);fsLucesEspejo()}
 window.addEventListener('resize',lzMarcoAjustar);
 let FS_REF=null;function fsRefrescar(){clearTimeout(FS_REF);FS_REF=setTimeout(()=>{try{refrescarVista()}catch(e){}fsPintarTab();try{if(typeof renderReg==='function'&&!$('t-reg').classList.contains('hidden'))renderReg()}catch(e){}},400)}
@@ -3363,12 +3373,12 @@ function renderResp(){if(!rsLun)rsLun=phcLunes(hoy());const dom=lzMas(rsLun,6),G
   <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">${G.map(g=>{const x=S[g],p=rsPeor(x),c=x?RS_N[p][2]:'#999';return`<button class="btn sm" data-g="${g}" style="border:2px solid ${c};color:${x?'#fff':c};background:${x?c:'transparent'};font-weight:900">G${g} ${x?'✔':''}</button>`}).join('')||'<span class="hint">No hay galpones de producción activos.</span>'}</div>
   <div style="margin-top:8px;font-weight:800">${hechos.length} de ${G.length} galpones inspeccionados</div>
   ${esta&&falt.length?`<button class="btn ok w" id="rsN" style="min-height:64px;font-size:19px;margin-top:10px">🫁 Inspeccionar${hechos.length?' (siguen '+falt.length+')':''}</button>`:''}
-  ${hechos.length?'<button class="btn w" id="rsR" style="min-height:54px;font-size:17px;margin-top:8px">📊 Reporte de la semana</button>':''}
+  <div class="row" style="margin-top:8px">${hechos.length?'<button class="btn" id="rsR" style="min-height:54px;font-size:16px">📊 Reporte de la semana</button>':''}<button class="btn" id="rsSg" style="min-height:54px;font-size:16px">📈 Seguimiento semanal</button></div>
   ${isAdmin()?'<button class="btn sm" id="rsP" style="margin-top:8px">📅 Día de la inspección y aviso</button>':''}</div>
   ${hechos.length?`<div class="card"><table class="tbl" style="width:100%;font-size:15px"><tr><th>Galpón</th>${RS_Z.map(z=>'<th>'+z[1]+'</th>').join('')}<th></th></tr>${hechos.map(g=>{const x=S[g];return`<tr><td><b>G${g}</b><div class="hint">${esc(fmtF(x.f).slice(0,5))}</div></td>${RS_Z.map(z=>'<td>'+rsTag(x.z[z[0]],1)+'</td>').join('')}<td>${esta&&(puedeBorrar()||x.n===cur.nombre)?`<button class="btn sm" data-ed="${x.id}">✏️</button>`:''}</td></tr>`}).join('')}</table></div>`:''}`;
  $('rsA').onclick=()=>{rsLun=lzMas(rsLun,-7);renderResp()};$('rsS').onclick=()=>{if(!esta){rsLun=lzMas(rsLun,7);renderResp()}};
  if($('rsN'))$('rsN').onclick=()=>rsForm(falt[0],null);
- if($('rsR'))$('rsR').onclick=()=>rsReporte(rsLun);
+ if($('rsR'))$('rsR').onclick=()=>rsReporte(rsLun);$('rsSg').onclick=()=>rsSeguimiento(6);
  $('respBox').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=+b.dataset.g,x=S[g];if(x)rsForm(g,x);else if(esta)rsForm(g,null)});
  $('respBox').querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{const x=REC.resp[b.dataset.ed];if(x)rsForm(x.g,x)});
  if($('rsP'))$('rsP').onclick=()=>{const ord=[1,2,3,4,5,6,0];modal('📅 Inspección respiratoria',`<label>Día de la semana</label>${lvChips('rsD',ord.map(x=>[String(x),PHC_DN[x]]),[String(C.dia)])}<label>Hora del aviso</label><input type="time" id="rsH" value="${C.h}"><div class="hint" style="margin-top:8px">Ese día, desde la hora indicada, el celular avisa a los usuarios del módulo hasta que se inspeccionen todos los galpones.</div>`,()=>{const d=lvChipsVal('rsD')[0];if(d==null)return'Elige un día';Object.assign(C,{dia:+d,h:$('rsH').value||'08:00'});saveCfg();try{compRevisar()}catch(e){}renderResp();toast('Guardado')});lvChipsToggle('rsD',false)}}
@@ -3399,12 +3409,70 @@ function rsReporte(lun){const D=rsDatos(lun),dom=lzMas(lun,6),ev=e=>e==='Mejoró
   <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${RS_N.map((n,i)=>`<div style="flex:1;min-width:70px;text-align:center;border-radius:10px;padding:6px;background:${n[2]};color:#fff"><div style="font-size:24px;font-weight:900">${D.cnt[i]}</div><div style="font-size:13px;font-weight:800">${n[1]}</div></div>`).join('')}</div>
   <div class="hint" style="margin-bottom:4px">Sin = sin problema · Mod. = moderado</div><table class="tbl" style="width:100%;font-size:14px"><tr><th>G</th>${RS_Z.map(z=>'<th>'+z[1]+'</th>').join('')}<th>Estado</th></tr>${D.fil.slice().sort((a,b)=>b.p-a.p||a.g-b.g).map(r=>`<tr><td><b>G${r.g}</b></td>${r.x?RS_Z.map(z=>'<td>'+rsTag(r.x.z[z[0]],1)+'</td>').join('')+'<td>'+rsTag(RS_N[r.p][0],1)+'<div>'+ev(r.ev)+'</div></td>':'<td colspan="4" class="hint">sin inspeccionar</td>'}</tr>`).join('')}</table>
   ${D.fil.some(r=>r.x&&r.x.obs)?'<div style="margin-top:8px"><b>Observaciones</b>'+D.fil.filter(r=>r.x&&r.x.obs).map(r=>`<div class="hint">G${r.g}: ${esc(r.x.obs)}</div>`).join('')+'</div>':''}
-  <div class="row" style="margin-top:10px"><button class="btn sm" id="rsW">📤 Compartir</button><button class="btn sm noExp" id="rsX">⬇ Excel</button></div>`,()=>{});
+  <div class="row" style="margin-top:10px"><button class="btn sm" id="rsW">📤 Texto</button><button class="btn sm" id="rsP1">📄 PDF</button><button class="btn sm noExp" id="rsX">⬇ Excel</button></div><button class="btn sm w" id="rsP3" style="margin-top:6px">📄 PDF con reporte + seguimiento</button>`,()=>{});
+ $('rsP1').onclick=()=>rsPdfCompartir('sem');$('rsP3').onclick=()=>rsPdfCompartir('ambos');
  $('rsW').onclick=async()=>{const t=rsTexto(lun);try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(t);toast('Reporte copiado')}catch(e){location.href='https://wa.me/?text='+encodeURIComponent(t)}};
  $('rsX').onclick=()=>{const r=[{c:['Reporte respiratorio · Granja de producción · semana '+fmtF(lun)+' al '+fmtF(dom)],s:1},{c:['Galpón',...RS_Z.map(z=>z[1]),'Estado del galpón','Semana anterior','Evolución','Fecha','Responsable','Observaciones'],s:1}];
   D.fil.forEach(x=>r.push({c:x.x?['G'+x.g,...RS_Z.map(z=>rsN(x.x.z[z[0]]).at(1)),RS_N[x.p][1],x.a>=0?RS_N[x.a][1]:'',x.ev,fmtF(x.x.f),x.x.n||'',x.x.obs||'']:['G'+x.g,'','','','Sin inspeccionar','','','','','']}));
   r.push({c:[]});RS_N.forEach((n,i)=>r.push({c:[n[1],D.cnt[i]]}));
   descargarXlsx('Respiratorio_'+lun+'.xlsx',[['Respiratorio',sheetXml(r,[9,13,13,13,16,16,11,11,16,30])]])}}
+/* seguimiento semanal: cómo evolucionó cada galpón en las últimas semanas */
+function rsSeguimiento(nS){nS=nS||8;const L0=phcLunes(hoy()),W=[];for(let i=nS-1;i>=0;i--)W.push(lzMas(L0,-7*i));const SM=W.map(l=>rsSem(l)),G=rsGals();
+ const peor=(g,i)=>{const x=SM[i][g];return x?rsPeor(x):-1};
+ const tend=g=>{const v=W.map((_,i)=>peor(g,i)).filter(p=>p>=0);if(v.length<2)return'';const a=v[v.length-2],b=v[v.length-1];return b<a?'▼':b>a?'▲':'='};
+ const cel=p=>p<0?'<td class="hint" style="text-align:center">–</td>':`<td style="text-align:center"><span title="${RS_N[p][1]}" style="display:inline-block;width:22px;height:22px;border-radius:6px;background:${RS_N[p][2]}"></span></td>`;
+ const cnt=W.map((_,i)=>RS_N.map((n,k)=>G.filter(g=>peor(g,i)===k).length));
+ modal('📈 Seguimiento semanal',`<div class="hint">Últimas ${nS} semanas · color = peor zona del galpón esa semana</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0">${RS_N.map(n=>`<span style="font-size:13px"><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${n[2]}"></span> ${n[1]}</span>`).join('')}</div>
+  <div style="overflow-x:auto"><table class="tbl" style="font-size:13px;min-width:100%"><tr><th>G</th>${W.map(l=>'<th style="text-align:center">'+fmtF(l).slice(0,5)+'</th>').join('')}<th></th></tr>
+  ${G.map(g=>`<tr><td><b>G${g}</b></td>${W.map((_,i)=>cel(peor(g,i))).join('')}<td style="font-weight:900;color:${tend(g)==='▲'?'var(--no)':tend(g)==='▼'?'var(--ok)':'#888'}">${tend(g)}</td></tr>`).join('')}
+  <tr><td><b>Graves</b></td>${cnt.map(c=>'<td style="text-align:center;font-weight:800;color:var(--no)">'+(c[3]||'')+'</td>').join('')}<td></td></tr>
+  <tr><td><b>Mod.</b></td>${cnt.map(c=>'<td style="text-align:center;font-weight:800;color:#e07000">'+(c[2]||'')+'</td>').join('')}<td></td></tr></table></div>
+  <div class="hint" style="margin-top:6px">▲ empeoró · ▼ mejoró · = igual (última semana contra la anterior). Toca una semana en ◀ ▶ para ver el detalle por zona.</div>
+  <div class="row" style="margin-top:10px"><button class="btn sm" id="rsSW">📤 Texto</button><button class="btn sm" id="rsP2">📄 PDF</button><button class="btn sm noExp" id="rsSX">⬇ Excel</button></div><button class="btn sm w" id="rsP4" style="margin-top:6px">📄 PDF con reporte + seguimiento</button>`,()=>{});
+ $('rsP2').onclick=()=>rsPdfCompartir('seg');$('rsP4').onclick=()=>rsPdfCompartir('ambos');
+ $('rsSW').onclick=async()=>{let t='📈 *Seguimiento respiratorio · Producción*\n'+fmtF(W[0])+' al '+fmtF(lzMas(W[W.length-1],6))+'\n';
+  const ab=['S','L','M','G'];t+='(S sin problema · L leve · M moderado · G grave)\n\n';G.forEach(g=>{t+='G'+g+': '+W.map((_,i)=>{const p=peor(g,i);return p<0?'–':ab[p]}).join(' ')+(tend(g)?' '+tend(g):'')+'\n'});
+  try{if(navigator.share){await navigator.share({text:t.trim()});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(t.trim());toast('Seguimiento copiado')}catch(e){location.href='https://wa.me/?text='+encodeURIComponent(t.trim())}};
+ $('rsSX').onclick=()=>{const r=[{c:['Seguimiento respiratorio · Granja de producción · '+fmtF(W[0])+' al '+fmtF(lzMas(W[W.length-1],6))],s:1},{c:['Galpón',...W.map(l=>'Sem. '+fmtF(l)),'Tendencia'],s:1}];
+  G.forEach(g=>r.push({c:['G'+g,...W.map((_,i)=>{const p=peor(g,i);return p<0?'':RS_N[p][1]}),tend(g)==='▲'?'Empeoró':tend(g)==='▼'?'Mejoró':tend(g)==='='?'Igual':'']}));
+  r.push({c:[]});r.push({c:['Galpones graves',...cnt.map(c=>c[3])]});r.push({c:['Galpones moderados',...cnt.map(c=>c[2])]});r.push({c:['Galpones leves',...cnt.map(c=>c[1])]});r.push({c:['Sin problema',...cnt.map(c=>c[0])]});
+  const r2=[{c:['Semana','Fecha','Galpón',...RS_Z.map(z=>z[1]),'Estado del galpón','Responsable','Observaciones'],s:1}];
+  W.forEach((l,i)=>G.forEach(g=>{const x=SM[i][g];if(x)r2.push({c:[fmtF(l),fmtF(x.f),'G'+g,...RS_Z.map(z=>rsN(x.z[z[0]]).at(1)),RS_N[rsPeor(x)][1],x.n||'',x.obs||'']})}));
+  descargarXlsx('Respiratorio_seguimiento_'+hoy()+'.xlsx',[['Seguimiento',sheetXml(r,[18,...W.map(()=>14),12])],['Detalle',sheetXml(r2,[12,11,8,13,13,13,16,16,30])]])}}
+/* PDF del reporte semanal, del seguimiento o de ambos (sin librerías, se comparte por WhatsApp) */
+const RS_RGB={sin:'0.11 0.48 0.24',leve:'0.79 0.6 0',mod:'0.88 0.44 0',grave:'0.78 0.16 0.16'};
+function rsPdfArmar(pages,W,H){const parts=[],offs=[];let len=0;const add=b=>{if(typeof b==='string')b=Uint8Array.from(b,c=>c.charCodeAt(0)&255);parts.push(b);len+=b.length};
+ const objs=[],obj=b=>{objs.push(b);return objs.length};const f1=obj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'),f2=obj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+ const pagesId=objs.length+1+pages.length*2,kids=[];pages.forEach(ops=>{const cid=obj({stream:ops.join('\n')});kids.push(obj(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${cid} 0 R >>`))});
+ obj(`<< /Type /Pages /Kids [${kids.map(k=>k+' 0 R').join(' ')}] /Count ${kids.length} >>`);const cat=obj(`<< /Type /Catalog /Pages ${pagesId} 0 R >>`);
+ add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');objs.forEach((o,i)=>{offs.push(len);add(`${i+1} 0 obj\n`);if(typeof o==='string')add(o+'\n');else{const b=Uint8Array.from(o.stream,c=>c.charCodeAt(0)&255);add(`<< /Length ${b.length} >>\nstream\n`);add(b);add('\nendstream\n')}add('endobj\n')});
+ const xr=len;add(`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+offs.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root ${cat} 0 R >>\nstartxref\n${xr}\n%%EOF`);
+ return new Blob(parts,{type:'application/pdf'})}
+function rsPdf(cual){const W=595,H=842,M=36,pages=[];let ops=[],y=0;const lun=rsLun||phcLunes(hoy());
+ const txt=(t,x,yy,size,bold,rgb,centro,ancho)=>{const s=String(t);let xx=x;if(centro)xx=x+(ancho-s.length*size*(bold?0.55:0.5))/2;ops.push(`BT ${rgb||'0 0 0'} rg /${bold?'F2':'F1'} ${size} Tf ${xx.toFixed(1)} ${yy.toFixed(1)} Td (${inPdfTxt(s)}) Tj ET`)};
+ const rect=(x,yy,w,h,rgb)=>ops.push(`${rgb} rg ${x.toFixed(1)} ${yy.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re f`);
+ const linea=yy=>ops.push(`0.85 0.85 0.85 RG 0.5 w ${M} ${yy.toFixed(1)} m ${W-M} ${yy.toFixed(1)} l S`);
+ const cab=(tit,sub)=>{if(ops.length)pages.push(ops);ops=[];rect(0,H-80,W,80,'0.478 0.122 0.169');txt('GRANJA SANTA CLARITA - Granja de producción',M,H-38,16,true,'1 1 1');txt(tit+'  -  '+sub,M,H-60,12,false,'1 1 1');y=H-105};
+ const etq=(k,x,yy,w)=>{const n=rsN(k),z=w<75&&n[1].length>9?7.5:9;rect(x,yy-5,w,17,RS_RGB[n[0]]);txt(n[1],x,yy,z,true,'1 1 1',true,w)};
+ const leyenda=()=>{let x=M;RS_N.forEach(n=>{rect(x,y-2,10,10,RS_RGB[n[0]]);txt(n[1],x+14,y,9);x+=90});y-=22};
+ if(cual!=='seg'){const D=rsDatos(lun),dom=lzMas(lun,6);cab('Reporte respiratorio semanal','semana '+fmtF(lun)+' al '+fmtF(dom));
+  const bw=(W-2*M-30)/4;RS_N.forEach((n,i)=>{const x=M+i*(bw+10);rect(x,y-38,bw,48,RS_RGB[n[0]]);txt(String(D.cnt[i]),x,y-14,22,true,'1 1 1',true,bw);txt(n[1],x,y-32,10,true,'1 1 1',true,bw)});y-=62;
+  const cx=[M,M+70,M+160,M+250,M+340,M+430];rect(M,y-6,W-2*M,20,'0.93 0.93 0.93');['Galpón','Tanque','Medio','Final','Estado','Evolución'].forEach((h,i)=>txt(h,cx[i]+4,y,10,true));y-=24;
+  D.fil.slice().sort((a,b)=>b.p-a.p||a.g-b.g).forEach(r=>{if(y<M+40){cab('Reporte respiratorio semanal','continuación')}txt('G'+r.g,cx[0]+4,y,11,true);
+   if(r.x){RS_Z.forEach((z,i)=>etq(r.x.z[z[0]],cx[i+1],y,80));etq(RS_N[r.p][0],cx[4],y,80);txt(r.ev,cx[5]+4,y,10,true,r.ev==='Empeoró'?'0.78 0.16 0.16':r.ev==='Mejoró'?'0.11 0.48 0.24':'0.4 0.4 0.4')}else txt('Sin inspeccionar',cx[1]+4,y,10,false,'0.5 0.5 0.5');y-=22;linea(y+9)});
+  const obs=D.fil.filter(r=>r.x&&r.x.obs);if(obs.length){y-=8;txt('Observaciones',M,y,11,true);y-=16;obs.forEach(r=>{inPdfWrap('G'+r.g+': '+r.x.obs,10,W-2*M).forEach(l=>{if(y<M+20)cab('Reporte respiratorio semanal','continuación');txt(l,M,y,10);y-=13})})}
+  y-=10;const res=[...new Set(D.fil.filter(r=>r.x).map(r=>r.x.n).filter(Boolean))];if(res.length)txt('Inspeccionado por: '+res.join(', '),M,y,9,false,'0.4 0.4 0.4');y-=18;leyenda()}
+ if(cual!=='sem'){const nS=6,L0=phcLunes(hoy()),Wk=[];for(let i=nS-1;i>=0;i--)Wk.push(lzMas(L0,-7*i));const SM=Wk.map(l=>rsSem(l)),G=rsGals(),peor=(g,i)=>{const x=SM[i][g];return x?rsPeor(x):-1};
+  const tend=g=>{const v=Wk.map((_,i)=>peor(g,i)).filter(p=>p>=0);if(v.length<2)return'';const a=v[v.length-2],b=v[v.length-1];return b<a?'Mejoró':b>a?'Empeoró':'Igual'};
+  cab('Seguimiento semanal respiratorio',fmtF(Wk[0])+' al '+fmtF(lzMas(Wk[nS-1],6)));
+  const c0=M+60,cw=(W-2*M-60-80)/nS;rect(M,y-6,W-2*M,20,'0.93 0.93 0.93');txt('Galpón',M+4,y,10,true);Wk.forEach((l,i)=>txt('Sem '+fmtF(l).slice(0,5),c0+i*cw,y,9,true,null,true,cw));txt('Tendencia',c0+nS*cw+6,y,10,true);y-=24;
+  G.forEach(g=>{if(y<M+60)cab('Seguimiento semanal respiratorio','continuación');txt('G'+g,M+4,y,11,true);Wk.forEach((_,i)=>{const p=peor(g,i);if(p<0)txt('-',c0+i*cw,y,10,false,'0.5 0.5 0.5',true,cw);else etq(RS_N[p][0],c0+i*cw+3,y,cw-6)});const t=tend(g);txt(t,c0+nS*cw+6,y,10,true,t==='Empeoró'?'0.78 0.16 0.16':t==='Mejoró'?'0.11 0.48 0.24':'0.4 0.4 0.4');y-=22;linea(y+9)});
+  y-=6;[[3,'Graves'],[2,'Moderados'],[1,'Leves'],[0,'Sin problema']].forEach(([k,n])=>{txt(n,M+4,y,9,true);Wk.forEach((_,i)=>{const c=G.filter(g=>peor(g,i)===k).length;txt(c?String(c):'-',c0+i*cw,y,10,true,RS_RGB[RS_N[k][0]],true,cw)});y-=16});y-=10;leyenda()}
+ pages.push(ops);return new File([rsPdfArmar(pages,W,H)],'Respiratorio_'+(cual==='sem'?'semana_':cual==='seg'?'seguimiento_':'reporte_')+lun+'.pdf',{type:'application/pdf'})}
+async function rsPdfCompartir(cual){let f;try{f=rsPdf(cual)}catch(e){toast('No se pudo crear el PDF: '+e.message);return}
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:f.name});return}}catch(e){if(e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('PDF descargado')}
 /* aviso semanal hasta que se inspeccionen todos los galpones */
 function rsTick(){if(!cur||!acceso('resp'))return;const C=rsCfg(),d=new Date(),hy=hoy(),lun=phcLunes(hy);if(d.getDay()!==C.dia||d.toTimeString().slice(0,5)<C.h||d.getHours()>=20)return;
  const fl=rsGals().filter(g=>!rsSem(lun)[g]);if(fl.length&&!lvAvisado('rs|'+hy+'|'+Math.floor(d.getHours()/2)))appNotificar('🔔 Toca la inspección respiratoria','Faltan '+fl.length+' galpón(es).','resp')}
