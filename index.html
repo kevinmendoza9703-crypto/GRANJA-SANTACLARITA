@@ -398,14 +398,18 @@ tr.tot td{font-weight:900;background:#faf1ec}
 .tbl{border-collapse:collapse}.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:5px 4px;text-align:left}
 
 /* encabezado compacto (v12.5) */
+header>div:first-child{display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;min-width:0;flex:1}
+header h1{flex:1 1 100%;white-space:nowrap}
+header .sub{white-space:nowrap}
 header{padding:5px 10px;gap:6px}
 header h1{font-size:16px;line-height:1.15}
 header .autor{display:none}
 header .sub{font-size:12px;line-height:1.2}
-.hsync{font-size:11.5px;padding:1px 7px;margin-top:2px}
+.hsync{font-size:11px;padding:1px 6px;margin-top:0}
 .uch{gap:4px}
 .uch button{min-height:34px;padding:4px 9px;font-size:13px;border-radius:8px}
 .uch span{font-size:12px;max-width:88px}
+@media(max-width:400px){.uch #uChip{display:none}}
 </style>
 </head>
 <body>
@@ -891,9 +895,9 @@ header .sub{font-size:12px;line-height:1.2}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Aplicativo Granja v12.6 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Aplicativo Granja v12.7 · Kevin Mendoza Astocaza</div>
 </section>
-<div id="verPie" style="text-align:center;font-size:13px;color:#8a8079;padding:14px 0 6px">Aplicativo Granja v12.6</div>
+<div id="verPie" style="text-align:center;font-size:13px;color:#8a8079;padding:14px 0 6px">Aplicativo Granja v12.7</div>
 
 </main>
 <div id="zEd" class="hidden" role="dialog" aria-modal="true">
@@ -1000,7 +1004,7 @@ header .sub{font-size:12px;line-height:1.2}
 </div>
 <div id="fotoV" class="hidden"><div class="fvb"><button class="btn sm" id="fvCerrar">✖ Cerrar</button><button class="btn sm" id="fvMenos">－</button><button class="btn sm" id="fvMas">＋</button><button class="btn sm" id="fvGirar">⟳ Girar</button><button class="btn sm danger" id="fvBorrar">Borrar</button></div><div class="fvs" id="fvS"><img id="fvImg" alt="Foto del parte"></div></div>
 <div id="login" class="overlay hidden"><div class="lbox">
- <div class="logo"><div><img src="icon-192.png" alt="" style="width:96px;height:96px;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.3)"></div><b>Aplicativo Granja</b><div style="font-size:13px;font-weight:600;opacity:.75;margin-top:2px">Kevin Mendoza</div><div style="font-size:12px;opacity:.6;margin-top:2px">Aplicativo Granja v12.6</div></div>
+ <div class="logo"><div><img src="icon-192.png" alt="" style="width:96px;height:96px;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.3)"></div><b>Aplicativo Granja</b><div style="font-size:13px;font-weight:600;opacity:.75;margin-top:2px">Kevin Mendoza</div><div style="font-size:12px;opacity:.6;margin-top:2px">Aplicativo Granja v12.7</div></div>
  <div class="card" id="lgNormal">
   <h2>Iniciar sesión</h2>
   <label>Usuario</label><input id="lgU" autocomplete="username" autocapitalize="none">
@@ -3335,7 +3339,7 @@ function lzMarcoAjustar(){const f=$('lzFrame');if(!f||$('t-luz').classList.conta
  de.style.setProperty('--vt',Math.max(0,top-r.top)+'px');de.style.setProperty('--vh',Math.max(200,bot-top)+'px')}
 setInterval(lzMarcoAjustar,400);window.addEventListener('scroll',lzMarcoAjustar,{passive:true});
 function lzAbrirMarco(){try{lzDesdeV7();lzCalendario()}catch(e){}const f=$('lzFrame');
- const u='luces/index.html?granja=1&embed=1&v=12.6&n='+encodeURIComponent(cur?cur.nombre:'');if(!f.src||f.dataset.u!==(cur?cur.u:'')){f.dataset.u=cur?cur.u:'';f.src=u}
+ const u='luces/index.html?granja=1&embed=1&v=12.7&n='+encodeURIComponent(cur?cur.nombre:'');if(!f.src||f.dataset.u!==(cur?cur.u:'')){f.dataset.u=cur?cur.u:'';f.src=u}
  window.scrollTo(0,0);setTimeout(lzMarcoAjustar,50);setTimeout(lzMarcoAjustar,600);fsLucesEspejo()}
 window.addEventListener('resize',lzMarcoAjustar);
 let FS_REF=null;function fsRefrescar(){clearTimeout(FS_REF);FS_REF=setTimeout(()=>{try{refrescarVista()}catch(e){}fsPintarTab();try{if(typeof renderReg==='function'&&!$('t-reg').classList.contains('hidden'))renderReg()}catch(e){}},400)}
@@ -3924,7 +3928,7 @@ $('pushVer').onclick=async()=>{$('pushVerRes').textContent='Consultando…';try{
 let auto={on:false,t:null,ult:'',ok:'',err:'',vueltas:0};
 function autoPend(){return(cola?cola.length:0)+(typeof colaT!=='undefined'?colaT.length:0)+(typeof colaL!=='undefined'?colaL.length:0)}
 function pintaSync(){const e=$('hdrSync');if(!e)return;if(!cfg.gsUrl||!cur){e.classList.add('hidden');return}e.classList.remove('hidden');const n=autoPend();
- const vivo=typeof FS==='object'&&FS&&FS.ok&&navigator.onLine!==false&&!(colaX&&colaX.length);if(vivo){e.textContent=(FS.cola.length?'⚡ Enviando '+FS.cola.length+'…':'⚡ En vivo'+(FS.ultRx?' · recibido '+FS.ultRx:''))+(n?' · hoja: '+n+' por subir':'');return}
+ const vivo=typeof FS==='object'&&FS&&FS.ok&&navigator.onLine!==false&&!(colaX&&colaX.length);if(vivo){e.textContent=(FS.cola.length?'⚡ Enviando '+FS.cola.length+'…':'⚡ En vivo')+(n?' · '+n+' por subir':'');return}
  e.textContent=(colaX&&colaX.length&&navigator.onLine!==false&&!auto.on&&!sincronizando)?'🔴 '+colaX.length+' rechazado(s) · toca aquí':navigator.onLine===false?'⚪ Sin internet'+(n?' · '+n+' por subir':''):auto.sub&&n||sincronizando?'🔄 Subiendo '+n+'…':auto.baj&&!auto.ok?'🔄 Sincronizando…':auto.err&&n?'🟠 '+n+' por subir · reintentando':n?'🟡 '+n+' por subir':auto.ok?'🟢 Sincronizado '+auto.ok:'🟡 Conectando…'}
 function autoSubir(){clearTimeout(auto.t);auto.t=setTimeout(()=>syncTodo(false),1500);setTimeout(pintaSync,0)}
 async function syncTodo(forzar){if(!cfg.gsUrl||!cur||navigator.onLine===false){pintaSync();return}if(auto.on)return;auto.on=true;auto.sub=true;pintaSync();
