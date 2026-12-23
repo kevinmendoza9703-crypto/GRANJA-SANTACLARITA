@@ -915,9 +915,9 @@ header .sub{font-size:12px;line-height:1.2}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Aplicativo Granja v14.0 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Aplicativo Granja v14.1 · Kevin Mendoza Astocaza</div>
 </section>
-<div id="verPie" style="text-align:center;font-size:13px;color:#8a8079;padding:14px 0 6px">Aplicativo Granja v14.0</div>
+<div id="verPie" style="text-align:center;font-size:13px;color:#8a8079;padding:14px 0 6px">Aplicativo Granja v14.1</div>
 
 </main>
 <div id="zEd" class="hidden" role="dialog" aria-modal="true">
@@ -1027,7 +1027,7 @@ header .sub{font-size:12px;line-height:1.2}
 </div>
 <div id="fotoV" class="hidden"><div class="fvb"><button class="btn sm" id="fvCerrar">✖ Cerrar</button><button class="btn sm" id="fvMenos">－</button><button class="btn sm" id="fvMas">＋</button><button class="btn sm" id="fvGirar">⟳ Girar</button><button class="btn sm danger" id="fvBorrar">Borrar</button></div><div class="fvs" id="fvS"><img id="fvImg" alt="Foto del parte"></div></div>
 <div id="login" class="overlay hidden"><div class="lbox">
- <div class="logo"><div><img src="icon-192.png" alt="" style="width:96px;height:96px;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.3)"></div><b>Aplicativo Granja</b><div style="font-size:13px;font-weight:600;opacity:.75;margin-top:2px">Kevin Mendoza</div><div style="font-size:12px;opacity:.6;margin-top:2px">Aplicativo Granja v14.0</div></div>
+ <div class="logo"><div><img src="icon-192.png" alt="" style="width:96px;height:96px;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.3)"></div><b>Aplicativo Granja</b><div style="font-size:13px;font-weight:600;opacity:.75;margin-top:2px">Kevin Mendoza</div><div style="font-size:12px;opacity:.6;margin-top:2px">Aplicativo Granja v14.1</div></div>
  <div class="card" id="lgNormal">
   <h2>Iniciar sesión</h2>
   <label>Usuario</label><input id="lgU" autocomplete="username" autocapitalize="none">
@@ -3503,7 +3503,7 @@ function lzMarcoAjustar(){const f=$('lzFrame');if(!f||$('t-luz').classList.conta
  de.style.setProperty('--vt',Math.max(0,top-r.top)+'px');de.style.setProperty('--vh',Math.max(200,bot-top)+'px')}
 setInterval(lzMarcoAjustar,400);window.addEventListener('scroll',lzMarcoAjustar,{passive:true});
 function lzAbrirMarco(){try{lzDesdeV7();lzCalendario()}catch(e){}const f=$('lzFrame');
- const u='luces/index.html?granja=1&embed=1&v=14.0&n='+encodeURIComponent(cur?cur.nombre:'');if(!f.src||f.dataset.u!==(cur?cur.u:'')){f.dataset.u=cur?cur.u:'';f.src=u}
+ const u='luces/index.html?granja=1&embed=1&v=14.1&n='+encodeURIComponent(cur?cur.nombre:'');if(!f.src||f.dataset.u!==(cur?cur.u:'')){f.dataset.u=cur?cur.u:'';f.src=u}
  window.scrollTo(0,0);setTimeout(lzMarcoAjustar,50);setTimeout(lzMarcoAjustar,600);fsLucesEspejo()}
 window.addEventListener('resize',lzMarcoAjustar);
 let FS_REF=null;function fsRefrescar(){clearTimeout(FS_REF);FS_REF=setTimeout(()=>{try{refrescarVista()}catch(e){}fsPintarTab();try{if(typeof renderReg==='function'&&!$('t-reg').classList.contains('hidden'))renderReg()}catch(e){}},400)}
@@ -3517,7 +3517,7 @@ function fsEscuchar(){FS.subs.forEach(u=>{try{u()}catch(e){}});FS.subs=[];
    e=>{FS.ok=false;FS.err=e.code||e.message;pintaSync();if(e.code==='permission-denied'){fsSinPermiso();if(!FS.db)return}clearTimeout(FS.t);FS.t=setTimeout(fsEscuchar,20000)}))})}
 /* ---------- ACCESO: permiso personal por usuario (Apps Script 8.0) ----------
    Con usuario y contraseña la hoja entrega un permiso de 30 días para la hoja (cfg.gsKey) y otro para Firebase. Se renueva solo. */
-const APP_V='14.0';let SES_P=null,SES_FB=null,SES_NO=null;
+const APP_V='14.1';let SES_P=null,SES_FB=null,SES_NO=null;
 function sesOk(){return !!cur&&/^s1\./.test(cfg.gsKey||'')&&load('sesU','')===cur.u&&+load('sesHasta',0)>Date.now()}
 async function sesPedir(u,h){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),60000);let j;
  try{const r=await fetch(limpiarUrl(cfg.gsUrl),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'entrar',u,h,v:APP_V}),redirect:'follow',credentials:'omit',cache:'no-store',signal:ac.signal});j=JSON.parse(await r.text())}
@@ -3707,11 +3707,11 @@ setInterval(rsTick,60000);setTimeout(rsTick,15000);
 
 /* ---------- MAPA DE GALPONES: croquis fácil de leer en el celular (posiciones del plano oficial SC II) ---------- */
 /* filas de arriba (comedor) hacia abajo (necropsia); columnas de la puerta hacia el tanque */
-const MP_W=440,MP_H=604,MP_G=(()=>{const o={};for(let f=0;f<6;f++)for(let c=0;c<4;c++)o[14+f*4-c]={f,c,x:[95,167,239,311][c],y:[60,152,222,314,384,476][f],w:54,h:58};return o})();
+const MP_W=440,MP_H=604,MP_G=(()=>{const o={};for(let f=0;f<6;f++)for(let c=0;c<4;c++)o[14+f*4-c]={f,c,x:[108,177,246,315][c],y:[60,152,222,314,384,476][f],w:53,h:58};return o})();
 const MP_REF=[{id:'pta',n:'Puerta principal',i:'🚪',x:4,y:214,w:84,h:92,p:1},{id:'com',n:'Comedor',i:'🍽️',x:4,y:58,w:84,h:62,p:1},{id:'nec',n:'Necropsia',i:'🩺',x:4,y:462,w:84,h:58,p:1},{id:'tan',n:'Tanque principal',i:'💧',x:379,y:62,w:59,h:88,p:1},
  {id:'ves',n:'Vestuario',i:'👕',x:3,y:12,w:85,h:44},{id:'ba1',n:'Baño 1',i:'🚻',x:4,y:128,w:84,h:40},{id:'alm',n:'Almacén',i:'📦',x:172,y:550,w:76,h:46},{id:'ba2',n:'Baño 2',i:'🚻',x:256,y:550,w:76,h:46},{id:'poz',n:'Pozo séptico',i:'⚠️',x:4,y:546,w:84,h:50}];
-/* 3 caminos principales (entre las filas 1-2, 3-4 y 5-6) y 3 que los cruzan de arriba abajo, entre las columnas */
-const MP_CAM=[135,297,459],MP_CRU=[158,230,302],mpCru=(d,b)=>{const c=MP_G[b].c,x=d&&MP_G[d]?MP_G[d].c:-1;return[c-1,c].filter(v=>v>=0&&v<3).sort((p,q)=>Math.abs(p+.5-x)-Math.abs(q+.5-x))[0]},mpEn=(f,c)=>Object.keys(MP_G).find(k=>MP_G[k].f===f&&MP_G[k].c===c),mpCam=g=>MP_G[g].f>>1;
+/* 3 caminos principales (entre las filas 1-2, 3-4 y 5-6) y 4 que los cruzan de arriba abajo: el del lado de la puerta y 3 entre las columnas */
+const MP_CAM=[135,297,459],MP_CRU=[97,169,238,307],mpCru=(d,b)=>{const c=MP_G[b].c,x=d&&MP_G[d]?MP_G[d].c:-1;return[c,c+1].filter(v=>v<4).sort((p,q)=>Math.abs(p-.5-x)-Math.abs(q-.5-x))[0]},mpEn=(f,c)=>Object.keys(MP_G).find(k=>MP_G[k].f===f&&MP_G[k].c===c),mpCam=g=>MP_G[g].f>>1;
 const MP_PAL=['#2e7d32','#1565c0','#c77700','#8e24aa','#00838f','#c62828','#5d4037','#455a64'];
 let mpSel=null,mpDes=null,mpEd=0,mpQ='',mpTmp=null;
 const mpRefs=()=>mpTmp||(Array.isArray(cfg.mapaG)&&cfg.mapaG.length?cfg.mapaG.map(x=>x.id==='pta'&&x.x===4&&x.y===186?{...x,y:214}:x):MP_REF),mpOrd=n=>['1.er','2.º','3.er','4.º'][n]||(n+1)+'.º';
@@ -3719,7 +3719,7 @@ const mpLote=g=>{const pc=pcfg(g);return String(pc.lote||'').trim()},mpLotes=()=
 /* camino por los pasillos, desde la puerta (o desde el galpón donde está la persona) */
 function mpCamino(a,b){const pto=g=>{const p=MP_G[g],y=MP_CAM[mpCam(g)]+8;return{x:p.x+p.w/2,y,b:p.f%2?p.y+3:p.y+p.h-3}},B=pto(b),P=[];
  if(a&&MP_G[a]){const A=pto(a);P.push([A.x,A.b],[A.x,A.y]);if(mpCam(a)!==mpCam(b)){const v=MP_CRU[mpCru(a,b)];P.push([v,A.y],[v,B.y])}}
- else{const D=mpRefs().find(r=>r.id==='pta');if(!D)return null;const y=D.y+D.h/2,e=MP_CAM[1]+8,m=Math.min(D.x+D.w/2,80);P.push(...(Math.abs(y-e)<=D.h/2?[[D.x+D.w-2,e]]:[[m,y<e?D.y+D.h:D.y],[m,e]]));if(mpCam(b)!==1){const v=MP_CRU[mpCru(null,b)];P.push([v,e],[v,B.y])}}
+ else{const D=mpRefs().find(r=>r.id==='pta');if(!D)return null;const y=D.y+D.h/2;P.push([D.x+D.w-2,y],[MP_CRU[0],y],[MP_CRU[0],B.y])}
  P.push([B.x,B.y],[B.x,B.b]);return P}
 function mpTexto(s,mk){const w=String(s).split(' ');if(w.length<2||s.length<10)return[s];return[w.slice(0,-1).join(' '),w[w.length-1]]}
 const mpTono=(h,f)=>'#'+[1,3,5].map(i=>{const v=parseInt(h.slice(i,i+2),16);return Math.round(f>0?v+(255-v)*f:v*(1+f)).toString(16).padStart(2,'0')}).join('');
@@ -3735,8 +3735,8 @@ const mpPorton=(x,y)=>`<g transform="translate(${x-23},${y})"><rect x="0" y="0" 
 function mpSvg(o){o=o||{};const sel=o.sel??null,des=o.des??null,L=acceso('prod')?mpLotes():[];let s=`<svg xmlns="http://www.w3.org/2000/svg" id="mpSvg" viewBox="0 0 ${MP_W} ${MP_H}" font-family="Arial,Helvetica,sans-serif" style="width:100%;display:block;border-radius:14px;${mpEd?'touch-action:none':''}" role="img" aria-label="Mapa de los galpones"><rect width="${MP_W}" height="${MP_H}" fill="#b9d7a0"/>`;
  for(let i=0;i<70;i++)s+=`<path d="M${(i*97)%436},${(i*61)%600} l2,-4 l2,4" stroke="#9cc182" stroke-width="1.2" fill="none"/>`;
  s+=`<rect x="-4" y="6" width="98" height="594" rx="10" fill="#dfd7ae"/><g transform="translate(409,28) rotate(-8)" pointer-events="none"><circle r="17" fill="#fff" opacity=".92"/><path d="M0,-13 L5,2 H-5 Z" fill="#d50000"/><path d="M0,13 L5,2 H-5 Z" fill="#777"/></g><text x="385" y="33" text-anchor="middle" font-size="13" font-weight="900" fill="#333">N</text>`;
- {const D=mpRefs().find(q=>q.id==='pta'),m=D?Math.min(D.x+D.w/2,80):46;s+=`<g fill="none" stroke-linejoin="round"><path d="M${m},${D?D.y+D.h/2:MP_CAM[1]} V${MP_CAM[1]} H100" stroke="#cdb98c" stroke-width="26"/><path d="M${m},${D?D.y+D.h/2:MP_CAM[1]} V${MP_CAM[1]} H100" stroke="#e9d9b6" stroke-width="24"/></g>`}
- s+=MP_CRU.map(x=>`<rect x="${x-8.500}" y="48" width="17" height="498" rx="6" fill="#e9d9b6" stroke="#cdb98c" stroke-width="1"/>`).join('')+MP_CAM.map(y=>`<rect x="87.500" y="${y-15}" width="286" height="30" rx="7" fill="#e9d9b6" stroke="#cdb98c" stroke-width="1"/>`).join('')+MP_CRU.map(x=>`<rect x="${x-7.900}" y="49" width="15.800" height="496" rx="6" fill="#e9d9b6"/><path d="M${x},52 V543" stroke="#fff" stroke-width="1.5" stroke-dasharray="7 6"/>`).join('')+MP_CAM.map((y,i)=>`<path d="M92,${y+8} H368" stroke="#fff" stroke-width="1.5" stroke-dasharray="7 6"/><rect x="196" y="${y-13}" width="68" height="14" rx="7" fill="#5d4a36"/><text x="230" y="${y-2.500}" text-anchor="middle" font-size="10.500" font-weight="800" fill="#fff">CAMINO ${i+1}</text>`).join('');
+ {const D=mpRefs().find(q=>q.id==='pta');if(D){const y=D.y+D.h/2,x=D.x+D.w/2;s+=`<path d="M${x},${y} H${MP_CRU[0]}" stroke="#cdb98c" stroke-width="26"/><path d="M${x},${y} H${MP_CRU[0]}" stroke="#e9d9b6" stroke-width="24"/>`}}
+ s+=MP_CRU.map(x=>`<rect x="${x-8.500}" y="48" width="17" height="498" rx="6" fill="#e9d9b6" stroke="#cdb98c" stroke-width="1"/>`).join('')+MP_CAM.map(y=>`<rect x="87.500" y="${y-15}" width="286" height="30" rx="7" fill="#e9d9b6" stroke="#cdb98c" stroke-width="1"/>`).join('')+MP_CRU.map(x=>`<rect x="${x-7.900}" y="49" width="15.800" height="496" rx="6" fill="#e9d9b6"/><path d="M${x},52 V543" stroke="#fff" stroke-width="1.5" stroke-dasharray="7 6"/>`).join('')+MP_CAM.map((y,i)=>`<path d="M92,${y+8} H368" stroke="#fff" stroke-width="1.5" stroke-dasharray="7 6"/><rect x="204" y="${y-13}" width="68" height="14" rx="7" fill="#5d4a36"/><text x="238" y="${y-2.500}" text-anchor="middle" font-size="10.500" font-weight="800" fill="#fff">CAMINO ${i+1}</text>`).join('');
  Object.keys(MP_G).forEach(k=>{const g=+k,p=MP_G[g],on=sel===g,me=des===g,op=typeof sel==='number'&&!on&&!me?.42:1;s+=`<g data-mg="${g}" opacity="${op}" style="cursor:pointer"><rect x="${p.x-2}" y="${p.y-5}" width="${p.w+4}" height="${p.h+10}" fill="transparent"/>${mpNave(g,on,me)}</g>`});
  if(L.length&&!mpEd){const h=20+L.length*21,y=Math.min(210,520-h);s+=`<rect x="380" y="${y}" width="57" height="${h}" rx="8" fill="#fff" opacity=".93"/><text x="408.500" y="${y+13}" text-anchor="middle" font-size="10.500" font-weight="800" fill="#555">LOTES</text>`+L.map((l,i)=>`<rect x="384" y="${y+20+i*21}" width="49" height="17" rx="4" fill="${MP_PAL[i%MP_PAL.length]}"/><text x="408.500" y="${y+32.500+i*21}" text-anchor="middle" font-size="${Math.min(12,45/Math.max(1,l.length)/.58).toFixed(1)}" font-weight="800" fill="#fff">${esc(l)}</text>`).join('')}
  mpRefs().forEach(r=>{const on=sel===r.id,T=mpTexto(r.n),cx=r.x+r.w/2,dib=(r.id==='tan'&&r.i==='💧')||(r.id==='pta'&&r.i==='🚪'),ih=dib?(r.id==='tan'?44:36):r.h>=54?26:0,fs=Math.min(13.5,(r.w-6)/Math.max(...T.map(t=>t.length))/.58),bg=r.id==='pta'?'#1f3864':r.id==='tan'?'#0277bd':r.p?'#7b1f2b':'#fff',fg=r.p?'#fff':'#2b2b2b';
@@ -3750,11 +3750,11 @@ function mpSvg(o){o=o||{};const sel=o.sel??null,des=o.des??null,L=acceso('prod')
 /* indicaciones en palabras */
 function mpComo(g,d){const B=MP_G[g],k=mpCam(g);if(d===g)return'Estás en este galpón.';
  /* cruce que llega a la esquina del galpón, contado desde donde está la persona */
- const cruce=(o,f)=>{const v=mpCru(o,g),sube=k<f>>1,lej=Math.abs(k-(f>>1))>1,antes=sube?B.f%2===1:B.f%2===0;return'dobla entre el <b>G'+mpEn(f,v)+' y G'+mpEn(f,v+1)+'</b> hacia '+(sube?'el comedor':'necropsia')+(lej?', cruza el Camino 2':'')+' hasta el <b>Camino '+(k+1)+'</b>. Está en la esquina del lado '+(B.c>v?'del tanque':'de la puerta')+(antes?', antes de cruzarlo.':', al cruzarlo.')};
+ const cruce=(o,f)=>{const v=mpCru(o,g),sube=k<f>>1,lej=Math.abs(k-(f>>1))>1,antes=sube?B.f%2===1:B.f%2===0;return(v?'dobla entre el <b>G'+mpEn(f,v-1)+' y G'+mpEn(f,v)+'</b> hacia ':'dobla en el <b>camino del lado de la puerta</b> hacia ')+(sube?'el comedor':'necropsia')+(lej?', cruza el Camino 2':'')+' hasta el <b>Camino '+(k+1)+'</b>. Está en la esquina del lado '+(B.c>=v?'del tanque':'de la puerta')+(antes?', antes de cruzarlo.':', al cruzarlo.')};
  if(d&&MP_G[d]){const A=MP_G[d],dc=B.c-A.c,n=Math.abs(dc);if(mpCam(d)!==k)return'Desde el G'+d+', sal al Camino '+(mpCam(d)+1)+' y '+cruce(d,k<mpCam(d)?mpCam(d)*2:mpCam(d)*2+1);if(!dc)return'Está justo al frente del G'+d+', cruzando el camino.';
   return'Está en tu mismo camino. Avanza '+n+(n===1?' galpón':' galpones')+' hacia '+(dc>0?'el tanque principal':'la puerta principal')+(A.f===B.f?', del mismo lado':', del lado del frente')+'.'}
- if(k===1)return'Desde la puerta principal entra al <b>Camino 2</b>: es el <b>'+mpOrd(B.c)+' galpón '+(B.f%2?'a mano derecha':'a mano izquierda')+'</b>.';
- return'De la puerta entra al <b>Camino 2</b>, '+cruce(null,k<1?2:3)}
+ const ga='es el <b>'+mpOrd(B.c)+' galpón '+(B.f%2?'a mano derecha':'a mano izquierda')+'</b>.';
+ return k===1?'De la puerta entra al <b>Camino 2</b>: '+ga:'De la puerta dobla '+(k?'a la <b>derecha</b>, hacia necropsia':'a la <b>izquierda</b>, hacia el comedor')+', y entra al <b>Camino '+(k+1)+'</b>: '+ga}
 function mpVec(g){const B=MP_G[g],q=(f,c)=>Object.keys(MP_G).find(k=>MP_G[k].f===f&&MP_G[k].c===c),r=['A los lados: '+[q(B.f,B.c-1),q(B.f,B.c+1)].filter(Boolean).map(x=>'G'+x).join(' y ')];r.push('Al frente, cruzando el camino: G'+q(B.f%2?B.f-1:B.f+1,B.c));const at=q(B.f%2?B.f+1:B.f-1,B.c);if(at)r.push('Atrás: G'+at);return r.join(' · ')}
 function mpCard(){if(mpSel==null)return'';if(typeof mpSel==='string'){const r=mpRefs().find(x=>x.id===mpSel);if(!r)return'';const cx=r.x+r.w/2,cy=r.y+r.h/2,g=Object.keys(MP_G).sort((a,b)=>Math.hypot(MP_G[a].x+31-cx,MP_G[a].y+29-cy)-Math.hypot(MP_G[b].x+31-cx,MP_G[b].y+29-cy))[0];return`<div class="card mpc"><b style="font-size:21px">${r.i} ${esc(r.n)}</b><div>El galpón más cercano es el <b>G${g}</b>.</div></div>`}
  const g=mpSel;return`<div class="card mpc" style="padding:10px 14px;margin-bottom:8px;border-left:10px solid ${mpCol(g)}"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:26px">📍 Galpón ${g}</b><button class="btn sm" id="mpX" aria-label="Quitar selección">✖</button></div><div style="font-size:17px;margin:4px 0">${mpComo(g,mpDes)}</div></div>`}
@@ -3763,7 +3763,7 @@ function renderMapa(){const B=$('mapaBox'),ed=mpEd&&isAdmin(),L=mpLotes();if(!ed
  B.innerHTML=(ed?`<div class="card"><b style="font-size:18px">✏️ Acomodar referencias</b><div class="hint">Arrastra una referencia para moverla. Tócala para cambiarle el nombre o quitarla. Los galpones no se mueven.</div><div class="row" style="margin-top:8px"><button class="btn sm" id="mpNew">➕ Referencia</button><button class="btn sm" id="mpCan">Cancelar</button><button class="btn ok sm" id="mpOk">💾 Guardar</button></div></div>`
   :`<div class="card" style="padding:8px 10px;margin-bottom:8px"><div style="display:flex;gap:8px;align-items:stretch"><input id="mpI" inputmode="numeric" maxlength="2" placeholder="N.º de galpón" aria-label="Número de galpón" value="${esc(mpQ)}" style="flex:1;min-width:0;margin:0;font-size:${mpQ?26:18}px;font-weight:800;text-align:center"><button class="btn" id="mpD" style="flex:none;padding:8px 12px;font-size:15px">🧭 ¿Dónde<br>estoy?</button></div></div><div id="mpC">${mpCard()}</div>`)
   +`<div class="card" style="padding:3px">${mpSvg({sel:mpSel,des:mpDes})}</div>`+mpMas()
-  +(ed?'':`<div class="card"><b>💡 Para ubicarte rápido</b><div style="margin-top:4px">Hay <b>3 caminos</b> y cada uno tiene 8 galpones, 4 a cada lado:<br><b>Camino 1:</b> del 11 al 18<br><b>Camino 2:</b> del 19 al 26<br><b>Camino 3:</b> del 27 al 34<br>Otros 3 caminos los cruzan entre los galpones, desde el comedor hacia necropsia.<br>En cada lado, los números bajan desde la puerta hacia el tanque.</div></div><div class="row"><button class="btn" id="mpS">📤 Compartir mapa</button>${isAdmin()?'<button class="btn" id="mpE">✏️ Acomodar</button>':''}</div>`);
+  +(ed?'':`<div class="card"><b>💡 Para ubicarte rápido</b><div style="margin-top:4px">Hay <b>3 caminos</b> y cada uno tiene 8 galpones, 4 a cada lado:<br><b>Camino 1:</b> del 11 al 18<br><b>Camino 2:</b> del 19 al 26<br><b>Camino 3:</b> del 27 al 34<br>Los cruzan otros 4: uno del lado de la puerta y 3 entre los galpones.<br>En cada lado, los números bajan desde la puerta hacia el tanque.</div></div><div class="row"><button class="btn" id="mpS">📤 Compartir mapa</button>${isAdmin()?'<button class="btn" id="mpE">✏️ Acomodar</button>':''}</div>`);
  const on=(i,f)=>{if($(i))$(i).onclick=f},ir=v=>{mpSel=v;mpQ=typeof v==='number'?String(v):'';renderMapa();window.scrollTo(0,0)};
  if(ed){mpArrastra();on('mpNew',()=>mpRefEd(null));on('mpCan',()=>{mpEd=0;mpTmp=null;renderMapa()});on('mpOk',()=>{cfg.mapaG=mpTmp;mpTmp=null;mpEd=0;listasSubir();try{compRevisar()}catch(e){}renderMapa();exito('Mapa guardado')});return}
  B.querySelectorAll('[data-mg]').forEach(b=>b.onclick=()=>ir(mpSel===+b.dataset.mg?null:+b.dataset.mg));B.querySelectorAll('[data-mr]').forEach(b=>b.onclick=()=>ir(mpSel===b.dataset.mr?null:b.dataset.mr));
