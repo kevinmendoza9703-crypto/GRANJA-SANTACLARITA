@@ -77,6 +77,11 @@ nav button.on .i{transform:scale(1.12)}
 .wk td.t{font-weight:700}
 .wk td.bad{background:#fecaca;color:#7f1d1d}
 .wk td.okc{background:#dcfce7}
+/* reporte */
+.rpk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.rpk .card{margin:0}
+.rpa{border-left:5px solid #f59e0b;padding:4px 0 4px 10px;margin:8px 0;font-size:15px}.rpa.g{border-color:var(--bad)}.rpa .note{font-size:13px}
+.rpb{display:flex;gap:3px;align-items:flex-end}.rpb>div{flex:1;min-width:0;max-width:48px;text-align:center}.rpb .c{height:110px;display:flex;flex-direction:column;border-radius:4px;overflow:hidden}.rpb .c i{display:block}.rpb small{font-size:10px;color:var(--mut)}
+.rpt{width:100%;border-collapse:collapse;font-size:15px}.rpt th{font-size:12px;color:var(--mut);padding:4px 2px;line-height:1.15}.rpt td{padding:8px 2px;border-top:1px solid var(--line);text-align:center}.rpt td:first-child,.rpt th:first-child{text-align:left}.rpt .r{color:var(--bad);font-weight:700}.rpt .a{color:#b45309;font-weight:700}
 /* ajustes */
 h3{margin:2px 0 8px;font-size:15px;color:var(--navy)}
 label.f{display:block;font-size:12px;color:var(--mut);margin:6px 0 3px}
@@ -176,6 +181,7 @@ html.embed .toast{position:absolute!important;bottom:auto!important;top:calc(var
 <button data-tab="hoy" class="on"><span class="i">💡</span>Recorrido</button>
 <button data-tab="croq"><span class="i">🗺️</span>Croquis</button>
 <button data-tab="sem"><span class="i">📅</span>Semana</button>
+<button data-tab="rep"><span class="i">📊</span>Reporte</button>
 <button data-tab="aju"><span class="i">⚙️</span>Ajustes</button>
 </nav>
 <script>/* ===== CORE: lógica + generador XLSX (sin dependencias) ===== */
@@ -526,7 +532,7 @@ function sha256hex(str){
 }
 function hashPw(user,pw,salt){let h=sha256hex(salt+':'+String(user).trim().toLowerCase()+':'+pw);for(let i=0;i<4000;i++)h=sha256hex(h+salt);return h;}
 
-const Core = { sha256hex, hashPw, toMin, fmt, mod, OPT_ROUTE, fila, col, galAt, arrowTo, WORD, ds, pd, addDays, mondayOf, serial, DIAS, dm, dmy, defaultState, mergeState, schedule, events, moveText, nextArrow, nightOf, nowHM, dev, getReg, setReg, haversine, locStatus, routeCheck, buildSheets, buildWorkbook, xlsxBytes };
+const Core = { sha256hex, hashPw, toMin, fmt, mod, OPT_ROUTE, fila, col, galAt, arrowTo, WORD, ds, pd, addDays, mondayOf, serial, DIAS, dm, dmy, defaultState, mergeState, schedule, events, moveText, nextArrow, nightOf, nowHM, dev, getReg, setReg, haversine, locStatus, routeCheck, buildSheets, buildWorkbook, xlsxBytes, ST };
 if (typeof module !== 'undefined' && module.exports) module.exports = Core; else root.Core = Core;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
@@ -570,9 +576,9 @@ let SY_NUEVO = false; const EN_GRANJA = /[?&]granja=/.test(location.search);
 try { if (/[?&]granja=/.test(location.search)) { const gc = JSON.parse(localStorage.getItem('mortgalpon_cfg') || 'null');
   if (gc && gc.gsUrl && (SY.url !== gc.gsUrl || SY.key !== (gc.gsKey || '') || !SY.auto)) { SY_NUEVO = SY.url !== gc.gsUrl; SY = { url: gc.gsUrl, key: gc.gsKey || '', auto: 1 }; saveSY(); Q.last = 0; Q.err = ''; } } } catch (e) {}
 const syncOn = () => !!(SY.url && SY.key);
-const cfgData = () => ({ inicio: S.inicio, tol: S.tol, resp: S.resp, groups: S.groups, sheds: S.sheds, route: S.route, lotes: S.lotes, geo: S.geo, alert: S.alert, warnMin: S.warnMin });
+const cfgData = () => ({ inicio: S.inicio, tol: S.tol, resp: S.resp, groups: S.groups, sheds: S.sheds, route: S.route, lotes: S.lotes, geo: S.geo, alert: S.alert, warnMin: S.warnMin, hist: S.hist });
 let lastCfgStr = JSON.stringify(cfgData()), flushing = false, flushT = null, retryT = null;
-function cfgWatch() { const cs = JSON.stringify(cfgData()); if (cs === lastCfgStr) return; lastCfgStr = cs; if (!syncOn()) return; Q.cfgDirty = true; Q.cfgTs = Date.now(); saveQ(); scheduleFlush(1500); }
+function cfgWatch() { try { histWatch(); } catch (e) {} const cs = JSON.stringify(cfgData()); if (cs === lastCfgStr) return; lastCfgStr = cs; if (!syncOn()) return; Q.cfgDirty = true; Q.cfgTs = Date.now(); saveQ(); scheduleFlush(1500); }
 function evFrom(n, g, k) {
   const r = S.reg[n] && S.reg[n][g], v = r && r[k] || '';
   return { n, g: +g, k, v, L: v && r[k + 'L'] !== undefined ? r[k + 'L'] : undefined, M: v && r[k + 'M'] ? 1 : 0, U: v && r[k + 'U'] || '', C: v && r[k + 'C'] || '', ts: Date.now() };
@@ -603,7 +609,7 @@ function applyRemote(r) {
   S.turnos.sort((a, b) => a.t - b.t); if (S.turnos.length > 500) S.turnos = S.turnos.slice(-500);
   if (r.cfg && r.cfg.ts && r.cfg.ts > (Q.cfgTs || 0) && !Q.cfgDirty && r.cfg.data) {
     const keep = { reg: S.reg, turnos: S.turnos };
-    S = C.mergeState(Object.assign({}, S, r.cfg.data, keep)); Q.cfgTs = r.cfg.ts; lastCfgStr = JSON.stringify(cfgData());
+    S = C.mergeState(Object.assign({}, S, r.cfg.data, keep)); Q.cfgTs = r.cfg.ts; lastCfgStr = JSON.stringify(cfgData()); try { schedPrev = JSON.stringify(schedNow()); } catch (e) {}
   }
   if (JSON.stringify([S.reg, S.turnos]) !== before || lastCfgStr !== bcfg) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} return true; }
   return false;
@@ -640,14 +646,14 @@ async function flush(force) {
     if (evs.length || cfgSend || force) await pushRender();
   } catch (e) { Q.err = e.name === 'AbortError' ? 'reintentando' : String(e.message || e); if (e instanceof TypeError) Q.err = 'Sin conexión con Drive'; saveQ(); }
   finally { flushing = false; renderBadge(); }
-  if (changed && (tab === 'hoy' || tab === 'croq' || tab === 'sem') && !document.querySelector('.ov')) render(true);
+  if (changed && (tab === 'hoy' || tab === 'croq' || tab === 'sem' || tab === 'rep') && !document.querySelector('.ov')) render(true);
   if (!okk || Q.ev.length || Q.tur.length || Q.cfgDirty) { clearTimeout(retryT); retryT = setTimeout(() => flush(), 20000); }
   return okk;
 }
 if (EN_GRANJA && Q.rend) { Q.rend = 0; saveQ(); setTimeout(() => { if (syncOn()) pushRender().catch(() => {}); }, 4000); }
 /* dentro del Aplicativo Granja: lo que llega en vivo de otros celulares (Firebase) se aplica aquí */
 window.lzSetTime = (...a) => setTime(...a); window.lzNoche = () => todayNight();
-window.lzRemoto = function (r) { const ch = applyRemote(r); if (ch && (tab === 'hoy' || tab === 'croq' || tab === 'sem') && !document.querySelector('.ov')) render(true); return ch; };
+window.lzRemoto = function (r) { const ch = applyRemote(r); if (ch && (tab === 'hoy' || tab === 'croq' || tab === 'sem' || tab === 'rep') && !document.querySelector('.ov')) render(true); return ch; };
 function syncBadge() {
   if (!syncOn()) return '';
   const pend = Q.ev.length + Q.tur.length + (Q.cfgDirty ? 1 : 0);
@@ -1026,6 +1032,120 @@ function shedModal(g) {
   });
 }
 
+/* ---------- pantalla: Reporte (semana o mes) ---------- */
+/* horario vigente en cada noche: si el administrador cambia los horarios, las noches pasadas se comparan con el que tenían */
+const schedNow = () => { const s = C.schedule(S), o = {}; Object.keys(s).forEach(g => { o[g] = [s[g].on, s[g].off]; }); return o; };
+let schedPrev = JSON.stringify(schedNow());
+function histWatch() {
+  const n = JSON.stringify(schedNow()); if (n === schedPrev) return; const old = schedPrev; schedPrev = n; if (!admin) return;
+  S.hist = Array.isArray(S.hist) ? S.hist : []; if (!S.hist.length) S.hist.push({ d: '2000-01-01', s: JSON.parse(old) });
+  const ev = C.events(S), tn = todayNight(), d = ev.length && Date.now() > evAt(tn, ev[ev.length - 1]) ? C.addDays(tn, 1) : tn;
+  S.hist = S.hist.filter(x => x.d !== d); S.hist.push({ d, s: JSON.parse(n) }); S.hist.sort((a, b) => a.d < b.d ? -1 : 1); if (S.hist.length > 40) S.hist = S.hist.slice(-40);
+}
+const schedAt = n => { let r = null; (S.hist || []).forEach(h => { if (h.d <= n) r = h.s; }); return r || schedNow(); };
+let rpM = 'sem', rpD = C.addDays(todayNight(), -1), rpAll = false;
+const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+function rpRango(m, d) { if (m === 'sem') { const a = C.mondayOf(d); return [a, C.addDays(a, 6)]; } const x = C.pd(d); return [C.ds(new Date(x.getFullYear(), x.getMonth(), 1)), C.ds(new Date(x.getFullYear(), x.getMonth() + 1, 0))]; }
+const rpMueve = n => { if (rpM === 'sem') return C.addDays(rpD, 7 * n); const x = C.pd(rpD); return C.ds(new Date(x.getFullYear(), x.getMonth() + n, 1)); };
+const rpTit = () => { const [a, b] = rpRango(rpM, rpD); if (rpM === 'sem') return 'Semana ' + C.dm(a) + ' al ' + C.dm(b); const x = C.pd(a); return MES[x.getMonth()][0].toUpperCase() + MES[x.getMonth()].slice(1) + ' ' + x.getFullYear(); };
+const prom = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null, pct = (a, b) => b ? a / b * 100 : null;
+function rpCalc(a, b) {
+  const tol = +S.tol || 0, tn = todayNight(), dias = Object.keys(S.reg).filter(n => Object.keys(S.reg[n]).length).sort(), ini = dias[0];
+  const R = { a, b, tol, noches: [], g: {}, u: {}, det: [], esp: 0, hec: 0, pun: 0, far: 0, noloc: 0, man: 0, lugar: 0, luzD: [], corta: 0, larga: 0, faltaOn: 0, faltaOff: 0, tarde: 0, antes: 0 };
+  if (!ini) return R;
+  for (let n = a; n <= b && n < tn; n = C.addDays(n, 1)) {
+    if (n < ini) continue; const sc = schedAt(n), N = { n, esp: 0, hec: 0, pun: 0 };
+    for (let g = 11; g <= 34; g++) {
+      const p = sc[g] || [null, null], rec = S.reg[n] && S.reg[n][g]; if (S.sheds[g].lote === 'VACÍO' && !rec) continue;
+      const G = R.g[g] = R.g[g] || { g, esp: 0, hec: 0, pun: 0, fon: 0, foff: 0, desv: [], luz: [], far: 0 }, real = {};
+      ['on', 'off'].forEach((k, i) => {
+        if (p[i] == null) return; N.esp++; R.esp++; G.esp++; const v = C.toMin(C.getReg(S, n, g, k));
+        if (v == null) { if (k === 'on') { R.faltaOn++; G.fon++; } else { R.faltaOff++; G.foff++; } R.det.push({ n, g, k, p: p[i], v: null }); return; }
+        real[k] = v; const d = C.dev(v, p[i]), ok = Math.abs(d) <= tol, ls = C.locStatus(S, n, g, k), u = (rec[k + 'U'] || '').trim() || 'Sin nombre', U = R.u[u] = R.u[u] || { u, hec: 0, pun: 0, desv: [], far: 0, man: 0, nn: {} };
+        N.hec++; R.hec++; G.hec++; U.hec++; U.nn[n] = 1; G.desv.push(d); U.desv.push(d); if (ok) { N.pun++; R.pun++; G.pun++; U.pun++; } else if (d > 0) R.tarde++; else R.antes++;
+        if (ls.manual) { R.man++; U.man++; } if (ls.st === 'far') { R.far++; G.far++; U.far++; } else if (ls.st === 'noloc') R.noloc++; else if (ls.st === 'ok') R.lugar++;
+        R.det.push({ n, g, k, p: p[i], v, d, ok, u, st: ls.st, man: ls.manual });
+      });
+      if (real.on != null && real.off != null) { const x = C.mod(real.off - real.on, 1440) - C.mod(p[1] - p[0], 1440); G.luz.push(x); R.luzD.push(x); if (x < -tol) { R.corta++; G.co = (G.co || 0) + 1; } else if (x > tol) { R.larga++; G.la = (G.la || 0) + 1; } }
+    }
+    R.noches.push(N);
+  }
+  R.cum = pct(R.hec, R.esp); R.ptl = pct(R.pun, R.hec); R.ubi = pct(R.lugar, R.lugar + R.far); R.luzOk = pct(R.luzD.length - R.corta - R.larga, R.luzD.length);
+  R.gal = Object.values(R.g).map(G => ({ ...G, falta: G.fon + G.foff, fuera: G.hec - G.pun, dm: prom(G.desv), lm: prom(G.luz) })).sort((x, y) => (y.falta * 2 + y.fuera) - (x.falta * 2 + x.fuera) || x.g - y.g);
+  R.per = Object.values(R.u).map(U => ({ ...U, dm: prom(U.desv), pt: pct(U.pun, U.hec), noc: Object.keys(U.nn).length })).sort((x, y) => y.hec - x.hec);
+  return R;
+}
+const sg = v => v == null ? '—' : (Math.round(v) > 0 ? '+' : '') + (Math.round(v) || 0), p1 = v => v == null ? '—' : (v >= 99.95 ? '100' : v.toFixed(1)) + '%';
+/* lo que hay que corregir, de lo más grave a lo menos */
+function rpAcc(R) {
+  const L = [], pl = (n, a, b) => n + ' ' + (n === 1 ? a : b); if (!R.noches.length) return L;
+  const v = R.noches.filter(x => !x.hec); if (v.length) L.push(['!', pl(v.length, 'noche', 'noches') + ' sin ningún registro: ' + v.slice(0, 5).map(x => C.dm(x.n)).join(', ') + (v.length > 5 ? '…' : ''), 'Confirma quién estuvo de turno esas noches.']);
+  if (R.faltaOff) { const q = R.gal.filter(x => x.foff).sort((x, y) => y.foff - x.foff).slice(0, 4); L.push(['!', pl(R.faltaOff, 'apagado', 'apagados') + ' sin registrar', 'Más en ' + q.map(x => 'G' + x.g + ' (' + x.foff + ')').join(', ') + '. Verifica que la luz no se quedó prendida.']); }
+  if (R.faltaOn) { const q = R.gal.filter(x => x.fon).sort((x, y) => y.fon - x.fon).slice(0, 4); L.push(['!', pl(R.faltaOn, 'encendido', 'encendidos') + ' sin registrar', 'Más en ' + q.map(x => 'G' + x.g + ' (' + x.fon + ')').join(', ') + '. Verifica si no se prendió o si solo faltó anotar.']); }
+  if (R.corta) { const q = R.gal.filter(x => x.co).sort((x, y) => y.co - x.co).slice(0, 4); L.push(['!', pl(R.corta, 'vez', 'veces') + ' con menos luz de la programada', 'Más en ' + q.map(x => 'G' + x.g + ' (' + x.co + ')').join(', ') + '. ' + 'Las horas de luz influyen en la postura.']); }
+  if (R.larga) { const q = R.gal.filter(x => x.la).sort((x, y) => y.la - x.la).slice(0, 4); L.push(['', pl(R.larga, 'vez', 'veces') + ' con más luz de la programada', 'Más en ' + q.map(x => 'G' + x.g + ' (' + x.la + ')').join(', ') + '.']); }
+  if (R.tarde + R.antes) L.push(['', [R.tarde ? pl(R.tarde, 'registro tarde', 'registros tarde') : '', R.antes ? pl(R.antes, 'registro adelantado', 'registros adelantados') : ''].filter(Boolean).join(' y '), 'Fuera de los ' + R.tol + ' min de tolerancia. Más en ' + R.gal.filter(x => x.fuera).sort((x, y) => y.fuera - x.fuera).slice(0, 4).map(x => 'G' + x.g + ' (' + x.fuera + ')').join(', ') + '.']);
+  if (R.far) L.push(['', pl(R.far, 'registro hecho', 'registros hechos') + ' lejos del galpón', 'Por: ' + R.per.filter(x => x.far).sort((x, y) => y.far - x.far).slice(0, 3).map(x => x.u + ' (' + x.far + ')').join(', ') + '.']);
+  if (R.man && R.man > R.hec * .1) L.push(['', pl(R.man, 'hora escrita', 'horas escritas') + ' a mano', 'Es mejor registrar en el momento, con el botón.']);
+  return L;
+}
+const rpKpi = R => [['Registros hechos', R.cum, 95, R.hec + ' de ' + R.esp], ['A tiempo', R.ptl, 90, R.pun + ' de ' + R.hec], ['Horas de luz correctas', R.luzOk, 90, R.luzD.length ? (R.corta + R.larga) + ' de ' + R.luzD.length + ' fuera' : 'sin datos'], ['Hechos en el galpón', R.ubi, 95, R.lugar + R.far ? R.far + ' lejos' : 'sin GPS']];
+const rpCol = (v, m) => v == null ? '#6b7280' : v >= m ? '#15803d' : v >= m - 15 ? '#b45309' : '#b91c1c';
+function rpDatos() { const [a, b] = rpRango(rpM, rpD), [c, d] = rpRango(rpM, rpMueve(-1)); return { R: rpCalc(a, b), P: rpCalc(c, d) }; }
+const rpPuede = () => { if (!EN_GRANJA) return true; try { return !!window.parent.puedeExportar(); } catch (e) { return false; } };
+function screenReporte() {
+  const { R, P } = rpDatos(), tn = todayNight(), sig = rpRango(rpM, rpMueve(1))[0] < tn;
+  let h = `<div class="vt"><button class="chip ${rpM === 'sem' ? 'on' : ''}" data-act="rpm" data-v="sem">📅 Semana</button><button class="chip ${rpM === 'mes' ? 'on' : ''}" data-act="rpm" data-v="mes">🗓️ Mes</button></div>
+    <div class="bar"><button class="sq" data-act="rpprev" aria-label="Anterior">◀</button><div class="d">${rpTit()}<small>${R.noches.length ? R.noches.length + (R.noches.length === 1 ? ' noche evaluada' : ' noches evaluadas') + (R.b >= tn ? ' · en curso' : '') : 'sin noches terminadas'}</small></div><button class="sq" data-act="rpnext" aria-label="Siguiente" ${sig ? '' : 'disabled style="opacity:.35"'}>▶</button></div>`;
+  if (!R.noches.length) return h + '<div class="card empty">No hay registros de luces en este periodo.</div>';
+  if (rpPuede()) h += '<div class="row2" style="margin-bottom:10px"><button class="btn" data-act="rppdf">📄 Reporte PDF</button><button class="btn ok" data-act="rpxls">📊 Reporte Excel</button></div>';
+  const PK = rpKpi(P);
+  h += '<div class="rpk">' + rpKpi(R).map(([t, v, m, s], i) => { const o = P.noches.length ? PK[i][1] : null, d = v != null && o != null ? Math.round((v - o) * 10) / 10 : null;
+    return `<div class="card"><div class="note"><b>${t}</b></div><div style="font-size:28px;font-weight:800;color:${rpCol(v, m)}">${p1(v)}</div><div class="note">${s}<br>meta ${m}%${d != null ? ` · <b style="color:${d < 0 ? '#b91c1c' : d > 0 ? '#15803d' : 'inherit'}">${d > 0 ? '▲ ' : d < 0 ? '▼ ' : ''}${Math.abs(d)}</b> pts` : ''}</div></div>`; }).join('') + '</div>';
+  const A = rpAcc(R);
+  h += '<div class="card"><h3>🔧 Qué corregir</h3>' + (A.length ? A.map(([g, t, x]) => `<div class="rpa ${g ? 'g' : ''}"><b>${esc(t)}</b><div class="note">${esc(x)}</div></div>`).join('') : '<b style="color:var(--ok)">✔ Todo en orden en este periodo</b>') + '</div>';
+  h += `<div class="card"><h3>Noche por noche</h3><div class="rpb">${R.noches.map(n => `<div title="${C.dmy(n.n)}"><div class="c"><i style="height:${pct(n.esp - n.hec, n.esp) || 0}%;background:#fca5a5"></i><i style="height:${pct(n.hec - n.pun, n.esp) || 0}%;background:#f59e0b"></i><i style="height:${pct(n.pun, n.esp) || 0}%;background:#16a34a"></i></div><small>${rpM === 'sem' ? C.DIAS[(C.pd(n.n).getDay() + 6) % 7].slice(0, 3) + '<br>' : ''}${+n.n.slice(8)}</small></div>`).join('')}</div>
+    <div class="legend" style="margin-top:8px"><span><i style="background:#16a34a"></i>A tiempo</span><span><i style="background:#f59e0b"></i>Fuera de hora</span><span><i style="background:#fca5a5"></i>Sin registrar</span></div></div>`;
+  const gl = rpAll ? R.gal : R.gal.filter(x => x.falta || x.fuera).slice(0, 8);
+  h += `<div class="card"><h3>${rpAll ? 'Todos los galpones' : 'Galpones con más problemas'}</h3>${gl.length ? `<table class="rpt"><tr><th>Galpón</th><th>Sin<br>registrar</th><th>Fuera<br>de hora</th><th>Desvío<br>prom.</th><th>Luz vs<br>prog.</th></tr>${gl.map(x => `<tr><td><b>G${x.g}</b></td><td class="${x.falta ? 'r' : ''}">${x.falta || '–'}</td><td class="${x.fuera ? 'a' : ''}">${x.fuera || '–'}</td><td>${sg(x.dm)}</td><td class="${x.lm != null && Math.abs(x.lm) > R.tol ? 'r' : ''}">${sg(x.lm)}</td></tr>`).join('')}</table><div class="note">Desvío y luz en minutos: + es tarde o más luz; − es antes o menos luz.</div>` : '<div class="note">Ningún galpón con problemas ✔</div>'}<button class="btn alt full" style="margin-top:8px" data-act="rpall">${rpAll ? 'Ver solo los que tienen problemas' : 'Ver todos los galpones'}</button></div>`;
+  if (R.per.length) h += `<div class="card"><h3>👤 Por persona</h3><table class="rpt"><tr><th>Nombre</th><th>Noches</th><th>Regis-<br>tros</th><th>A<br>tiempo</th><th>Lejos</th></tr>${R.per.map(x => `<tr><td style="white-space:normal"><b>${esc(x.u)}</b></td><td>${x.noc}</td><td>${x.hec}</td><td style="color:${rpCol(x.pt, 90)};font-weight:700">${Math.round(x.pt)}%</td><td class="${x.far ? 'r' : ''}">${x.far || '–'}</td></tr>`).join('')}</table></div>`;
+  return h;
+}
+const rpNom = () => 'Reporte_Luces_' + (rpM === 'sem' ? 'semana_' + rpRango('sem', rpD)[0] : 'mes_' + rpD.slice(0, 7));
+function rpPdf() {
+  const { R, P } = rpDatos(), W = 595, H = 842, M = 36, pages = [], X = window.parent.inPdfTxt; let ops = [], y = 0;
+  const rgb = h => [1, 3, 5].map(i => (parseInt(h.slice(i, i + 2), 16) / 255).toFixed(3)).join(' '), G = '0.4 0.4 0.4', AZ = '0.122 0.220 0.392';
+  const txt = (t, x, yy, z, b, c) => ops.push(`BT ${c || '0 0 0'} rg /${b ? 'F2' : 'F1'} ${z} Tf ${x.toFixed(1)} ${yy.toFixed(1)} Td (${X(String(t).replace(/−/g, '-').replace(/✔/g, ''))}) Tj ET`), rect = (x, yy, w, h, c) => { if (h > 0) ops.push(`${c} rg ${x.toFixed(1)} ${yy.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re f`); };
+  const cab = s => { if (ops.length) pages.push(ops); ops = []; rect(0, H - 76, W, 76, AZ); txt('GRANJA SANTA CLARITA - Reporte de luces', M, H - 36, 16, true, '1 1 1'); txt(rpTit() + '  -  ' + s, M, H - 58, 12, false, '1 1 1'); y = H - 100; };
+  const sec = (t, n) => { if (y < M + (n || 80)) cab('continuación'); y -= 6; txt(t, M, y, 12.5, true, AZ); y -= 20; }, hd = (c, cx) => { rect(M, y - 6, W - 2 * M, 20, '0.92 0.94 0.97'); c.forEach((t, i) => txt(t, cx[i], y, 9.5, true)); y -= 21; };
+  const fila = (c, cx, col, H1) => { if (y < M + 14) { cab('continuación'); hd(H1, cx); } c.forEach((t, i) => txt(t, cx[i], y, 10, i === 0, col && col[i])); rect(M, y - 6, W - 2 * M, .5, '0.87 0.87 0.87'); y -= 18; };
+  cab(R.noches.length + (R.noches.length === 1 ? ' noche evaluada,' : ' noches evaluadas,') + ' tolerancia ' + R.tol + ' min'); const PK = rpKpi(P), bw = (W - 2 * M - 30) / 4;
+  rpKpi(R).forEach(([t, v, m, s], i) => { const x = M + i * (bw + 10), o = P.noches.length ? PK[i][1] : null; rect(x, y - 62, bw, 70, '0.955 0.965 0.98'); rect(x, y - 62, 4, 70, rgb(rpCol(v, m))); txt(t, x + 10, y - 6, 9, true, G); txt(p1(v), x + 10, y - 30, 20, true, rgb(rpCol(v, m))); txt(s, x + 10, y - 43, 8.5, false, G); txt('meta ' + m + '%' + (v != null && o != null ? '  (antes ' + p1(o) + ')' : ''), x + 10, y - 55, 8.5, false, G); }); y -= 86;
+  sec('Qué corregir'); const A = rpAcc(R); if (!A.length) { txt('Todo en orden en este periodo.', M, y, 10.5); y -= 18; }
+  A.forEach(([g, t, x]) => { const l = window.parent.inPdfWrap(x, 9.5, W - 2 * M - 16); if (y < M + 20 + l.length * 12) cab('continuación'); rect(M, y - 1, 6, 9, g ? '0.725 0.110 0.110' : '0.96 0.62 0.04'); txt(t, M + 14, y, 10.5, true); y -= 13; l.forEach(q => { txt(q, M + 14, y, 9.5, false, G); y -= 12; }); y -= 5; });
+  sec('Noche por noche', 150); { const n = R.noches.length, w = (W - 2 * M) / Math.max(n, 7), h = 80, b = Math.min(w - 4, 46), y0 = y - h; R.noches.forEach((q, i) => { const x = M + i * w + (w - b) / 2, a = q.pun / (q.esp || 1) * h, c = (q.hec - q.pun) / (q.esp || 1) * h; rect(x, y0, b, a, rgb('#16a34a')); rect(x, y0 + a, b, c, rgb('#f59e0b')); rect(x, y0 + a + c, b, h - a - c, rgb('#fca5a5')); txt(rpM === 'sem' ? C.DIAS[(C.pd(q.n).getDay() + 6) % 7].slice(0, 3) + ' ' + C.dm(q.n) : +q.n.slice(8), x + (rpM === 'sem' ? 1 : b / 2 - 4), y0 - 11, 8, false, G); }); y = y0 - 28; [['#16a34a', 'A tiempo'], ['#f59e0b', 'Fuera de hora'], ['#fca5a5', 'Sin registrar']].forEach(([c, t], i) => { rect(M + i * 110, y, 9, 9, rgb(c)); txt(t, M + 14 + i * 110, y + 1, 9); }); y -= 22; }
+  const RJ = '0.725 0.110 0.110', AM = '0.706 0.325 0.035'; { const cx = [M + 4, M + 58, M + 142, M + 226, M + 300, M + 374, M + 448], H1 = ['Galpón', 'Sin encender', 'Sin apagar', 'Fuera hora', 'A tiempo', 'Desvío min', 'Luz vs prog.'];
+    sec('Galpones (primero los que tienen más problemas)'); hd(H1, cx); R.gal.forEach(x => fila(['G' + x.g, x.fon || '-', x.foff || '-', x.fuera || '-', p1(pct(x.pun, x.hec)).replace('—', '-'), sg(x.dm).replace('—', '-'), sg(x.lm).replace('—', '-')], cx, { 1: x.fon ? RJ : null, 2: x.foff ? RJ : null, 3: x.fuera ? AM : null, 6: x.lm != null && Math.abs(x.lm) > R.tol ? RJ : null }, H1)); }
+  if (R.per.length) { const cx = [M + 4, M + 180, M + 240, M + 310, M + 380, M + 440], H1 = ['Persona', 'Noches', 'Registros', 'A tiempo', 'Lejos', 'A mano']; y -= 6; sec('Por persona'); hd(H1, cx); R.per.forEach(x => fila([x.u.slice(0, 30), x.noc, x.hec, p1(x.pt), x.far || '-', x.man || '-'], cx, { 4: x.far ? RJ : null }, H1)); }
+  if (y < M + 30) cab('notas'); y -= 4; txt('Desvío y luz en minutos: + es tarde o más luz, - es antes o menos luz. "Sin registrar" puede ser una luz no operada o solo no anotada.', M, y, 8, false, G);
+  pages.push(ops); return new File([window.parent.rsPdfArmar(pages, W, H)], rpNom() + '.pdf', { type: 'application/pdf' });
+}
+function rpXlsx() {
+  const { R, P } = rpDatos(), T = C.ST, H = t => ({ v: t, s: T.H }), n = v => ({ v: v == null ? '' : v, s: T.NUM }), t = v => ({ v, s: T.L }), r1 = v => v == null ? null : Math.round(v * 10) / 10, tit = (x, k) => [{ v: x, s: T.TITLE }, ...Array(k - 1).fill({ v: '', s: T.TITLE })], PK = rpKpi(P), sh = [];
+  { const rows = [tit('REPORTE DE LUCES - ' + rpTit().toUpperCase(), 5), [{ v: 'Noches evaluadas: ' + R.noches.length + '   |   Tolerancia: ' + R.tol + ' min', s: T.B }], [], [H('Indicador'), H('Resultado %'), H('Meta %'), H('Periodo anterior %'), H('Detalle')]];
+    rpKpi(R).forEach(([a, v, m, s], i) => rows.push([t(a), { v: v == null ? '' : r1(v), s: v == null ? T.NUM : v >= m ? T.CHK : T.CBAD }, n(m), n(P.noches.length ? r1(PK[i][1]) : null), t(s)]));
+    rows.push([], [H('Qué corregir'), H('Detalle')]); rpAcc(R).forEach(([, a, b]) => rows.push([t(a), t(b)])); sh.push({ name: 'Resumen', rows, widths: [44, 16, 12, 18, 40], heights: [24], merges: ['A1:E1'] }); }
+  { const rows = [[H('Noche'), H('Esperados'), H('Hechos'), H('A tiempo'), H('Fuera de hora'), H('Sin registrar'), H('Hechos %')]]; R.noches.forEach(x => rows.push([{ v: C.serial(x.n), s: T.D }, n(x.esp), n(x.hec), n(x.pun), n(x.hec - x.pun), { v: x.esp - x.hec, s: x.esp > x.hec ? T.CBAD : T.NUM }, n(r1(pct(x.hec, x.esp)))])); sh.push({ name: 'Por noche', rows, widths: [12, 11, 10, 10, 13, 13, 11], heights: [30], freeze: [0, 1] }); }
+  { const rows = [[H('Galpón'), H('Lote'), H('Esperados'), H('Sin encender'), H('Sin apagar'), H('Fuera de hora'), H('A tiempo %'), H('Desvío prom. (min)'), H('Luz vs programada (min)'), H('Lejos del galpón')]]; R.gal.forEach(x => rows.push([n(x.g), t(S.sheds[x.g].lote || ''), n(x.esp), { v: x.fon, s: x.fon ? T.CBAD : T.NUM }, { v: x.foff, s: x.foff ? T.CBAD : T.NUM }, n(x.fuera), n(r1(pct(x.pun, x.hec))), n(r1(x.dm)), { v: x.lm == null ? '' : r1(x.lm), s: x.lm != null && Math.abs(x.lm) > R.tol ? T.CBAD : T.NUM }, n(x.far)])); sh.push({ name: 'Por galpón', rows, widths: [9, 10, 11, 12, 11, 11, 11, 13, 16, 12], heights: [42], freeze: [1, 1] }); }
+  { const rows = [[H('Persona'), H('Noches'), H('Registros'), H('A tiempo %'), H('Desvío prom. (min)'), H('Lejos del galpón'), H('Escritos a mano')]]; R.per.forEach(x => rows.push([t(x.u), n(x.noc), n(x.hec), n(r1(x.pt)), n(r1(x.dm)), n(x.far), n(x.man)])); sh.push({ name: 'Por persona', rows, widths: [28, 10, 11, 11, 14, 12, 12], heights: [42], freeze: [0, 1] }); }
+  { const rows = [[H('Noche'), H('Galpón'), H('Acción'), H('Hora prog.'), H('Hora real'), H('Desvío (min)'), H('Estado'), H('Ubicación'), H('Registrado por')]], U = { ok: 'En el lugar', far: 'Lejos', noloc: 'Sin ubicación', noref: 'Sin referencia', legacy: '' };
+    R.det.forEach(x => rows.push([{ v: C.serial(x.n), s: T.D }, n(x.g), { v: x.k === 'on' ? 'PRENDER' : 'APAGAR', s: T.C }, { v: x.p / 1440, s: T.T }, x.v == null ? { v: '', s: T.C } : { v: x.v / 1440, s: x.ok ? T.TOK : T.TBAD }, n(x.d), { v: x.v == null ? 'SIN REGISTRAR' : x.ok ? 'A tiempo' : x.d > 0 ? 'Tarde' : 'Antes', s: x.v == null || !x.ok ? T.CBAD : T.CHK }, { v: x.v == null ? '' : (U[x.st] || '') + (x.man ? ' (a mano)' : ''), s: T.C }, t(x.u || '')])); sh.push({ name: 'Detalle', rows, widths: [12, 9, 11, 11, 11, 12, 16, 22, 26], heights: [30], freeze: [0, 1] }); }
+  return new File([C.xlsxBytes(sh)], rpNom() + '.xlsx', { type: XLSX_T });
+}
+async function rpEnvia(fn) { let f; try { f = fn(); } catch (e) { toast('No se pudo crear el reporte: ' + e.message); return; }
+  try { if (/Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: f.name }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+  saveFile(f); toast('Reporte descargado'); }
+
 /* ---------- pantalla: Semana ---------- */
 function screenSemana() {
   const sc = C.schedule(S), tol = +S.tol || 0;
@@ -1240,10 +1360,10 @@ document.addEventListener('pointerup', holdEnd); document.addEventListener('poin
 document.addEventListener('contextmenu', e => { if (e.target.closest('[data-hold]')) e.preventDefault(); });
 
 /* ---------- render ---------- */
-const TITLES = { hoy: ['Recorrido', 'Registro minuto a minuto'], croq: ['Croquis', 'Ubicación de galpones y ruta'], sem: ['Semana', 'Registro semanal'], aju: ['Ajustes', 'Horarios, ruta y datos'] };
+const TITLES = { hoy: ['Recorrido', 'Registro minuto a minuto'], croq: ['Croquis', 'Ubicación de galpones y ruta'], sem: ['Semana', 'Registro semanal'], rep: ['Reporte de luces', 'Indicadores por semana o mes'], aju: ['Ajustes', 'Horarios, ruta y datos'] };
 function render(keepScroll) {
   const m = $('main'), y = m.scrollTop, prevOpen = keepScroll ? [...m.querySelectorAll('details')].map(d => d.open) : null;
-  m.innerHTML = { hoy: screenHoy, croq: screenCroquis, sem: screenSemana, aju: screenAjustes }[tab]();
+  m.innerHTML = { hoy: screenHoy, croq: screenCroquis, sem: screenSemana, rep: screenReporte, aju: screenAjustes }[tab]();
   if (prevOpen && prevOpen.length) m.querySelectorAll('details').forEach((d, i) => { if (i < prevOpen.length) d.open = prevOpen[i]; });
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   const ub = $('#ubtn'); ub.textContent = '👤 ' + (user || '—');
@@ -1292,6 +1412,11 @@ document.addEventListener('click', e => {
   else if (a === 'ntoday') { night = todayNight(); weekMon = C.mondayOf(night); render(); }
   else if (a === 'wprev') { weekMon = C.addDays(weekMon, -7); render(true); }
   else if (a === 'wnext') { weekMon = C.addDays(weekMon, 7); render(true); }
+  else if (a === 'rpm') { rpM = el.dataset.v; rpAll = false; render(); }
+  else if (a === 'rpprev' || a === 'rpnext') { rpD = rpMueve(a === 'rpprev' ? -1 : 1); render(true); }
+  else if (a === 'rpall') { rpAll = !rpAll; render(true); }
+  else if (a === 'rppdf') rpEnvia(rpPdf);
+  else if (a === 'rpxls') rpEnvia(rpXlsx);
   else if (a === 'flt') { filter = el.dataset.v; render(true); }
   else if (a === 'xls') downloadXlsx();
   else if (a === 'share') shareXlsx();
