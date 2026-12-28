@@ -915,9 +915,9 @@ header .sub{font-size:12px;line-height:1.2}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Aplicativo Granja v14.5 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Aplicativo Granja v14.6 · Kevin Mendoza Astocaza</div>
 </section>
-<div id="verPie" style="text-align:center;font-size:13px;color:#8a8079;padding:14px 0 6px">Aplicativo Granja v14.5</div>
+<div id="verPie" style="text-align:center;font-size:13px;color:#8a8079;padding:14px 0 6px">Aplicativo Granja v14.6</div>
 
 </main>
 <div id="zEd" class="hidden" role="dialog" aria-modal="true">
@@ -1027,7 +1027,7 @@ header .sub{font-size:12px;line-height:1.2}
 </div>
 <div id="fotoV" class="hidden"><div class="fvb"><button class="btn sm" id="fvCerrar">✖ Cerrar</button><button class="btn sm" id="fvMenos">－</button><button class="btn sm" id="fvMas">＋</button><button class="btn sm" id="fvGirar">⟳ Girar</button><button class="btn sm danger" id="fvBorrar">Borrar</button></div><div class="fvs" id="fvS"><img id="fvImg" alt="Foto del parte"></div></div>
 <div id="login" class="overlay hidden"><div class="lbox">
- <div class="logo"><div><img src="icon-192.png" alt="" style="width:96px;height:96px;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.3)"></div><b>Aplicativo Granja</b><div style="font-size:13px;font-weight:600;opacity:.75;margin-top:2px">Kevin Mendoza</div><div style="font-size:12px;opacity:.6;margin-top:2px">Aplicativo Granja v14.5</div></div>
+ <div class="logo"><div><img src="icon-192.png" alt="" style="width:96px;height:96px;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.3)"></div><b>Aplicativo Granja</b><div style="font-size:13px;font-weight:600;opacity:.75;margin-top:2px">Kevin Mendoza</div><div style="font-size:12px;opacity:.6;margin-top:2px">Aplicativo Granja v14.6</div></div>
  <div class="card" id="lgNormal">
   <h2>Iniciar sesión</h2>
   <label>Usuario</label><input id="lgU" autocomplete="username" autocapitalize="none">
@@ -3519,7 +3519,7 @@ function lzMarcoAjustar(){const f=$('lzFrame');if(!f||$('t-luz').classList.conta
  de.style.setProperty('--vt',Math.max(0,top-r.top)+'px');de.style.setProperty('--vh',Math.max(200,bot-top)+'px')}
 setInterval(lzMarcoAjustar,400);window.addEventListener('scroll',lzMarcoAjustar,{passive:true});
 function lzAbrirMarco(){try{lzDesdeV7();lzCalendario()}catch(e){}const f=$('lzFrame');
- const u='luces/index.html?granja=1&embed=1&v=14.5&n='+encodeURIComponent(cur?cur.nombre:'');if(!f.src||f.dataset.u!==(cur?cur.u:'')){f.dataset.u=cur?cur.u:'';f.src=u}
+ const u='luces/index.html?granja=1&embed=1&v=14.6&n='+encodeURIComponent(cur?cur.nombre:'');if(!f.src||f.dataset.u!==(cur?cur.u:'')){f.dataset.u=cur?cur.u:'';f.src=u}
  window.scrollTo(0,0);setTimeout(lzMarcoAjustar,50);setTimeout(lzMarcoAjustar,600);fsLucesEspejo()}
 window.addEventListener('resize',lzMarcoAjustar);
 let FS_REF=null;function fsRefrescar(){clearTimeout(FS_REF);FS_REF=setTimeout(()=>{try{refrescarVista()}catch(e){}fsPintarTab();try{if(typeof renderReg==='function'&&!$('t-reg').classList.contains('hidden'))renderReg()}catch(e){}},400)}
@@ -3533,7 +3533,7 @@ function fsEscuchar(){FS.subs.forEach(u=>{try{u()}catch(e){}});FS.subs=[];
    e=>{FS.ok=false;FS.err=e.code||e.message;pintaSync();if(e.code==='permission-denied'){fsSinPermiso();if(!FS.db)return}clearTimeout(FS.t);FS.t=setTimeout(fsEscuchar,20000)}))})}
 /* ---------- ACCESO: permiso personal por usuario (Apps Script 8.0) ----------
    Con usuario y contraseña la hoja entrega un permiso de 30 días para la hoja (cfg.gsKey) y otro para Firebase. Se renueva solo. */
-const APP_V='14.5';let SES_P=null,SES_FB=null,SES_NO=null;
+const APP_V='14.6';let SES_P=null,SES_FB=null,SES_NO=null;
 function sesOk(){return !!cur&&/^s1\./.test(cfg.gsKey||'')&&load('sesU','')===cur.u&&+load('sesHasta',0)>Date.now()}
 async function sesPedir(u,h){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),60000);let j;
  try{const r=await fetch(limpiarUrl(cfg.gsUrl),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'entrar',u,h,v:APP_V}),redirect:'follow',credentials:'omit',cache:'no-store',signal:ac.signal});j=JSON.parse(await r.text())}
@@ -3676,7 +3676,7 @@ function rsReporte(lun){const D=rsDatos(lun),dom=lzMas(lun,6),ev=e=>e==='Mejoró
   <div class="hint" style="margin-bottom:4px">Sin = sin problema · Mod. = moderado</div><table class="tbl" style="width:100%;font-size:13px"><tr>${rsPL()?'<th>Lote</th>':''}<th>G</th>${RS_Z.map(z=>'<th>'+z[1]+'</th>').join('')}<th>Estado</th></tr>${rsLotes(D.fil).map(([l,Q])=>Q.map((r,i)=>`<tr ${i?'':'style="border-top:3px solid #7a1f2b"'}>${i||!rsPL()?'':`<td rowspan="${Q.length}" style="background:#f3ece9;font-weight:900;text-align:center;vertical-align:middle;font-size:13px;padding:4px 2px">${esc(l)}</td>`}<td><b>G${r.g}</b></td>${r.x?RS_Z.map(z=>'<td>'+rsTag(r.x.z[z[0]],1)+'</td>').join('')+'<td>'+rsTag(RS_N[r.p][0],1)+'<div>'+ev(r.ev)+'</div></td>':'<td colspan="4" class="hint">sin inspeccionar</td>'}</tr>`).join('')).join('')}</table>
   ${D.fil.some(r=>r.x&&r.x.obs)?'<div style="margin-top:8px"><b>Observaciones</b>'+D.fil.filter(r=>r.x&&r.x.obs).map(r=>`<div class="hint">G${r.g}: ${esc(r.x.obs)}</div>`).join('')+'</div>':''}
   <button class="btn ok w" id="rsFt1" style="margin-top:10px;min-height:52px;font-size:17px">📷 Enviar foto por WhatsApp</button><div class="row" style="margin-top:8px"><button class="btn sm" id="rsW">📤 Texto</button><button class="btn sm" id="rsP1">📄 PDF</button><button class="btn sm noExp" id="rsX">⬇ Excel</button></div><button class="btn sm w" id="rsP3" style="margin-top:6px">📄 PDF con reporte + seguimiento</button>`,()=>{});
- rsAgOn(()=>rsReporte(lun));$('rsFt1').onclick=()=>rsPdfCompartir('sem',1);$('rsP1').onclick=()=>rsPdfCompartir('sem');$('rsP3').onclick=()=>rsPdfCompartir('ambos');
+ rsAgOn(()=>rsReporte(lun));$('rsFt1').onclick=e=>rsFotoP(e.currentTarget);$('rsP1').onclick=()=>rsPdfCompartir('sem');$('rsP3').onclick=()=>rsPdfCompartir('ambos');
  $('rsW').onclick=async()=>{const t=rsTexto(lun);try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(t);toast('Reporte copiado')}catch(e){location.href='https://wa.me/?text='+encodeURIComponent(t)}};
  $('rsX').onclick=()=>{const r=[{c:['Reporte respiratorio · Granja de producción · semana '+fmtF(lun)+' al '+fmtF(dom)],s:1},{c:[...(rsPL()?['Lote']:[]),'Galpón',...RS_Z.map(z=>z[1]),'Estado del galpón','Semana anterior','Evolución','Fecha','Responsable','Observaciones'],s:1}];
   rsLotes(D.fil).forEach(([l,Q])=>Q.forEach(x=>r.push({c:x.x?[...(l?[l]:[]),'G'+x.g,...RS_Z.map(z=>rsN(x.x.z[z[0]]).at(1)),RS_N[x.p][1],x.a>=0?RS_N[x.a][1]:'',x.ev,fmtF(x.x.f),x.x.n||'',x.x.obs||'']:[...(l?[l]:[]),'G'+x.g,'','','','Sin inspeccionar','','','','','']})));
@@ -3697,7 +3697,7 @@ function rsSeguimiento(nS){nS=nS||8;const L0=phcLunes(hoy()),W=[];for(let i=nS-1
   ${RS_Z.map(z=>`<tr><td colspan="${rsPL()?2:1}" style="position:sticky;left:0;background:#fff;z-index:1;white-space:nowrap;font-size:12px"><b>${z[1]}</b></td>${W.map((_,i)=>{const c=G.filter(g=>{const x=SM[i][g];return x&&rsN(x.z[z[0]]).at(3)>=2}).length;return'<td style="text-align:center;font-weight:800">'+(c||'')+'</td>'}).join('')}<td></td></tr>`).join('')}</table></div>
   <div class="hint" style="margin-top:6px">Filas Tanque / Medio / Final: cuántos galpones tienen esa zona en moderado o grave.<br>▲ empeoró · ▼ mejoró · = igual (última semana contra la anterior). Toca una semana en ◀ ▶ para ver el detalle por zona.</div>
   <button class="btn ok w" id="rsFt2" style="margin-top:10px;min-height:52px;font-size:17px">📷 Enviar foto por WhatsApp</button><div class="row" style="margin-top:8px"><button class="btn sm" id="rsSW">📤 Texto</button><button class="btn sm" id="rsP2">📄 PDF</button><button class="btn sm noExp" id="rsSX">⬇ Excel</button></div><button class="btn sm w" id="rsP4" style="margin-top:6px">📄 PDF con reporte + seguimiento</button>`,()=>{});
- rsAgOn(()=>rsSeguimiento(nS));$('rsFt2').onclick=()=>rsPdfCompartir('seg',1);$('rsScr').scrollLeft=9999;$('rsP2').onclick=()=>rsPdfCompartir('seg');$('rsP4').onclick=()=>rsPdfCompartir('ambos');
+ rsAgOn(()=>rsSeguimiento(nS));$('rsFt2').onclick=e=>rsFotoP(e.currentTarget);$('rsScr').scrollLeft=9999;$('rsP2').onclick=()=>rsPdfCompartir('seg');$('rsP4').onclick=()=>rsPdfCompartir('ambos');
  $('rsSW').onclick=async()=>{let t='📈 *Seguimiento respiratorio · Producción*\n'+fmtF(W[0])+' al '+fmtF(lzMas(W[W.length-1],6))+'\n';
   const ab=['S','L','M','G'];t+='(S sin problema · L leve · M moderado · G grave)\n\n';t+='Cada semana: tanque/medio/final\n\n';rsLotesG(G).forEach(([l,Q])=>{if(l)t+='*'+(l==='Sin lote'?l:'Lote '+l)+'*\n';Q.forEach(g=>{t+='G'+g+': '+W.map((_,i)=>{const x=SM[i][g];return x?RS_Z.map(z=>ab[rsN(x.z[z[0]]).at(3)]).join(''):'–'}).join(' · ')+(tend(g)?' '+tend(g):'')+'\n'});t+='\n'});
   try{if(navigator.share){await navigator.share({text:t.trim()});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(t.trim());toast('Seguimiento copiado')}catch(e){location.href='https://wa.me/?text='+encodeURIComponent(t.trim())}};
@@ -3721,30 +3721,35 @@ function rsHojas(cual){const W=595,H=842,M=36,pages=[];let ops=[],y=0;const lun=
  const txt=(t,x,yy,size,bold,rgb,centro,ancho)=>{const s=String(t);let xx=x;if(centro)xx=x+(ancho-s.length*size*(bold?0.55:0.5))/2;ops.push(`BT ${rgb||'0 0 0'} rg /${bold?'F2':'F1'} ${size} Tf ${xx.toFixed(1)} ${yy.toFixed(1)} Td (${inPdfTxt(s)}) Tj ET`)};
  const rect=(x,yy,w,h,rgb)=>ops.push(`${rgb} rg ${x.toFixed(1)} ${yy.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re f`);
  const linea=yy=>ops.push(`0.85 0.85 0.85 RG 0.5 w ${M} ${yy.toFixed(1)} m ${W-M} ${yy.toFixed(1)} l S`);
- const cab=(tit,sub)=>{if(ops.length)pages.push(ops);ops=[];rect(0,H-80,W,80,'0.478 0.122 0.169');txt('GRANJA SANTA CLARITA - Granja de producción',M,H-38,16,true,'1 1 1');txt(tit+'  -  '+sub,M,H-60,12,false,'1 1 1');y=H-105};
- const etq=(k,x,yy,w)=>{const n=rsN(k),z=w<75&&n[1].length>9?7.5:9;rect(x,yy-5,w,17,RS_RGB[n[0]]);txt(n[1],x,yy,z,true,'1 1 1',true,w)};
- const leyenda=()=>{let x=M;RS_N.forEach(n=>{rect(x,y-2,10,10,RS_RGB[n[0]]);txt(n[1],x+14,y,9);x+=90});y-=22};
+ const cab=(tit,sub)=>{if(ops.length)pages.push(ops);ops=[];rect(0,H-90,W,90,'0.478 0.122 0.169');txt('GRANJA SANTA CLARITA - Producción',M,H-34,22,true,'1 1 1');txt(tit,M,H-57,16,true,'1 1 1');txt(sub.charAt(0).toUpperCase()+sub.slice(1),M,H-78,14,false,'1 1 1');y=H-114};
+ const etq=(k,x,yy,w)=>{const n=rsN(k),z=w<75&&n[1].length>9?8:10.5;rect(x,yy-5,w,17,RS_RGB[n[0]]);txt(n[1],x,yy,z,true,'1 1 1',true,w)};
+ const leyenda=()=>{let x=M;RS_N.forEach(n=>{rect(x,y-2,10,10,RS_RGB[n[0]]);txt(n[1],x+14,y,12);x+=[108,68,98,60][RS_N.indexOf(n)]});y-=22};
  if(cual!=='seg'){const D=rsDatos(lun),dom=lzMas(lun,6);cab('Reporte respiratorio semanal','semana '+fmtF(lun)+' al '+fmtF(dom)+(rsFechas(lun)?'  -  inspección '+rsFechas(lun):''));
-  const bw=(W-2*M-30)/4;RS_N.forEach((n,i)=>{const x=M+i*(bw+10);rect(x,y-38,bw,48,RS_RGB[n[0]]);txt(String(D.cnt[i]),x,y-14,22,true,'1 1 1',true,bw);txt(n[1],x,y-32,10,true,'1 1 1',true,bw)});y-=62;
-  const PL=rsPL(),cx=PL?[M,M+62,M+112,M+196,M+280,M+364,M+448]:[M,M,M+66,M+158,M+250,M+342,M+434],bx=PL?78:84,enc=()=>{rect(M,y-6,W-2*M,20,'0.93 0.93 0.93');[PL?'Lote':'','Galpón','Tanque','Medio','Final','Estado','Evolución'].forEach((h,i)=>txt(h,cx[i]+4,y,10,true));y-=25};enc();
-  rsLotes(D.fil).forEach(([l,Q])=>{let k=0;while(k<Q.length){let cab1=Math.floor((y-M-14)/22);if(cab1<1||(k===0&&cab1<Math.min(3,Q.length))){cab('Reporte respiratorio semanal','continuación');enc();cab1=Math.floor((y-M-14)/22)}
-   const T=Q.slice(k,k+cab1),y0=y+12,alto=T.length*22-5;if(rsPL()){rect(M,y0-alto,56,alto,'0.95 0.92 0.91');rect(M,y0-alto,3,alto,'0.478 0.122 0.169');txt(l,M+3,y0-alto/2-4,l.length>9?8:11,true,'0.478 0.122 0.169',true,53);}
-   T.forEach((r,i)=>{txt('G'+r.g,cx[1]+4,y,11,true);if(r.x){RS_Z.forEach((z,j)=>etq(r.x.z[z[0]],cx[j+2],y,bx));etq(RS_N[r.p][0],cx[5],y,bx);txt(r.ev,cx[6]+4,y,10,true,r.ev==='Empeoró'?'0.78 0.16 0.16':r.ev==='Mejoró'?'0.11 0.48 0.24':'0.4 0.4 0.4')}else txt('Sin inspeccionar',cx[2]+4,y,10,false,'0.5 0.5 0.5');y-=22;if(!PL&&i<T.length-1)linea(y+14.5)});
+  const bw=(W-2*M-30)/4;RS_N.forEach((n,i)=>{const x=M+i*(bw+10);rect(x,y-38,bw,48,RS_RGB[n[0]]);txt(String(D.cnt[i]),x,y-14,22,true,'1 1 1',true,bw);txt(n[1],x,y-32,12.5,true,'1 1 1',true,bw)});y-=62;
+  const PL=rsPL(),PR=PL?21:22,cx=PL?[M,M+62,M+112,M+196,M+280,M+364,M+448]:[M,M,M+66,M+158,M+250,M+342,M+434],bx=PL?78:84,enc=()=>{rect(M,y-6,W-2*M,20,'0.93 0.93 0.93');[PL?'Lote':'','Galpón','Tanque','Medio','Final','Estado','Evolución'].forEach((h,i)=>txt(h,cx[i]+(PL?2:4),y,12.5,true));y-=25};enc();
+  rsLotes(D.fil).forEach(([l,Q])=>{let k=0;while(k<Q.length){let cab1=Math.floor((y-M-14)/PR);if(cab1<1||(k===0&&cab1<Math.min(3,Q.length))){cab('Reporte respiratorio semanal','continuación');enc();cab1=Math.floor((y-M-14)/PR)}
+   const T=Q.slice(k,k+cab1),y0=y+12,alto=T.length*PR-5;if(rsPL()){rect(M,y0-alto,56,alto,'0.95 0.92 0.91');rect(M,y0-alto,3,alto,'0.478 0.122 0.169');txt(l,M+3,y0-alto/2-4,l.length>9?8:l.length>6?10.5:13,true,'0.478 0.122 0.169',true,53);}
+   T.forEach((r,i)=>{txt('G'+r.g,cx[1]+4,y,13,true);if(r.x){RS_Z.forEach((z,j)=>etq(r.x.z[z[0]],cx[j+2],y,bx));etq(RS_N[r.p][0],cx[5],y,bx);txt(r.ev,cx[6]+4,y,12,true,r.ev==='Empeoró'?'0.78 0.16 0.16':r.ev==='Mejoró'?'0.11 0.48 0.24':'0.4 0.4 0.4')}else txt('Sin inspeccionar',cx[2]+4,y,12,false,'0.5 0.5 0.5');y-=PR;if(!PL&&i<T.length-1)linea(y+14.5)});
    k+=T.length;y-=2;ops.push(`0.478 0.122 0.169 RG 1 w ${M} ${(y+15.5).toFixed(1)} m ${W-M} ${(y+15.5).toFixed(1)} l S`);y-=2}});
-  const obs=D.fil.filter(r=>r.x&&r.x.obs);if(obs.length){y-=8;txt('Observaciones',M,y,11,true);y-=16;obs.forEach(r=>{inPdfWrap('G'+r.g+': '+r.x.obs,10,W-2*M).forEach(l=>{if(y<M+20)cab('Reporte respiratorio semanal','continuación');txt(l,M,y,10);y-=13})})}
-  y-=10;const res=[...new Set(D.fil.filter(r=>r.x).map(r=>r.x.n).filter(Boolean))];if(res.length)txt('Inspeccionado por: '+res.join(', '),M,y,9,false,'0.4 0.4 0.4');y-=18;leyenda()}
+  const obs=D.fil.filter(r=>r.x&&r.x.obs);if(obs.length){y-=8;txt('Observaciones',M,y,13,true);y-=17;obs.forEach(r=>{inPdfWrap('G'+r.g+': '+r.x.obs,12,W-2*M).forEach(l=>{if(y<M+20)cab('Reporte respiratorio semanal','continuación');txt(l,M,y,12);y-=15})})}
+  y-=6;if(y<44)cab('Reporte respiratorio semanal','continuación');const res=[...new Set(D.fil.filter(r=>r.x).map(r=>r.x.n).filter(Boolean))];if(res.length)txt('Inspeccionado por: '+res.join(', '),M,y,11,false,'0.4 0.4 0.4');y-=18;leyenda()}
  if(cual!=='sem'){const nS=6,L0=phcLunes(hoy()),Wk=[];for(let i=nS-1;i>=0;i--)Wk.push(lzMas(L0,-7*i));const SM=Wk.map(l=>rsSem(l)),G=rsGals(),peor=(g,i)=>{const x=SM[i][g];return x?rsPeor(x):-1};
   const tend=g=>{const v=Wk.map((_,i)=>peor(g,i)).filter(p=>p>=0);if(v.length<2)return'';const a=v[v.length-2],b=v[v.length-1];return b<a?'Mejoró':b>a?'Empeoró':'Igual'};
   cab('Seguimiento semanal respiratorio',fmtF(Wk[0])+' al '+fmtF(lzMas(Wk[nS-1],6)));
-  const PL=rsPL(),xg=PL?62:4,c0=M+(PL?106:80),cw=(W-2*M-(c0-M)-66)/nS,PH=PL?18.5:21,enc=()=>{rect(M,y-6,W-2*M,20,'0.93 0.93 0.93');if(PL)txt('Lote',M+4,y,10,true);txt('Galpón',M+xg,y,10,true);Wk.forEach((l,i)=>txt('Sem '+fmtF(l).slice(0,5),c0+i*cw,y,8,true,null,true,cw));txt('Tendencia',c0+nS*cw+6,y,10,true);y-=22};enc();
+  const PL=rsPL(),xg=PL?62:4,c0=M+(PL?106:80),cw=(W-2*M-(c0-M)-66)/nS,PH=PL?18.5:21,enc=()=>{rect(M,y-6,W-2*M,20,'0.93 0.93 0.93');if(PL)txt('Lote',M+4,y,12.5,true);txt('Galpón',M+xg-(PL?4:0),y,12.5,true);Wk.forEach((l,i)=>txt('Sem '+fmtF(l).slice(0,5),c0+i*cw,y,10.5,true,null,true,cw));txt('Tendencia',c0+nS*cw+3,y,11.5,true);y-=22};enc();
   rsLotesG(G).forEach(([l,Q])=>{let k=0;while(k<Q.length){let n=Math.floor((y-M-12)/PH);if(n<1||(k===0&&n<Math.min(3,Q.length))){cab('Seguimiento semanal respiratorio','continuación');enc();n=Math.floor((y-M-12)/PH)}
-   const T=Q.slice(k,k+n),y0=y+11,alto=T.length*PH-3.5;if(rsPL()){rect(M,y0-alto,56,alto,'0.95 0.92 0.91');rect(M,y0-alto,3,alto,'0.478 0.122 0.169');txt(l,M+3,y0-alto/2-4,l.length>9?8:11,true,'0.478 0.122 0.169',true,53);}
-   T.forEach((g,gi)=>{txt('G'+g,M+xg+(PL?4:0),y,11,true);Wk.forEach((_,i)=>{const x=SM[i][g];if(!x){txt('-',c0+i*cw,y,10,false,'0.5 0.5 0.5',true,cw);return}const bw=(cw-10)/3;RS_Z.forEach((z,j)=>{const m=rsN(x.z[z[0]]),xx=c0+i*cw+3+j*(bw+2);rect(xx,y-4,bw,15,RS_RGB[m[0]]);txt(z[1][0],xx,y,8,true,'1 1 1',true,bw)})});const t=tend(g);txt(t,c0+nS*cw+6,y,10,true,t==='Empeoró'?'0.78 0.16 0.16':t==='Mejoró'?'0.11 0.48 0.24':'0.4 0.4 0.4');y-=PH;if(!PL&&gi<T.length-1)linea(y+14)});
+   const T=Q.slice(k,k+n),y0=y+11,alto=T.length*PH-3.5;if(rsPL()){rect(M,y0-alto,56,alto,'0.95 0.92 0.91');rect(M,y0-alto,3,alto,'0.478 0.122 0.169');txt(l,M+3,y0-alto/2-4,l.length>9?8:l.length>6?10.5:13,true,'0.478 0.122 0.169',true,53);}
+   T.forEach((g,gi)=>{txt('G'+g,M+xg+(PL?4:0),y,13,true);Wk.forEach((_,i)=>{const x=SM[i][g];if(!x){txt('-',c0+i*cw,y,10,false,'0.5 0.5 0.5',true,cw);return}const bw=(cw-10)/3;RS_Z.forEach((z,j)=>{const m=rsN(x.z[z[0]]),xx=c0+i*cw+3+j*(bw+2);rect(xx,y-4,bw,15,RS_RGB[m[0]]);txt(z[1][0],xx,y-.5,10.5,true,'1 1 1',true,bw)})});const t=tend(g);txt(t,c0+nS*cw+6,y,12,true,t==='Empeoró'?'0.78 0.16 0.16':t==='Mejoró'?'0.11 0.48 0.24':'0.4 0.4 0.4');y-=PH;if(!PL&&gi<T.length-1)linea(y+14)});
    k+=T.length;ops.push(`0.478 0.122 0.169 RG 1 w ${M} ${(y+12.7).toFixed(1)} m ${W-M} ${(y+12.7).toFixed(1)} l S`);y-=3.5}});
   if(y<M+150){cab('Seguimiento semanal respiratorio','resumen');enc()}
-  y-=4;txt('Cada semana: T = tanque, M = medio, F = final (color = estado de esa zona)',M+4,y,8,false,'0.4 0.4 0.4');y-=14;RS_Z.forEach(z=>{txt(z[1]+' mod./grave',M+4,y,8,true);Wk.forEach((_,i)=>{const c=G.filter(g=>{const x=SM[i][g];return x&&rsN(x.z[z[0]]).at(3)>=2}).length;txt(c?String(c):'-',c0+i*cw,y,9,true,null,true,cw)});y-=14});y-=4;[[3,'Graves'],[2,'Moderados'],[1,'Leves'],[0,'Sin problema']].forEach(([k,n])=>{txt(n,M+4,y,9,true);Wk.forEach((_,i)=>{const c=G.filter(g=>peor(g,i)===k).length;txt(c?String(c):'-',c0+i*cw,y,10,true,RS_RGB[RS_N[k][0]],true,cw)});y-=16});y-=10;leyenda()}
+  y-=5;txt('Cada semana: T = tanque, M = medio, F = final (color = estado de esa zona)',M+4,y,10.5,false,'0.4 0.4 0.4');y-=14;RS_Z.forEach(z=>{txt(z[1]+' mod./grave',M+4,y,10,true);Wk.forEach((_,i)=>{const c=G.filter(g=>{const x=SM[i][g];return x&&rsN(x.z[z[0]]).at(3)>=2}).length;txt(c?String(c):'-',c0+i*cw,y,11.5,true,null,true,cw)});y-=15});y-=4;[[3,'Graves'],[2,'Moderados'],[1,'Leves'],[0,'Sin problema']].forEach(([k,n])=>{txt(n,M+4,y,11.5,true);Wk.forEach((_,i)=>{const c=G.filter(g=>peor(g,i)===k).length;txt(c?String(c):'-',c0+i*cw,y,12.5,true,RS_RGB[RS_N[k][0]],true,cw)});y-=16});y-=10;leyenda()}
  pages.push(ops);return{pg:pages,W,H,nom:'Respiratorio_'+(cual==='sem'?'semana_':cual==='seg'?'seguimiento_':'reporte_')+lun}}
-async function rsPdfCompartir(cual,foto){let L;try{L=foto?await hojasFoto(rsHojas(cual)):[rsPdf(cual)]}catch(e){toast('No se pudo crear '+(foto?'la foto':'el PDF')+': '+e.message);return}
+/* la foto pregunta qué enviar; si la semana que se ve no tiene inspecciones, usa la última que sí tenga */
+function rsLunCon(){let l=rsW();for(let i=0;i<12;i++){if(Object.keys(rsSem(l)).length)return l;l=lzMas(l,-7)}return rsW()}
+function rsFotoP(b){const v=$('rsFtQ');if(v){v.remove();return}const l=rsLunCon(),d=document.createElement('div');d.id='rsFtQ';d.style.cssText='border:3px solid var(--ok);border-radius:14px;padding:10px;margin-top:8px';
+ d.innerHTML=`<b style="font-size:17px">¿Qué quieres enviar?</b>${[['sem','📊 Reporte semanal','Semana '+fmtF(l).slice(0,5)+' al '+fmtF(lzMas(l,6)).slice(0,5)],['seg','📈 Seguimiento','Últimas 6 semanas'],['ambos','📊📈 Ambos','Se envían 2 fotos']].map(([k,t,x])=>`<button type="button" class="btn w" data-ft="${k}" style="margin-top:8px;min-height:56px;font-size:17px">${t}<br><span style="font-size:13px;font-weight:600">${x}</span></button>`).join('')}`;
+ b.after(d);d.querySelectorAll('[data-ft]').forEach(q=>q.onclick=async()=>{const a=rsLun;let H;rsLun=l;try{H=rsHojas(q.dataset.ft)}catch(e){toast('No se pudo crear la foto: '+e.message);return}finally{rsLun=a}q.disabled=true;try{await rsPdfCompartir(q.dataset.ft,H)}finally{q.disabled=false}});d.scrollIntoView({block:'center'})}
+async function rsPdfCompartir(cual,foto){let L;try{L=foto?await hojasFoto(foto):[rsPdf(cual)]}catch(e){toast('No se pudo crear '+(foto?'la foto':'el PDF')+': '+e.message);return}
  try{if(navigator.canShare&&navigator.canShare({files:L})){await navigator.share({files:L});return}}catch(e){if(e.name==='AbortError')return}
  L.forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)});toast(foto?'Foto descargada: envíala por WhatsApp':'PDF descargado')}
 /* aviso semanal hasta que se inspeccionen todos los galpones */
