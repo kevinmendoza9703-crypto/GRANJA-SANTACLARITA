@@ -915,9 +915,9 @@ header .sub{font-size:12px;line-height:1.2}
   <input type="file" id="bkFile" accept=".json" class="hidden">
   <button class="btn danger w" id="bkDel" style="margin-top:10px">Borrar todos los registros</button>
  </div>
- <div class="hint" style="text-align:center">Aplicativo Granja v14.6 · Kevin Mendoza Astocaza</div>
+ <div class="hint" style="text-align:center">Aplicativo Granja v14.7 · Kevin Mendoza Astocaza</div>
 </section>
-<div id="verPie" style="text-align:center;font-size:13px;color:#8a8079;padding:14px 0 6px">Aplicativo Granja v14.6</div>
+<div id="verPie" style="text-align:center;font-size:13px;color:#8a8079;padding:14px 0 6px">Aplicativo Granja v14.7</div>
 
 </main>
 <div id="zEd" class="hidden" role="dialog" aria-modal="true">
@@ -1027,7 +1027,7 @@ header .sub{font-size:12px;line-height:1.2}
 </div>
 <div id="fotoV" class="hidden"><div class="fvb"><button class="btn sm" id="fvCerrar">✖ Cerrar</button><button class="btn sm" id="fvMenos">－</button><button class="btn sm" id="fvMas">＋</button><button class="btn sm" id="fvGirar">⟳ Girar</button><button class="btn sm danger" id="fvBorrar">Borrar</button></div><div class="fvs" id="fvS"><img id="fvImg" alt="Foto del parte"></div></div>
 <div id="login" class="overlay hidden"><div class="lbox">
- <div class="logo"><div><img src="icon-192.png" alt="" style="width:96px;height:96px;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.3)"></div><b>Aplicativo Granja</b><div style="font-size:13px;font-weight:600;opacity:.75;margin-top:2px">Kevin Mendoza</div><div style="font-size:12px;opacity:.6;margin-top:2px">Aplicativo Granja v14.6</div></div>
+ <div class="logo"><div><img src="icon-192.png" alt="" style="width:96px;height:96px;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.3)"></div><b>Aplicativo Granja</b><div style="font-size:13px;font-weight:600;opacity:.75;margin-top:2px">Kevin Mendoza</div><div style="font-size:12px;opacity:.6;margin-top:2px">Aplicativo Granja v14.7</div></div>
  <div class="card" id="lgNormal">
   <h2>Iniciar sesión</h2>
   <label>Usuario</label><input id="lgU" autocomplete="username" autocapitalize="none">
@@ -3519,7 +3519,7 @@ function lzMarcoAjustar(){const f=$('lzFrame');if(!f||$('t-luz').classList.conta
  de.style.setProperty('--vt',Math.max(0,top-r.top)+'px');de.style.setProperty('--vh',Math.max(200,bot-top)+'px')}
 setInterval(lzMarcoAjustar,400);window.addEventListener('scroll',lzMarcoAjustar,{passive:true});
 function lzAbrirMarco(){try{lzDesdeV7();lzCalendario()}catch(e){}const f=$('lzFrame');
- const u='luces/index.html?granja=1&embed=1&v=14.6&n='+encodeURIComponent(cur?cur.nombre:'');if(!f.src||f.dataset.u!==(cur?cur.u:'')){f.dataset.u=cur?cur.u:'';f.src=u}
+ const u='luces/index.html?granja=1&embed=1&v=14.7&n='+encodeURIComponent(cur?cur.nombre:'');if(!f.src||f.dataset.u!==(cur?cur.u:'')){f.dataset.u=cur?cur.u:'';f.src=u}
  window.scrollTo(0,0);setTimeout(lzMarcoAjustar,50);setTimeout(lzMarcoAjustar,600);fsLucesEspejo()}
 window.addEventListener('resize',lzMarcoAjustar);
 let FS_REF=null;function fsRefrescar(){clearTimeout(FS_REF);FS_REF=setTimeout(()=>{try{refrescarVista()}catch(e){}fsPintarTab();try{if(typeof renderReg==='function'&&!$('t-reg').classList.contains('hidden'))renderReg()}catch(e){}},400)}
@@ -3533,7 +3533,7 @@ function fsEscuchar(){FS.subs.forEach(u=>{try{u()}catch(e){}});FS.subs=[];
    e=>{FS.ok=false;FS.err=e.code||e.message;pintaSync();if(e.code==='permission-denied'){fsSinPermiso();if(!FS.db)return}clearTimeout(FS.t);FS.t=setTimeout(fsEscuchar,20000)}))})}
 /* ---------- ACCESO: permiso personal por usuario (Apps Script 8.0) ----------
    Con usuario y contraseña la hoja entrega un permiso de 30 días para la hoja (cfg.gsKey) y otro para Firebase. Se renueva solo. */
-const APP_V='14.6';let SES_P=null,SES_FB=null,SES_NO=null;
+const APP_V='14.7';let SES_P=null,SES_FB=null,SES_NO=null;
 function sesOk(){return !!cur&&/^s1\./.test(cfg.gsKey||'')&&load('sesU','')===cur.u&&+load('sesHasta',0)>Date.now()}
 async function sesPedir(u,h){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),60000);let j;
  try{const r=await fetch(limpiarUrl(cfg.gsUrl),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'entrar',u,h,v:APP_V}),redirect:'follow',credentials:'omit',cache:'no-store',signal:ac.signal});j=JSON.parse(await r.text())}
@@ -3690,7 +3690,7 @@ function rsSeguimiento(nS){nS=nS||8;const L0=phcLunes(hoy()),W=[];for(let i=nS-1
  const cnt=W.map((_,i)=>RS_N.map((n,k)=>G.filter(g=>peor(g,i)===k).length));
  modal('📈 Seguimiento semanal',`<div class="hint">Últimas ${nS} semanas · cada casilla muestra las 3 zonas: <b>tanque · medio · final</b></div>${rsAgH()}
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0">${RS_N.map(n=>`<span style="font-size:13px"><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${n[2]}"></span> ${n[1]}</span>`).join('')}</div>
-  <div id="rsScr" style="overflow-x:auto"><table class="tbl" style="font-size:13px;min-width:100%"><tr>${rsPL()?'<th style="position:sticky;left:0;z-index:2;min-width:52px">Lote</th>':''}<th style="position:sticky;left:${rsPL()?52:0}px;z-index:1">G</th>${W.map(l=>'<th style="text-align:center">'+fmtF(l).slice(0,5)+'</th>').join('')}<th></th></tr>
+  <div id="rsScr" style="overflow-x:auto;position:relative;z-index:0;isolation:isolate"><table class="tbl" style="font-size:13px;min-width:100%"><tr>${rsPL()?'<th style="position:sticky;left:0;z-index:2;min-width:52px">Lote</th>':''}<th style="position:sticky;left:${rsPL()?52:0}px;z-index:1">G</th>${W.map(l=>'<th style="text-align:center">'+fmtF(l).slice(0,5)+'</th>').join('')}<th></th></tr>
   ${rsLotesG(G).map(([l,Q])=>Q.map((g,k)=>`<tr ${k?'':'style="border-top:3px solid #7a1f2b"'}>${k||!rsPL()?'':`<td rowspan="${Q.length}" style="position:sticky;left:0;z-index:2;box-sizing:border-box;min-width:52px;max-width:52px;background:#f3ece9;font-weight:900;text-align:center;vertical-align:middle;font-size:12px;padding:4px 2px">${esc(l).replace(/-/g,"‑")}</td>`}<td style="position:sticky;left:${rsPL()?52:0}px;background:#fff;z-index:1"><b>G${g}</b></td>${W.map((_,i)=>cel(g,i)).join('')}<td style="font-weight:900;color:${tend(g)==='▲'?'var(--no)':tend(g)==='▼'?'var(--ok)':'#888'}">${tend(g)}</td></tr>`).join('')).join('')}
   <tr style="border-top:3px solid #7a1f2b"><td colspan="${rsPL()?2:1}" style="position:sticky;left:0;background:#fff;z-index:1"><b>Graves</b></td>${cnt.map(c=>'<td style="text-align:center;font-weight:800;color:var(--no)">'+(c[3]||'')+'</td>').join('')}<td></td></tr>
   <tr><td colspan="${rsPL()?2:1}" style="position:sticky;left:0;background:#fff;z-index:1"><b>Moderados</b></td>${cnt.map(c=>'<td style="text-align:center;font-weight:800;color:#e07000">'+(c[2]||'')+'</td>').join('')}<td></td></tr>
@@ -5386,7 +5386,7 @@ function saPintaCob(){const T=saCobFilas(),sem=saCoV==='sem',hy=hoy(),K=[...new 
   ${K.length>1?`<label style="margin-top:8px">Ver</label><select id="coF"><option value="">${saGr()==='lev'?'Todos los lotes y galpones':'Todos los galpones'}</option>${K.map(k=>`<option ${k===saCoF?'selected':''}>${esc(k)}</option>`).join('')}</select>`:''}</div>
  ${!L.length?'<div class="card hint" style="font-size:16px">Aún no hay vacunas registradas. Regístralas con <b>➕ Registrar aplicación</b> y pon los días de cobertura.</div>':`<div class="card" style="padding:10px">
   <div style="display:flex;align-items:center;gap:6px"><button class="btn sm" id="coA" aria-label="Fechas anteriores">◀</button><div style="flex:1;text-align:center;font-weight:800;font-size:15px">${fmtF(C[0])} al ${fmtF(fin)}</div><button class="btn sm" id="coN" aria-label="Fechas siguientes">▶</button><button class="btn sm" id="coH">Hoy</button></div>
-  <div id="coScr" style="overflow-x:auto;margin-top:8px"><table style="border-collapse:separate;border-spacing:0"><tr><th style="position:sticky;left:0;background:#fff;z-index:1;min-width:128px"></th>${C.map(c=>{const h=sem?hy>=c&&hy<=lzMas(c,6):hy===c,d=lvDia(c);return`<th style="min-width:${W}px;padding:2px 0;font-size:11px;line-height:1.2;${h?'background:#111;color:#fff;border-radius:6px 6px 0 0':'color:#666'}" ${h?'data-hoy="1"':''}>${sem?'':esc(d.w.slice(0,1).toUpperCase())+'<br>'}<b style="font-size:13px">${d.d}</b><br>${esc(d.m)}</th>`}).join('')}</tr>
+  <div id="coScr" style="overflow-x:auto;position:relative;z-index:0;isolation:isolate;margin-top:8px"><table style="border-collapse:separate;border-spacing:0"><tr><th style="position:sticky;left:0;background:#fff;z-index:1;min-width:128px"></th>${C.map(c=>{const h=sem?hy>=c&&hy<=lzMas(c,6):hy===c,d=lvDia(c);return`<th style="min-width:${W}px;padding:2px 0;font-size:11px;line-height:1.2;${h?'background:#111;color:#fff;border-radius:6px 6px 0 0':'color:#666'}" ${h?'data-hoy="1"':''}>${sem?'':esc(d.w.slice(0,1).toUpperCase())+'<br>'}<b style="font-size:13px">${d.d}</b><br>${esc(d.m)}</th>`}).join('')}</tr>
   ${L.map((r,i)=>`<tr data-r="${i}" style="cursor:pointer"><td style="position:sticky;left:0;background:#fff;z-index:1;min-width:128px;max-width:128px;padding:5px 6px 5px 0;border-bottom:1px solid var(--line);line-height:1.2"><b style="font-size:14px">${esc(r.es.join(' + '))}</b><br><span style="font-size:12px;color:#555">${esc(nk(r))}</span><br><span style="font-size:12px;font-weight:800;color:${{ven:'#c81e1e',cer:'#b45309',vig:'#1b7a3e',abi:'#666',pro:'#1f3864'}[r.st]}">${saCobTxt(r)}</span></td>${C.map(c=>cel(r,c)).join('')}</tr>`).join('')}</table></div>
   <div style="display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:13px">${Object.values(SA_CO).map(z=>`<span style="display:flex;align-items:center;gap:5px"><i style="width:22px;height:18px;border-radius:4px;background:${z[0]};color:${z[1]};font-style:normal;font-size:12px;text-align:center;line-height:18px">${z[2]}</i>${z[3]}</span>`).join('')}</div>
   <div class="hint" style="margin-top:8px">Toca una fila para ver el detalle. ${sem?'Cada cuadro es una semana (empieza el lunes).':'Cada cuadro es un día.'}</div></div>`}
