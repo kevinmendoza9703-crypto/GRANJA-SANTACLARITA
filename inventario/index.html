@@ -98,7 +98,9 @@ let USR=null;try{const ses=JSON.parse(localStorage.getItem("mortgalpon_ses")||'"
 function volverApp(){location.href="../index.html"}
 const LS={g(k,d){try{const v=localStorage.getItem("invgr_"+k);return v?JSON.parse(v):d}catch(e){return d}},s(k,v){try{localStorage.setItem("invgr_"+k,JSON.stringify(v))}catch(e){}}};
 let catalogo=LS.g("catalogo",null)||CAT0, conteos=LS.g("conteos",[]), act=null, filtro="", grupo="";
-const PREM=LS.g("prem",null)||PREM0;
+let PREM=LS.g("prem",null)||PREM0;
+/* fórmula de premezcla con la que se hizo cada conteo (la de sus saldos), para no alterar conteos anteriores */
+function premDe(c,n){const P=(c&&c.prem)||PREM;return P[nomU(n)]||P[n]||null}
 /* si hay un catálogo cargado del sistema, agrega los ítems del molino que falten (premezclas y alimento) */
 (()=>{const nom=new Set(catalogo.filter(x=>x[0]=="INSUMO").map(x=>x[2].toUpperCase()));const fal=CAT0.filter(x=>x[0]=="INSUMO"&&!nom.has(x[2].toUpperCase()));if(fal.length)catalogo=catalogo.concat(fal)})();
 const $=s=>document.querySelector(s), app=$("#app");
@@ -127,7 +129,7 @@ async function invBajar(){if(!invCfg()||navigator.onLine===false||invOn)return;t
   if(!l||(x.upd||"")>(l.upd||"")){if(act&&act.id===x.id)return;if(l)conteos[i]=x;else conteos.push(x);invEnv[x.id]=JSON.stringify(Object.assign({},x,{upd:undefined}));n++}});
  if(n){LS.s("conteos",conteos);LS.s("env",invEnv);const a=document.activeElement;if(vistaAct==="inicio"&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))ir("inicio")}}catch(e){}}
 setInterval(()=>{if(!document.hidden)invBajar()},20000);setTimeout(invBajar,1500);document.addEventListener("visibilitychange",()=>{if(!document.hidden)invBajar()});window.addEventListener("online",invBajar);
-function ir(p,x){vistaAct=p;$("#bk").style.display=p=="inicio"?"none":"block";$("#bkApp").style.display=p=="inicio"?"block":"none";({inicio,nuevo,contar,fin,catalogoV})[p](x);window.scrollTo(0,0)}
+function ir(p,x){vistaAct=p;$("#bk").style.display=p=="inicio"?"none":"block";$("#bkApp").style.display=p=="inicio"?"block":"none";({inicio,nuevo,contar,fin,catalogoV,sistema,compara})[p](x);window.scrollTo(0,0)}
 
 /* ---------- tipo de ítem del molino ---------- */
 function tipoRep(x){if(x[0]!="INSUMO")return x[0];const g=String(x[4]||"").toUpperCase();if(g.includes("ALIM. PREP")||/\(ALIM\. ?PREP\)/.test(x[2]))return"ALIM. PREP";if(g.includes("ALIM. FINAL")||/\(ALIM\. ?SACO\)/.test(x[2]))return"ALIM. FINAL";if(g.includes("SACOS")||/\(PREM\)/.test(x[2]))return"PREMEZCLA";return"INSUMO"}
@@ -135,7 +137,7 @@ function esKg(x){return x[0]=="INSUMO"&&tipoRep(x)=="INSUMO"}
 function nomU(s){return String(s||"").toUpperCase().replace(/\s+/g," ").trim()}
 /* kg de un micro-insumo dentro de los sacos de premezcla contados */
 function premKg(c,nombre){if(c.tipo!="INSUMO")return 0;const n=nomU(nombre);let t=0;
- lista(c).forEach(x=>{if(tipoRep(x)!="PREMEZCLA")return;const it=c.items[key(x)];if(!it||!it.c)return;const comp=PREM[nomU(x[2])]||PREM[x[2]];if(!comp)return;for(const k in comp)if(nomU(k)==n)t+=it.c*comp[k]});return r2(t)}
+ lista(c).forEach(x=>{if(tipoRep(x)!="PREMEZCLA")return;const it=c.items[key(x)];if(!it||!it.c)return;const comp=premDe(c,x[2]);if(!comp)return;for(const k in comp)if(nomU(k)==n)t+=it.c*comp[k]});return r2(t)}
 function kgRumas(it){return r2((it.r||[]).reduce((a,r)=>a+(+r.n||0)*(+r.p||0),0))}
 /* cantidad final de un ítem (kg para insumos: rumas + sueltos + premezcla; unidades para lo demás) */
 function cant(c,x){const it=c.items[key(x)];if(c.tipo=="INSUMO"&&esKg(x))return r2((it?kgRumas(it):0)+premKg(c,x[2]));return it&&it.c!=null?it.c:0}
@@ -148,10 +150,12 @@ function inicio(){
  for(const k in CATS){const c=CATS[k];const n=catalogo.filter(x=>x[0]==k).length;
   h+=`<label class="cat" style="margin:0 0 12px;color:inherit"><input type="checkbox" class="selc" value="${k}" style="width:26px;height:26px;flex:none"><span class="ic">${c.ic}</span><span>${c.n}<small>${c.d}${k=="GALLINAS"?"":" · "+n+" ítems"}</small></span></label>`}
  h+=`<button class="btn" onclick="const s=[...document.querySelectorAll('.selc:checked')].map(x=>x.value);if(!s.length){toast('Marque al menos una categoría');return}ir('nuevo',s)">Nuevo conteo</button><div style="height:12px"></div>`;
+ h+=salCard();
  const vis=new Set();const pend=conteos.filter(c=>!c.cerrado&&!(c.grp&&vis.has(c.grp))&&(vis.add(c.grp),true));
  if(pend.length){h+='<div class="card"><b>Conteos en curso</b>';pend.forEach(c=>{h+=`<div class="hist" style="margin-top:8px"><div>${gtxt(c)}<br><span class="s" style="font-size:12px;color:var(--g)">${fdm(c.fecha)} · ${esc(c.resp)}</span></div><button class="mini" onclick="abrir('${c.id}');ir('contar')">Continuar</button></div>`});h+='</div>'}
  const vis2=new Set();const cer=conteos.filter(c=>c.cerrado&&!(c.grp&&vis2.has(c.grp))&&(vis2.add(c.grp),true)).slice(-15).reverse();
  if(cer.length){h+='<div class="card"><b>Conteos terminados</b>';cer.forEach(c=>{h+=`<div class="hist" style="margin-top:8px"><div>${gtxt(c)} <span class="tag ${c.exportado?'x':''}">${c.exportado?'exportado':'sin exportar'}</span><br><span style="font-size:12px;color:var(--g)">${fdm(c.fecha)} · ${esc(c.resp)}</span></div><button class="mini" onclick="abrir('${c.id}');ir('fin')">Ver</button></div>`});h+='</div>'}
+ if(puedeExp())h+=`<button class="btn" style="background:#1f3864" onclick="siF=null;ir('sistema')">🗂 Exportar al Sistema Avícola</button>`;
  h+=`<button class="btn gr" onclick="ir('catalogoV')">Catálogo de productos</button><div class="foot">Los conteos se guardan en este celular hasta exportarlos.</div>`;
  app.innerHTML=h}
 let grp=[];
@@ -165,13 +169,13 @@ function nuevo(tipos){$("#tit").innerHTML='Nuevo conteo<small>'+tipos.map(t=>CAT
 function crear(tipos){const r=$("#r").value.trim();if(!r){toast("Escriba el responsable");return}LS.s("resp",r);
  const f=$("#f").value||hoy(),g=Date.now().toString(36).toUpperCase();grp=[];
  if($("#lote_g"))LS.s("gLote",$("#lote_g").value.trim().toUpperCase());tipos.forEach(tipo=>{const u=$("#u_"+tipo);const c={id:tipo.slice(0,3)+"-"+f.replace(/-/g,"")+"-"+g.slice(-4),grp:g,tipo,fecha:f,ubic:u?u.value:CATS[tipo].ub[0],resp:r,items:{},extra:[],kar:{},gal:[],lote:tipo=="GALLINAS"?(($("#lote_g")||{}).value||"").trim().toUpperCase():"",cerrado:false,exportado:false,ini:new Date().toISOString()};conteos.push(c);grp.push(c)});
- act=grp[0];guardar();filtro="";grupo="";ir("contar")}
+ grp.forEach(c=>{if(c.tipo=="INSUMO")salPon(c)});act=grp[0];guardar();filtro="";grupo="";ir("contar")}
 function lista(c){c=c||act;return catalogo.filter(x=>x[0]==c.tipo).concat(c.extra||[])}
 function contar(){if(act.tipo=="GALLINAS")return contarGal();const c=CATS[act.tipo];$("#tit").innerHTML=c.ic+" "+c.n+`<small>${fdm(act.fecha)} · ${esc(act.ubic)}</small>`;
  const gr=[...new Set(lista().map(x=>x[4]).filter(Boolean))];
  const tabs=grp.length>1?`<div style="display:flex;gap:6px;margin-bottom:6px">${grp.map(g=>`<button class="pill ${g.id==act.id?'on':''}" style="flex:1;padding:10px 4px;border:0;font-size:14px" onclick="act=conteos.find(x=>x.id=='${g.id}');filtro='';grupo='';contar()">${CATS[g.tipo].ic} ${CATS[g.tipo].n}<br><small>${nCont(g)} ${g.tipo=="GALLINAS"?"galpones":"contados"}</small></button>`).join("")}</div>`:"";
  const nk=Object.keys(act.kar||{}).length;
- const kb=act.tipo=="INSUMO"?`<div class="kbox">📊 <b>Saldos del sistema (kardex)</b>: ${nk?nk+' cargados — se compara mientras cuenta.':'sin cargar. Cárguelos para ver la diferencia de cada insumo.'}<br><button class="mini" onclick="$('#fK').click()">${nk?'Volver a cargar':'Cargar Excel del kardex'}</button>${nk?` · <button class="mini" style="color:var(--r)" onclick="if(confirm('¿Quitar los saldos del sistema?')){act.kar={};guardar();contar()}">Quitar</button>`:""}</div>`:"";
+ const kb=act.tipo=="INSUMO"?`<div class="kbox">📊 <b>Saldos del sistema</b>${act.karF?" al <b>"+fdm(act.karF)+"</b>":""}: ${nk?nk+' insumos — se compara mientras cuenta.':'sin cargar. Cárguelos para ver la diferencia de cada insumo.'}${nk&&act.karF&&act.karF!=act.fecha?`<br><span style="color:#8a5a00">⚠️ El conteo es del ${fdm(act.fecha)}: lo que entró o salió entre esas fechas también sale como diferencia.</span>`:""}<br>${SAL&&SAL.f!=act.karF?`<button class="mini" onclick="salPon(act);guardar();contar()">Usar los saldos al ${fdm(SAL.f)}</button> · `:""}<button class="mini" onclick="$('#fK').click()">${nk?'Cargar otro Excel':'Cargar Excel del kardex'}</button>${nk?` · <button class="mini" onclick="cmpId=act.id;ir('compara')">Ver comparación</button> · <button class="mini" style="color:var(--r)" onclick="if(confirm('¿Quitar los saldos del sistema de este conteo?')){act.kar={};delete act.karF;guardar();contar()}">Quitar</button>`:""}</div>`:"";
  app.innerHTML=`<div class="bar">${tabs}<input id="bus" placeholder="🔍 Buscar producto..." value="${esc(filtro)}" oninput="filtro=this.value;pintar()">
  <div style="margin-top:6px;overflow-x:auto;white-space:nowrap"><span class="pill ${grupo==''?'on':''}" onclick="grupo='';contar()">Todos</span><span class="pill ${grupo=='#'?'on':''}" onclick="grupo='#';contar()">Contados</span><span class="pill ${grupo=='-'?'on':''}" onclick="grupo='-';contar()">Sin contar</span>${gr.map(g=>`<span class="pill ${grupo==g?'on':''}" onclick="grupo='${esc(g)}';contar()">${esc(g)}</span>`).join("")}</div>
  <div class="prog" id="prog"></div></div>${kb}<div id="lis"></div>
@@ -183,7 +187,7 @@ function progTxt(){$("#prog").textContent=`${Object.keys(act.items).length} cont
 function pintar(){const f=filtro.toUpperCase();let L=lista().filter(x=>(!f||x[2].toUpperCase().includes(f)||String(x[1]).toUpperCase().includes(f))&&(grupo==''||(grupo=='#'?act.items[key(x)]:grupo=='-'?!act.items[key(x)]:x[4]==grupo)));
  progTxt();$("#lis").innerHTML=L.slice(0,250).map(itemHTML).join("")+(L.length>250?'<p class="s">Escriba en el buscador para ver más…</p>':"")}
 function repintar(k){const x=lista().find(z=>key(z)==k);const el=document.getElementById(idk(k));if(x&&el){const op=el.classList.contains("open");el.outerHTML=itemHTML(x);if(op)document.getElementById(idk(k)).classList.add("open")}progTxt()}
-function kxHTML(x){if(act.tipo!="INSUMO")return"";const s=kard(act,x);if(s==null)return"";const u=esKg(x)?" kg":"";
+function kxHTML(x){if(act.tipo!="INSUMO")return"";const s=kard(act,x);if(s==null)return"";const u=esKg(x)?" kg":" sacos";
  if(!contado(act,x))return`<div class="kx">Sistema: <b>${nf(s)}${u}</b></div>`;const d=r2(cant(act,x)-s);
  return`<div class="kx ${d>0?'mas':d<0?'men':'ig'}">Sistema: <b>${nf(s)}${u}</b> · Diferencia: <b>${d>0?'+':''}${nf(d)}${u}</b>${d==0?' ✔':''}</div>`}
 function itemHTML(x){const k=key(x),it=act.items[k]||{},san=act.tipo=="SANITARIO",ok=it.c!==undefined,ek=enc(k);
@@ -219,17 +223,54 @@ function rCero(k){k=dk(k);const it=rIt(k);it.r=[];it.c=0;guardar();repintar(k)}
 function agregar(){const n=prompt("Nombre del producto:");if(!n)return;const u=prompt("Unidad (KG, UND, FRASCO, SACOS…):",act.tipo=="INSUMO"?"KG":"UND")||"UND";
  act.extra=act.extra||[];act.extra.push([act.tipo,"",n.trim().toUpperCase(),u.trim().toUpperCase(),act.tipo=="INSUMO"&&/^KG/i.test(u.trim())?"MICROINSUMO":"AGREGADO"]);guardar();filtro=n.trim();contar()}
 /* kardex: busca una hoja con columna INSUMO y una de saldo (FINAL / SALDO / TOTAL KG / STOCK) */
-function cargarKardex(f){if(!f)return;if(typeof XLSX=="undefined"){toast("Necesita conexión a internet para leer el Excel");return}
- const rd=new FileReader();rd.onload=e=>{try{const wb=XLSX.read(e.target.result,{type:"array"});let best=null;
+function cargarKardex(f){leerSaldos(f,(S,n)=>{const c=act;if(vistaAct=="contar"&&c&&c.tipo=="INSUMO"&&!puedeExp()){salAplica(c,S);guardar();contar();toast(n+" saldos cargados en este conteo");return}
+ if(SAL&&SAL.f>S.f&&!confirm("Ya hay saldos más recientes ("+fdm(SAL.f)+"). ¿Reemplazarlos por los del "+fdm(S.f)+"?"))return;
+ SAL=Object.assign(S,{upd:new Date().toISOString(),n:(USR&&USR.nombre)||""});LS.s("sal",SAL);salCat();salEnv();let k=0;conteos.filter(x=>x.tipo=="INSUMO"&&!x.cerrado).forEach(x=>{salPon(x);k++});guardar();
+ if(vistaAct=="contar")contar();else ir(vistaAct=="compara"?"compara":"inicio");toast("Saldos al "+fdm(S.f)+": "+n+" insumos"+(k?" · aplicados al conteo en curso":""))})}
+/* ---- saldos de insumos compartidos: se cargan una vez y los usan todos los celulares ---- */
+const SAL_H="Inventario · Saldos insumos",KGS=40;let SAL=LS.g("sal",null),cmpId="",cmpF="dif";
+/* lee KARDEX (saldo), REPORTE (unidad) y PREMEZCLA (fórmulas). El alimento preparado viene en kg y se cuenta en sacos de 40 kg */
+function leerSaldos(f,cb){if(!f)return;if(typeof XLSX=="undefined"){toast("Necesita conexión a internet para leer el Excel");return}
+ const rd=new FileReader();rd.onload=e=>{let S,n;try{const wb=XLSX.read(e.target.result,{type:"array"}),hj=x=>XLSX.utils.sheet_to_json(wb.Sheets[x],{header:1,raw:true});let best=null;
   const orden=wb.SheetNames.slice().sort((a,b)=>(/KARDEX/i.test(b)?1:0)-(/KARDEX/i.test(a)?1:0));
-  for(const sn of orden){const a=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true});
-   for(let h=0;h<Math.min(a.length,15);h++){const fila=(a[h]||[]).map(v=>nomU(v));const ci=fila.findIndex(v=>/^(INSUMOS?|PRODUCTOS?|PURINA|DESCRIPCI[OÓ]N|NOMBRE)$/.test(v));if(ci<0)continue;
-    let vi=-1;for(const pat of [/^FINAL$/,/^SALDO FINAL$/,/^SALDO$/,/^STOCK/,/^TOTAL KG$/,/^EXISTENCIA/,/^CANTIDAD$/]){vi=fila.findIndex(v=>pat.test(v));if(vi>=0)break}if(vi<0)continue;
-    const m={};for(let r=h+1;r<a.length;r++){const n=nomU((a[r]||[])[ci]);const v=(a[r]||[])[vi];if(n&&v!==""&&v!=null&&!isNaN(+v))m[n]=r2(+v)}
-    if(Object.keys(m).length>2&&(!best||Object.keys(m).length>Object.keys(best.m).length))best={m,sn};break}}
+  for(const sn of orden){const a=hj(sn);
+   for(let h=0;h<Math.min(a.length,15);h++){const fila=Array.from(a[h]||[],v=>nomU(v));const ci=fila.findIndex(v=>/^(INSUMOS?|PRODUCTOS?|PURINA|DESCRIPCI[OÓ]N|NOMBRE)$/.test(v));if(ci<0)continue;
+    let vi=-1;for(const pat of [/^FINAL$/,/^SALDO FINAL$/,/^SALDO$/,/^STOCK/,/^REPORTE$/,/^TOTAL KG$/,/^EXISTENCIA/,/^CANTIDAD$/]){vi=fila.findIndex(v=>pat.test(v));if(vi>=0)break}if(vi<0)continue;
+    const m={};for(let r=h+1;r<a.length;r++){const n=nomU((a[r]||[])[ci]);const v=(a[r]||[])[vi];if(n&&v!==""&&v!=null&&!isNaN(+v))m[n]=r2(+v)+0}
+    if(Object.keys(m).length>2&&(!best||/KARDEX/i.test(sn)&&!/KARDEX/i.test(best.sn)||!/KARDEX/i.test(best.sn)&&Object.keys(m).length>Object.keys(best.m).length))best={m,sn,kg:fila.some(v=>/\bKG\b/.test(v)),tit:a.slice(0,h).map(r=>(r||[]).join(" ")).join(" ")};break}if(best&&/KARDEX/i.test(best.sn))break}
   if(!best){toast("No encontré columnas INSUMO y SALDO/FINAL en el Excel");return}
-  const noms=new Set(lista().map(x=>nomU(x[2])));const ok=Object.keys(best.m).filter(n=>noms.has(n)).length;
-  act.kar=best.m;guardar();contar();toast(`Saldos cargados de la hoja ${best.sn}: ${ok} coinciden con el catálogo`)}catch(err){toast("No se pudo leer el archivo")}};rd.readAsArrayBuffer(f)}
+  let kg=best.kg;const um={};wb.SheetNames.filter(x=>/REPORTE/i.test(x)).forEach(x=>{const a=hj(x),h=a.findIndex(r=>r&&Array.from(r,nomU).includes("INSUMO")&&Array.from(r,nomU).includes("U.M"));if(h<0)return;const H=Array.from(a[h],nomU),i=H.indexOf("INSUMO"),u=H.indexOf("U.M");a.slice(h+1).forEach(r=>{if(r&&r[i])um[nomU(r[i])]=nomU(r[u])})});
+  for(const k in best.m)if(/\(ALIM/.test(k)&&(um[k]?um[k]=="KG":kg))best.m[k]=r2(best.m[k]/KGS);
+  const d=(best.tit+" "+f.name).match(/(\d{2})[\/\-.](\d{2})[\/\-.](\d{4})/);S={f:d?d[3]+"-"+d[2]+"-"+d[1]:hoy(),kar:best.m,prem:premDeLibro(wb)||PREM};n=Object.keys(best.m).length;
+  S.ext=[...new Set(Object.keys(S.kar).concat(Object.keys(S.prem)))]}catch(err){console.error(err);toast("No se pudo leer el archivo");return}cb(S,n)};rd.readAsArrayBuffer(f)}
+function premDeLibro(wb){const sn=wb.SheetNames.find(n=>/PREMEZCLA/i.test(n));if(!sn)return null;const a=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true}),hi=a.findIndex(r=>r&&nomU(r[0])=="TIPO");if(hi<0)return null;
+ const H=Array.from(a[hi],nomU),P={};for(let i=hi+1;i<a.length;i++){const n=nomU((a[i]||[])[0]);if(!n||!/\(PREM\)/.test(n))continue;if(P[n])break;const o={};H.forEach((h,j)=>{const v=(a[i]||[])[j];if(j>1&&h&&typeof v=="number"&&v)o[h]=v});if(Object.keys(o).length)P[n]=o}return Object.keys(P).length?P:null}
+/* agrega al catálogo los insumos y dietas del archivo que falten, y usa sus fórmulas de premezcla */
+function salCat(){if(!SAL)return;const nom=new Set(catalogo.filter(x=>x[0]=="INSUMO").map(x=>nomU(x[2]))),L=(SAL.ext||[]).filter(n=>!nom.has(nomU(n))).map(n=>/\(PREM\)/.test(n)?["INSUMO","",n,"SACO","PREMEZCLA (SACOS)"]:/\(ALIM\. ?PREP\)/.test(n)?["INSUMO","",n,"SACO","ALIM. PREPARADO"]:/\(ALIM\. ?SACO\)/.test(n)?["INSUMO","",n,"SACO","ALIM. FINAL"]:["INSUMO","",n,"KG","MICROINSUMO"]);
+ if(L.length)catalogo=catalogo.concat(L);if(!SAL.prem)return;
+ let n=0;conteos.forEach(c=>{if(c.tipo=="INSUMO"&&c.cerrado&&!c.prem&&Object.keys(c.items||{}).some(k=>/\(PREM\)/.test(k))){c.prem=PREM;n++}});if(n)guardar();PREM=Object.assign({},PREM,SAL.prem)}
+function salAplica(c,S){c.kar=Object.assign({},S.kar);c.karF=S.f;if(S.prem)c.prem=S.prem}
+function salPon(c){if(SAL&&c)salAplica(c,SAL)}
+async function salEnv(){if(!SAL||!puedeExp()||!invCfg()||navigator.onLine===false||LS.g("salE","")===SAL.upd)return;const u=SAL.upd;try{await invPost({ops:[{op:"rec",k:"rec|invsal|SALDOS",col:"invsal",hoja:SAL_H,cols:["Fecha","Insumos","Cargado por"],v:[SAL.f,String(Object.keys(SAL.kar).length),SAL.n||""],x:Object.assign({id:"SALDOS"},SAL)}]});LS.s("salE",u)}catch(e){}}
+async function salBajar(){if(!invCfg()||navigator.onLine===false)return;try{await salEnv();const j=await invPost({action:"listRec",hoja:SAL_H});const x=(j.rec||[]).find(r=>r&&r.id=="SALDOS"&&!r.del);if(x&&x.kar&&(!SAL||(x.upd||"")>(SAL.upd||""))){SAL=x;LS.s("sal",SAL);LS.s("salE",x.upd);salCat();const a=document.activeElement;if(vistaAct==="inicio"&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))&&!document.querySelector(".selc:checked"))ir("inicio")}}catch(e){}}
+salCat();setTimeout(salBajar,2500);setInterval(()=>{if(!document.hidden)salBajar()},120000);
+function salCard(){if(!SAL&&!puedeExp())return"";const hay=conteos.some(c=>c.tipo=="INSUMO"&&nCont(c));return`<div class="card"><b>📊 Saldos de insumos del sistema</b><p style="margin:6px 0;font-size:14px;color:var(--g)">${SAL?`Al <b style="color:var(--v)">${fdm(SAL.f)}</b> · ${Object.keys(SAL.kar).length} insumos${SAL.n?" · cargado por "+esc(SAL.n):""}`:"Sin cargar. Suba el Excel del inventario de insumos (hoja KARDEX)."}</p>${SAL?`<button class="btn" style="margin-top:6px" onclick="cmpId='';ir('compara')">⚖️ Comparar con el stock real</button>`:""}${puedeExp()?`<button class="btn gr" style="margin-top:8px" onclick="$('#fK').click()">${SAL?"Actualizar saldos (Excel)":"Cargar saldos (Excel)"}</button>`:""}</div>`}
+/* ---- comparación: saldo del sistema contra lo contado ---- */
+function cmpFilas(c){return lista(c).map(x=>{const t=tipoRep(x),q=cant(c,x),hay=contado(c,x),s=kard(c,x),d=hay&&s!=null?r2(q-s):null;return{x,t,q,hay,s,d,u:esKg(x)?"kg":"sacos",kg:d==null?0:esKg(x)?d:t=="ALIM. PREP"?d*KGS:0,cla:d==null?"":Math.abs(d)<=Math.max(.5,Math.abs(s)*.005)?"ok":d>0?"mas":"men"}}).filter(r=>r.hay||r.s)}
+function compara(){$("#tit").innerHTML="Saldo del sistema y stock real<small>Insumos molino</small>";const C=conteos.filter(c=>c.tipo=="INSUMO"&&nCont(c)>0).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha))||String(b.ini||"").localeCompare(String(a.ini||"")));
+ const c=C.find(z=>z.id==cmpId)||C[0];
+ if(!c){const L=SAL?lista({tipo:"INSUMO",extra:[]}).map(x=>({x,s:SAL.kar[nomU(x[2])]})).filter(r=>r.s):[];app.innerHTML=`<div class="card"><b>Aún no hay un conteo de insumos</b><p style="color:var(--g)">Cuente el stock real y aquí verá la diferencia de cada insumo. Estos son los saldos del sistema${SAL?" al "+fdm(SAL.f):""}:</p><table><tr><th>Insumo</th><th class="nm">Sistema</th></tr>${L.map(r=>`<tr><td>${esc(r.x[2])}</td><td class="nm"><b>${nf(r.s)}</b> ${esKg(r.x)?"kg":"sacos"}</td></tr>`).join("")}</table></div><button class="btn" onclick="ir('nuevo',['INSUMO'])">Empezar conteo de insumos</button>`;return}
+ cmpId=c.id;const hk=Object.keys(c.kar||{}).length,T=cmpFilas(c),n=k=>T.filter(r=>r.cla==k).length,sc=T.filter(r=>!r.hay&&r.s>0),mas=T.reduce((a,r)=>a+(r.cla!="ok"&&r.kg>0?r.kg:0),0),men=T.reduce((a,r)=>a+(r.cla!="ok"&&r.kg<0?-r.kg:0),0);
+ const L=(cmpF=="dif"?T.filter(r=>r.cla=="mas"||r.cla=="men").sort((a,b)=>Math.abs(b.kg||b.d)-Math.abs(a.kg||a.d)):cmpF=="sin"?sc:T),pc=r=>r.s?" ("+(r.d>0?"+":"")+nf(r.d/Math.abs(r.s)*100,1)+"%)":"";
+ const box=(t,v,bg,co)=>`<div style="flex:1;text-align:center;border-radius:12px;padding:8px 2px;background:${bg};color:${co}"><b style="font-size:24px;display:block;line-height:1.1">${v}</b><span style="font-size:12px;font-weight:700">${t}</span></div>`;
+ app.innerHTML=`<div class="card"><label style="margin-top:0">Conteo (stock real)</label><select onchange="cmpId=this.value;compara()">${C.map(z=>`<option value="${z.id}" ${z.id==c.id?"selected":""}>${fdm(z.fecha)} · ${esc(z.resp)} · ${nCont(z)} contados${z.cerrado?"":" (en curso)"}</option>`).join("")}</select>
+ <p style="margin:8px 0 0;font-size:14px">${hk?`Saldos del sistema${c.karF?" al <b>"+fdm(c.karF)+"</b>":""}`:"Este conteo no tiene saldos del sistema."}</p>${hk&&c.karF&&c.karF!=c.fecha?`<p style="margin:4px 0 0;font-size:13px;color:#8a5a00">⚠️ Las fechas son distintas: lo que entró o salió entre medio también aparece como diferencia.</p>`:""}
+ ${SAL&&(!hk||c.karF!=SAL.f)?`<button class="btn gr" style="margin-top:8px;padding:11px;font-size:15px" onclick="const c=conteos.find(z=>z.id==cmpId);if(!c.cerrado||confirm('Este conteo ya está terminado. ¿Compararlo con los saldos al ${fdm(SAL.f)}?')){salPon(c);guardar();compara()}">Usar los saldos al ${fdm(SAL.f)}</button>`:""}</div>
+ ${hk?`<div style="display:flex;gap:6px;margin-bottom:10px">${box("Faltan",n("men"),"#FDE2E1","#9b2c21")}${box("Sobran",n("mas"),"#FFF2CC","#6b5200")}${box("Conformes",n("ok"),"#E2EFDA","#1E5631")}${box("Sin contar",sc.length,"#e3e8e5","#33475b")}</div>
+ <div class="card" style="padding:10px 14px">Faltante: <b style="color:#9b2c21">${nf(men)} kg</b> · Sobrante: <b style="color:#6b5200">${nf(mas)} kg</b><br><span style="font-size:12px;color:var(--g)">Solo de lo contado. Conforme = diferencia de hasta 0,5 % o medio kilo.</span></div>
+ <div style="margin-bottom:8px">${[["dif","Con diferencia"],["todo","Todos"],["sin","Sin contar"]].map(([k,t])=>`<span class="pill ${cmpF==k?"on":""}" style="padding:9px 14px;font-size:14px" onclick="cmpF='${k}';compara()">${t}</span>`).join("")}</div>
+ ${L.map(r=>`<div class="item" style="border-left-color:${{ok:"#2E8B57",mas:"#d9a400",men:"#C0392B"}[r.cla]||"#b9c2c8"}"><div class="n">${esc(r.x[2])}</div><div style="display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:6px;margin-top:6px;font-size:12px;color:var(--g)"><div>Sistema<br><b style="font-size:16px;color:#1d2b22">${r.s==null?"—":nf(r.s)}</b> ${r.u}</div><div>Real<br><b style="font-size:16px;color:#1d2b22">${r.hay?nf(r.q):"sin contar"}</b> ${r.hay?r.u:r.q?"<br>"+nf(r.q)+" kg en premezcla":""}</div><div>Diferencia<br><b style="font-size:16px;color:${{ok:"#1E5631",mas:"#6b5200",men:"#9b2c21"}[r.cla]||"#777"}">${r.d==null?"—":(r.d>0?"+":"")+nf(r.d)+(r.cla=="ok"?" ✔":"")}</b>${r.d==null?"":pc(r)}${r.t=="ALIM. PREP"&&r.d?`<br>${nf(r.d*KGS)} kg`:""}</div></div></div>`).join("")||'<div class="card" style="color:var(--g)">Nada que mostrar aquí ✔</div>'}`:""}
+ ${c.cerrado?`<button class="btn gr" onclick="abrir('${c.id}');ir('fin')">Ver conteo y reporte</button>`:`<button class="btn" onclick="abrir('${c.id}');ir('contar')">Seguir contando</button>`}`}
 function terminar(){const res=grp.map(g=>CATS[g.tipo].n+": "+nCont(g)+(g.tipo=="GALLINAS"?" galpones":"")).join("\n");
  if(!grp.some(g=>nCont(g))){toast("No hay nada contado");return}
  let av="";grp.filter(g=>g.tipo=="INSUMO").forEach(g=>{const sc=lista(g).filter(x=>!contado(g,x)&&(kard(g,x)||0)>0);if(sc.length)av+=`\n\n⚠ ${sc.length} insumo(s) con saldo en el sistema quedaron sin contar (saldrán como faltante): `+sc.slice(0,5).map(x=>x[2]).join(", ")+(sc.length>5?"…":"")});
@@ -249,7 +290,7 @@ function fin(){const c=act;$("#tit").innerHTML="Conteo terminado<small>"+fdm(c.f
     return`<tr><td>${esc(x[2])}${contado(g,x)?"":' <span class="tag">sin contar</span>'}</td><td class="nm"><b>${nf(q)}</b> <small>${esc(u)}</small></td>${hayK?`<td class="nm">${s==null?"—":nf(s)}</td><td class="nm ${d>0?'difm':d<0?'difn':''}">${d==null?"—":(d>0?"+":"")+nf(d)}</td>`:""}</tr>`}).join("");
    h+=`<div class="card"><b>🌽 Insumos molino</b> · ${Object.keys(g.items).length} contados<br><span style="font-size:13px;color:var(--g)">${esc(g.ubic)} · Código: ${g.id}</span>
    ${hayK?`<p style="margin:8px 0">Sobrante: <b class="difm">+${nf(dm)} kg</b> · Faltante: <b class="difn">−${nf(dn)} kg</b></p>`:'<p style="font-size:13px;color:var(--g)">Sin saldos del sistema: el reporte saldrá sin comparativo. Puede cargarlos con “Corregir conteo”.</p>'}
-   <table><tr><th>Insumo</th><th class="nm">Contado</th>${hayK?'<th class="nm">Sistema</th><th class="nm">Dif.</th>':""}</tr>${tr}</table></div>`;return}
+   <div style="overflow-x:auto"><table><tr><th>Insumo</th><th class="nm">Contado</th>${hayK?'<th class="nm">Sistema</th><th class="nm">Dif.</th>':""}</tr>${tr}</table></div></div>`;return}
   const F=filas(g);const tot=g.tipo=="HUEVOS"?`<p><b>Total huevos:</b> ${nf(huevosTot(g),0)} (jaba = 360)</p>`:"";
   h+=`<div class="card"><b>${CATS[g.tipo].ic} ${CATS[g.tipo].n}</b> · ${F.length} productos<br><span style="font-size:13px;color:var(--g)">${esc(g.ubic)} · Código: ${g.id}</span>${tot}
   <table><tr><th>Producto</th><th class="nm">Cant.</th><th>Und</th></tr>${F.map(f=>`<tr><td>${esc(f[7])}</td><td class="nm"><b>${nf(f[9])}</b></td><td>${esc(f[8])}</td></tr>`).join("")}</table></div>`});
@@ -411,10 +452,10 @@ function hojaDetalle(c){const R=cabecera(c,"DETALLE DEL CONTEO - RUMAS DE SACOS"
   const r2_=R.length;R.push([{v:"TOTAL "+x[2],s:2},{v:"",s:2},{v:"",s:2},{f:`SUM(D${r1}:D${r2_})`,v:kgRumas(it),s:9}])});
  return hoja(R,{w:[38,18,12,13],frz:hr,m:["A1:D1","A2:D2"]})}
 function hojaPrem(c){const sac=lista(c).filter(x=>tipoRep(x)=="PREMEZCLA"&&(c.items[key(x)]?.c||0)>0);if(!sac.length)return null;
- const mic=[...new Set(sac.flatMap(x=>Object.keys(PREM[nomU(x[2])]||PREM[x[2]]||{})))];
+ const mic=[...new Set(sac.flatMap(x=>Object.keys(premDe(c,x[2])||{})))];
  const R=cabecera(c,"KG DE INSUMOS DENTRO DE LOS SACOS DE PREMEZCLA",mic.length+2).rows;R.push([{v:"PREMEZCLA",s:1},{v:"SACOS",s:1},...mic.map(n=>({v:n,s:1}))]);const hr=R.length;const r0=hr+1;
- sac.forEach(x=>{const n=c.items[key(x)].c,comp=PREM[nomU(x[2])]||PREM[x[2]]||{};R.push([{v:x[2]},{v:n,s:8},...mic.map(m=>({v:comp[m]?r2(n*comp[m]):"",s:4}))])});
- const rf=R.length;R.push([{v:"TOTAL",s:2},{v:"",s:2},...mic.map((m,i)=>({f:`SUM(${colL(i+2)}${r0}:${colL(i+2)}${rf})`,v:r2(sac.reduce((a,x)=>a+c.items[key(x)].c*((PREM[nomU(x[2])]||PREM[x[2]]||{})[m]||0),0)),s:9}))]);
+ sac.forEach(x=>{const n=c.items[key(x)].c,comp=premDe(c,x[2])||{};R.push([{v:x[2]},{v:n,s:8},...mic.map(m=>({v:comp[m]?r2(n*comp[m]):"",s:4}))])});
+ const rf=R.length;R.push([{v:"TOTAL",s:2},{v:"",s:2},...mic.map((m,i)=>({f:`SUM(${colL(i+2)}${r0}:${colL(i+2)}${rf})`,v:r2(sac.reduce((a,x)=>a+c.items[key(x)].c*((premDe(c,x[2])||{})[m]||0),0)),s:9}))]);
  R.push([]);R.push([{v:"Kg por saco según la fórmula de cada premezcla (hoja PREMEZCLA del reporte del molino).",s:13}]);
  return hoja(R,{w:[30,8,...mic.map(()=>12)],frz:hr,h:{[hr-1]:40},m:["A1:"+colL(mic.length+1)+"1","A2:"+colL(mic.length+1)+"2"]})}
 function hojaGeneral(c){const san=c.tipo=="SANITARIO",hue=c.tipo=="HUEVOS";const R=cabecera(c,"REPORTE DE INVENTARIO - "+RTIT[c.tipo],8).rows;
@@ -430,17 +471,43 @@ function hojaGeneral(c){const san=c.tipo=="SANITARIO",hue=c.tipo=="HUEVOS";const
 function hojaPlana(C){const H=["ID_CONTEO","FECHA","HORA","CATEGORIA","UBICACION","RESPONSABLE","CODIGO","PRODUCTO","UNIDAD","CANTIDAD","LOTE","VENCIMIENTO","OBS"];const R=[H.map(v=>({v,s:1}))];
  C.forEach(c=>filas(c).forEach(f=>R.push(f.map((v,i)=>({v,s:i==9?4:0})))));return hoja(R,{w:[20,11,6,18,20,18,10,40,9,11,12,12,25],frz:1})}
 function nomHoja(n,usados){n=n.replace(/[\\\/\?\*\[\]:]/g," ").slice(0,31);let s=n,i=2;while(usados.has(s)){s=(n.slice(0,27)+" ("+i+")");i++}usados.add(s);return s}
-async function exportar(ids){const C=conteos.filter(c=>ids.includes(c.id));const sh=[],us=new Set();
+function hojasRep(C,us){const sh=[];
  C.forEach(c=>{const sf=C.filter(z=>z.tipo==c.tipo).length>1?" "+fdm(c.fecha).slice(0,5).replace("/","-"):"";
   if(c.tipo=="INSUMO"){sh.push([nomHoja("REPORTE MOLINO"+sf,us),hojaMolino(c)]);if(lista(c).some(x=>esKg(x)&&(c.items[key(x)]?.r||[]).length))sh.push([nomHoja("DETALLE RUMAS"+sf,us),hojaDetalle(c)]);const p=hojaPrem(c);if(p)sh.push([nomHoja("PREMEZCLA"+sf,us),p])}
   else if(c.tipo=="GALLINAS")sh.push([nomHoja("GALLINAS"+(c.lote?" "+c.lote:"")+sf,us),hojaGallinas(c)]);
   else sh.push([nomHoja("REPORTE "+(c.tipo=="SANITARIO"?"SANITARIO":"HUEVOS")+sf,us),hojaGeneral(c)])});
+ return sh}
+async function exportar(ids){const C=conteos.filter(c=>ids.includes(c.id));const us=new Set(),sh=hojasRep(C,us);
  sh.push([nomHoja("INVENTARIO",us),hojaPlana(C)]);
  bajar(libro(sh),nombre(C,"xlsx"),C)}
 function nombre(C,ext){const c=C[0];return "INVENTARIO "+(C.length>1?"VARIOS":RTIT[c.tipo]+(c.tipo=="GALLINAS"&&c.lote?" "+c.lote:""))+" "+fdm(c.fecha).replace(/\//g,"-")+"."+ext}
-async function bajar(blob,nom,C){if(!(USR&&(USR.rol==="admin"||USR.exp))){toast("Solo el administrador puede exportar. Pídele que active «Puede exportar registros» en tu usuario.");return}const file=new File([blob],nom,{type:blob.type});
- try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:nom,text:"Inventario - Aplicativo Granja"});marcar(C);return}}catch(e){if(e.name=="AbortError")return}
- const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nom;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);marcar(C)}
+function puedeExp(){return !!(USR&&(USR.rol==="admin"||USR.exp))}
+/* ---- exportar al Sistema Avícola: pregunta categorías, periodo y conteos; sale la hoja INVENTARIO (la misma que lee el sistema) ---- */
+let siF=null;
+function siIni(){const d=hoy();return{cat:Object.keys(CATS),modo:conteos.some(c=>c.cerrado&&!c.sisEx&&nCont(c))?"nue":"ult",a:d.slice(0,8)+"01",b:d,no:[],rep:false}}
+function siBase(){const f=siF;let L=conteos.filter(c=>c.cerrado&&nCont(c)>0&&f.cat.includes(c.tipo)).sort((x,y)=>String(y.fecha).localeCompare(String(x.fecha))||String(y.finx||y.ini||"").localeCompare(String(x.finx||x.ini||"")));
+ if(f.modo=="nue")return L.filter(c=>!c.sisEx);
+ if(f.modo=="fec")return L.filter(c=>c.fecha>=f.a&&c.fecha<=f.b);
+ const v=new Set();return L.filter(c=>{const k=c.tipo+"|"+(c.ubic||"")+"|"+(c.tipo=="GALLINAS"?c.lote||"":"");if(v.has(k))return false;v.add(k);return true})}
+function siSel(){return siBase().filter(c=>!siF.no.includes(c.id))}
+function sistema(){if(!puedeExp()){ir("inicio");return}if(!siF)siF=siIni();const f=siF;$("#tit").innerHTML="Exportar al Sistema Avícola<small>Elija qué va en el archivo</small>";
+ const L=siBase(),S=siSel(),cur=conteos.filter(c=>!c.cerrado&&nCont(c)>0).length,op=(k,t,d)=>`<label class="cat" style="margin:0 0 8px;padding:12px;font-size:16px;color:inherit;border-left-color:${f.modo==k?"#1f3864":"#d9dee2"}"><input type="radio" name="siM" value="${k}" ${f.modo==k?"checked":""} style="width:24px;height:24px;flex:none" onchange="siF.modo='${k}';siF.no=[];sistema()"><span>${t}<small>${d}</small></span></label>`;
+ app.innerHTML=`<div class="card"><b>1. ¿Qué categorías?</b>${Object.keys(CATS).map(k=>`<label style="display:flex;align-items:center;gap:12px;font-size:16px;color:inherit;margin:0;padding:10px 0;border-bottom:1px solid #eee"><input type="checkbox" ${f.cat.includes(k)?"checked":""} style="width:26px;height:26px;flex:none" onchange="siCat('${k}',this.checked)"><span>${CATS[k].ic} ${CATS[k].n}</span></label>`).join("")}</div>
+ <b style="display:block;margin:4px 0 8px">2. ¿Qué conteos?</b>${op("nue","Los que aún no pasé al sistema","Terminados y sin enviar")}${op("ult","El último de cada categoría","El conteo más reciente de cada almacén o lote")}${op("fec","Por fechas","Todos los conteos entre dos fechas")}
+ ${f.modo=="fec"?`<div class="card"><div><div><label>Desde</label><input type="date" value="${f.a}" onchange="siFec('a',this.value)"></div><div><label>Hasta</label><input type="date" value="${f.b}" onchange="siFec('b',this.value)"></div></div></div>`:""}
+ <div class="card"><b>3. Se exportará</b> <span id="siN" style="font-size:13px;color:var(--g)"></span>${L.length?L.map(c=>`<label style="display:flex;align-items:center;gap:12px;color:inherit;margin:0;padding:10px 0;border-bottom:1px solid #eee"><input type="checkbox" ${f.no.includes(c.id)?"":"checked"} style="width:26px;height:26px;flex:none" onchange="siNo('${c.id}',this.checked)"><span style="flex:1;font-size:15px">${CATS[c.tipo].ic} ${CATS[c.tipo].n}${c.tipo=="GALLINAS"&&c.lote?" · "+esc(c.lote):""}<br><span style="font-weight:400;font-size:13px">${fdm(c.fecha)} · ${esc(c.ubic||"")} · ${esc(c.resp||"")}<br>${nCont(c)} ${c.tipo=="GALLINAS"?"galp"+(nCont(c)==1?"ón":"ones"):"producto"+(nCont(c)==1?"":"s")}${c.sisEx?' · <span class="tag x">ya enviado '+fdm(c.sisEx.slice(0,10))+"</span>":""}</span></span></label>`).join(""):'<p style="color:var(--g)">No hay conteos terminados con lo que eligió.</p>'}${cur?`<p style="font-size:13px;color:#6b5200">⚠️ ${cur==1?"Hay 1 conteo en curso":"Hay "+cur+" conteos en curso"}: no se exporta hasta que toque «Terminar conteo».</p>`:""}</div>
+ <label style="display:flex;align-items:center;gap:12px;font-size:15px;color:inherit"><input type="checkbox" ${f.rep?"checked":""} style="width:24px;height:24px;flex:none" onchange="siF.rep=this.checked"><span>Agregar también los reportes con formato, para imprimir</span></label>
+ <button class="btn" id="siB" style="background:#1f3864" onclick="siExportar()"></button><button class="btn gr" onclick="ir('inicio')">Cancelar</button>`;siPie()}
+function siPie(){const S=siSel(),n=S.reduce((a,c)=>a+nCont(c),0);$("#siN").textContent=S.length?`${S.length} ${S.length==1?"conteo":"conteos"} · ${n} registros`:"";const b=$("#siB");b.textContent=S.length?`🗂 Exportar ${S.length} ${S.length==1?"conteo":"conteos"}`:"Marque al menos un conteo";b.disabled=!S.length;b.style.opacity=S.length?1:.5}
+function siRe(){const y=scrollY;sistema();scrollTo(0,y)}
+function siCat(k,on){siF.cat=on?siF.cat.concat(k):siF.cat.filter(x=>x!=k);siRe()}
+function siNo(id,on){siF.no=siF.no.filter(x=>x!=id);if(!on)siF.no.push(id);siPie()}
+function siFec(k,v){if(!v)return siRe();siF[k]=v;if(siF.a>siF.b)[siF.a,siF.b]=[siF.b,siF.a];siF.no=[];siRe()}
+async function siExportar(){const C=siSel().slice().reverse();if(!C.length){toast("Marque al menos un conteo");return}const us=new Set(),sh=[[nomHoja("INVENTARIO",us),hojaPlana(C)]];if(siF.rep)hojasRep(C,us).forEach(h=>sh.push(h));
+ const a=C[0].fecha,b=C[C.length-1].fecha;await bajar(libro(sh),"Sistema_Avicola_Inventario_"+a+(a!=b?"_al_"+b:"")+".xlsx",C,()=>{const d=hoy();C.forEach(c=>c.sisEx=d);guardar();toast("Archivo listo para el Sistema Avícola");siF=null;ir("inicio")})}
+async function bajar(blob,nom,C,listo){if(!puedeExp()){toast("Solo el administrador puede exportar. Pídele que active «Puede exportar registros» en tu usuario.");return}const file=new File([blob],nom,{type:blob.type});
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:nom,text:"Inventario - Aplicativo Granja"});listo?listo():marcar(C);return}}catch(e){if(e.name=="AbortError")return}
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nom;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);listo?listo():marcar(C)}
 function marcar(C){C.forEach(c=>c.exportado=true);guardar();toast("Reporte listo: páselo a la PC o compártalo")}
 function catalogoV(){$("#tit").innerHTML='Catálogo<small>Productos por categoría</small>';
  let h='<div class="card">';for(const k in CATS)h+=`<div>${CATS[k].ic} ${CATS[k].n}: <b>${catalogo.filter(x=>x[0]==k).length}</b> productos</div>`;
@@ -458,6 +525,6 @@ function cargarPrem(f){if(!f)return;if(typeof XLSX=="undefined"){toast("Necesita
  const r=new FileReader();r.onload=e=>{try{const wb=XLSX.read(e.target.result,{type:"array"});const sn=wb.SheetNames.find(n=>/PREMEZCLA/i.test(n));if(!sn){toast("No hay hoja PREMEZCLA");return}
   const a=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true});const hi=a.findIndex(r=>r&&nomU(r[0])=="TIPO");if(hi<0){toast("No encontré la fila TIPO en la hoja PREMEZCLA");return}
   const H=a[hi].map(nomU);const P={};for(let i=hi+1;i<a.length;i++){const n=nomU((a[i]||[])[0]);if(!n||!/\(PREM\)/.test(n))continue;if(P[n])break;const o={};H.forEach((h,j)=>{const v=(a[i]||[])[j];if(j>1&&h&&typeof v=="number"&&v)o[h]=v});if(Object.keys(o).length)P[n]=o}
-  if(!Object.keys(P).length){toast("No se encontraron fórmulas");return}LS.s("prem",P);toast(Object.keys(P).length+" fórmulas de premezcla cargadas");setTimeout(()=>location.reload(),900)}catch(err){toast("No se pudo leer el archivo")}};r.readAsArrayBuffer(f)}
+  if(!Object.keys(P).length){toast("No se encontraron fórmulas");return}LS.s("prem",P);if(SAL){SAL.prem=P;SAL.upd=new Date().toISOString();LS.s("sal",SAL);salEnv()}toast(Object.keys(P).length+" fórmulas de premezcla cargadas");setTimeout(()=>location.reload(),900)}catch(err){toast("No se pudo leer el archivo")}};r.readAsArrayBuffer(f)}
 ir("inicio");
 </script></body></html>
