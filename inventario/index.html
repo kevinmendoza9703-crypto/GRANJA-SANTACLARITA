@@ -64,12 +64,13 @@ td.nm,th.nm{text-align:right;white-space:nowrap}
 .gsum .gi{flex:1;font-size:13px;color:var(--g)}.gsum .gi b{display:block;font-size:20px;color:#1d2b22}
 .gq{border:1px solid #e1e7e3;border-radius:10px;padding:8px;margin-top:8px}
 .gqh{display:flex;justify-content:space-between;align-items:center;font-weight:700;color:var(--v);font-size:14px}
-.gg{display:grid;grid-template-columns:30px repeat(3,minmax(0,1fr)) 52px 58px;gap:4px;align-items:center;margin-top:4px}
+.gg{display:grid;grid-template-columns:26px repeat(3,minmax(0,1fr)) 62px;gap:4px;align-items:center;margin-top:4px}
 .gg .h{font-size:10px;color:var(--g);text-align:center;font-weight:700;line-height:1.1}
 .gg .c{font-weight:800;text-align:center;color:var(--v)}
 .gg input{padding:7px 2px;font-size:17px;text-align:center;font-weight:700;border-radius:8px}
-.gg .aj{height:38px;border-radius:8px;border:1px solid #cfd6dc;background:#fff;font-weight:700;font-size:14px}
-.gg .aj.n{color:var(--r);border-color:#e9a59d}.gg .aj.p{color:#1E5631;border-color:#9fc9ad}
+.gd{grid-column:2/-1;display:flex;align-items:center;gap:6px;margin-bottom:6px}.gd span{flex:1;font-size:12px;color:var(--g);font-weight:700}
+.gd button{width:50px;height:42px;border-radius:10px;border:0;font-size:24px;font-weight:800;line-height:1;touch-action:manipulation}.gd .me{background:#FDE2E1;color:#9b2c21}.gd .ma{background:#E2EFDA;color:#1E5631}
+.gd .aj{width:58px;background:#fff;border:1px solid #cfd6dc;font-size:18px;color:#555}.gd .aj.n{color:var(--r);border-color:#e9a59d}.gd .aj.p{color:#1E5631;border-color:#9fc9ad}
 .gg .t{text-align:right;font-weight:800;font-size:15px}
 .gz{display:flex;gap:6px;margin-top:6px}.gz button{flex:1;border:1px solid #b9c8bf;background:#fff;border-radius:18px;padding:7px 4px;font-size:13px;font-weight:700;color:var(--v)}.gz button.on{background:var(--v2);color:#fff;border-color:var(--v2)}
 .gres{background:var(--v);color:#fff;border-radius:12px;padding:12px;margin-top:10px}
@@ -323,19 +324,21 @@ function contarGal(){const c=act;$("#tit").innerHTML=`🐔 Inventario de gallina
 function galAdd(){const n=prompt("Número de galpón:");if(!n)return;const g=parseInt(n,10);if(!(g>0)){toast("Escriba un número de galpón");return}
  if((act.gal||[]).some(x=>+x.g==g)&&!confirm("El galpón "+g+" ya está en este conteo. ¿Agregarlo otra vez?"))return;
  const nom=LS.g("gOtros",["",""]);const sp=saldoParte(g,act.fecha);
- act.gal.push({g,lote:act.lote||"",zona:"",cu:[cuNuevo(),cuNuevo(),cuNuevo()],otros:nom.map(n=>({n,t:""})),sis:sp?sp.s:"",sisF:sp?sp.f:"",o:""});gaAb=act.gal.length-1;guardar();contarGal()}
+ act.gal.push({g,lote:act.lote||"",zona:"",cu:[cuNuevo(),cuNuevo(),cuNuevo()],otros:nom.map(n=>({n,t:""})),sis:sp?sp.s:"",sisF:sp?sp.f:"",o:""});gaAb=act.gal.length-1;const p=gaPlan(g);if(p){gaPonPlan(act.gal[gaAb],p);toast("Galpón "+g+": aves y patas del "+fdm(p.f))}guardar();contarGal()}
+function gaTit(G){const mio=galMio(G),t=galTot(G),s=galSis(G);return`${G.lote?"Lote "+esc(G.lote)+" · ":""}${G.zona?"Zona "+esc(G.zona)+" · ":""}mi conteo ${nf(mio,0)}<b>${nf(t,0)} aves</b>${s!=null?`<span class="${t-s>0?'difm':t-s<0?'difn':''}">Sistema ${nf(s,0)} · Dif ${t-s>0?"+":""}${nf(t-s,0)}</span>`:""}`}
 function galCard(G,i){const ab=gaAb==i;const mio=galMio(G),t=galTot(G),s=galSis(G);
- const sum=`<button class="gsum" onclick="gaAb=${ab?-1:i};contarGal()"><span class="gn"><small>GALPÓN</small><b>${G.g}</b></span><span class="gi">${G.lote?"Lote "+esc(G.lote)+" · ":""}${G.zona?"Zona "+esc(G.zona)+" · ":""}mi conteo ${nf(mio,0)}<b>${nf(t,0)} aves</b>${s!=null?`<span class="${t-s>0?'difm':t-s<0?'difn':''}">Sistema ${nf(s,0)} · Dif ${t-s>0?"+":""}${nf(t-s,0)}</span>`:""}</span><span style="font-size:20px;color:var(--g)">${ab?"▴":"▾"}</span></button>`;
+ const sum=`<button class="gsum" onclick="gaAb=${ab?-1:i};contarGal()"><span class="gn"><small>GALPÓN</small><b>${G.g}</b></span><span class="gi" id="gi_${i}">${gaTit(G)}</span><span style="font-size:20px;color:var(--g)">${ab?"▴":"▾"}</span></button>`;
  if(!ab)return`<div class="gcard" id="gc_${i}">${sum}</div>`;
- const cara=(qi,k,x)=>`<span class="c">${k.toUpperCase()}</span>${["av","j","p"].map(f=>`<input type="number" inputmode="decimal" step="any" value="${x[f]??""}" oninput="gaSet(${i},${qi},'${k}','${f}',this.value)">`).join("")}<button class="aj ${x.aj<0?'n':x.aj>0?'p':''}" onclick="gaAj(${i},${qi},'${k}')">${x.aj?(x.aj>0?"+":"")+x.aj:"±"}</button><span class="t" id="gt_${i}_${qi}_${k}">${nf(caraT(x),0)}</span>`;
+ const cara=(qi,k,x)=>`<span class="c">${k.toUpperCase()}</span>${["av","j","p"].map(f=>`<input type="number" inputmode="decimal" step="any" value="${x[f]??""}" oninput="gaSet(${i},${qi},'${k}','${f}',this.value)">`).join("")}<span class="t" id="gt_${i}_${qi}_${k}">${nf(caraT(x),0)}</span><div class="gd"><span>Diferencia</span><button type="button" class="me" aria-label="Restar una ave" onclick="gaAjD(${i},${qi},'${k}',-1)">−</button><button type="button" class="aj ${x.aj<0?'n':x.aj>0?'p':''}" id="ga_${i}_${qi}_${k}" aria-label="Escribir la diferencia" onclick="gaAj(${i},${qi},'${k}')">${ajT(x.aj)}</button><button type="button" class="ma" aria-label="Sumar una ave" onclick="gaAjD(${i},${qi},'${k}',1)">+</button></div>`;
  const cu=G.cu.map((q,qi)=>`<div class="gq"><div class="gqh"><span>Cuadro ${qi+1}</span><button class="mini" onclick="gaCopia(${i},${qi})">Cara B igual que A</button></div>
-  <div class="gg"><span></span><span class="h">Aves x jaula</span><span class="h">Jaulas</span><span class="h">Patas</span><span class="h">Ajuste</span><span class="h">Total</span>${cara(qi,"a",q.a)}${cara(qi,"b",q.b)}</div></div>`).join("");
+  <div class="gg"><span></span><span class="h">Aves x jaula</span><span class="h">Jaulas</span><span class="h">Patas</span><span class="h">Total</span>${cara(qi,"a",q.a)}${cara(qi,"b",q.b)}</div></div>`).join("");
  const ot=(G.otros||[]).map((o,oi)=>`<div class="got"><input placeholder="Contador ${oi+2} (nombre)" value="${esc(o.n)}" oninput="gaOt(${i},${oi},'n',this.value)"><input class="t" type="number" inputmode="numeric" placeholder="Total" value="${o.t??""}" oninput="gaOt(${i},${oi},'t',this.value)"><button onclick="gaOtDel(${i},${oi})">✕</button></div>`).join("");
  return`<div class="gcard" id="gc_${i}">${sum}
-  <div class="row2" style="margin-top:10px"><div><label style="margin-top:0">Galpón</label><input type="number" inputmode="numeric" value="${G.g}" onchange="gaCampo(${i},'g',parseInt(this.value,10)||${G.g})"></div><div><label style="margin-top:0">Lote</label><input value="${esc(G.lote||"")}" onchange="gaCampo(${i},'lote',this.value.trim().toUpperCase())"></div></div>
-  <label>Zona que contaste</label><div class="gz">${["TANQUE","MEDIO","FONDO"].map(z=>`<button class="${G.zona==z?'on':''}" onclick="gaCampo(${i},'zona','${G.zona==z?"":z}',1)">${z[0]+z.slice(1).toLowerCase()}</button>`).join("")}</div>
+  <div class="row2" style="margin-top:10px"><div><label style="margin-top:0">Galpón</label><input type="number" inputmode="numeric" value="${G.g}" onchange="act.gal[${i}].g=parseInt(this.value,10)||${G.g};gaCambia(${i});gaGuarda(act.gal[${i}]);gaCampo(${i},'g',act.gal[${i}].g)"></div><div><label style="margin-top:0">Lote</label><input value="${esc(G.lote||"")}" onchange="gaCampo(${i},'lote',this.value.trim().toUpperCase())"></div></div>
+  <label>Zona que contaste</label><div class="gz">${["TANQUE","MEDIO","FONDO"].map(z=>`<button class="${G.zona==z?'on':''}" onclick="gaZona(${i},'${z}')">${z[0]+z.slice(1).toLowerCase()}</button>`).join("")}</div>
+  ${G.planF?`<div class="kbox" style="margin-top:10px">💾 <b>Datos guardados del ${fdm(G.planF)}</b>. Revise cada cara y cambie lo que sea distinto; lo nuevo queda para el siguiente inventario.<br><button class="mini" onclick="gaBlanco(${i})">Empezar en blanco</button></div>`:""}
   ${cu}
-  <div class="row2"><button class="btn gr" style="padding:10px;font-size:14px" onclick="act.gal[${i}].cu.push(cuNuevo());guardar();contarGal()">+ Cuadro</button>${G.cu.length>1?`<button class="btn gr" style="padding:10px;font-size:14px" onclick="if(confirm('¿Quitar el cuadro ${G.cu.length}?')){act.gal[${i}].cu.pop();guardar();contarGal()}">− Quitar último cuadro</button>`:""}</div>
+  <div class="row2"><button class="btn gr" style="padding:10px;font-size:14px" onclick="act.gal[${i}].cu.push(cuNuevo());gaGuarda(act.gal[${i}]);guardar();contarGal()">+ Cuadro</button>${G.cu.length>1?`<button class="btn gr" style="padding:10px;font-size:14px" onclick="if(confirm('¿Quitar el cuadro ${G.cu.length}?')){act.gal[${i}].cu.pop();gaGuarda(act.gal[${i}]);guardar();contarGal()}">− Quitar último cuadro</button>`:""}</div>
   <label>Total de los otros contadores</label>${ot}<button class="mini" onclick="act.gal[${i}].otros.push({n:'',t:''});guardar();contarGal()">+ Agregar contador</button>
   <label>Saldo del sistema (reporte)</label><input type="number" inputmode="numeric" placeholder="Aves según el sistema" value="${G.sis??""}" oninput="gaCampo(${i},'sis',this.value===''?'':+this.value,0,1)">
   ${G.sisF?`<div style="font-size:12px;color:var(--g);margin-top:4px">Tomado del parte diario del ${fdm(G.sisF)}. Corríjalo si el sistema dice otro saldo.</div>`:""}
@@ -346,10 +349,25 @@ function galCard(G,i){const ab=gaAb==i;const mio=galMio(G),t=galTot(G),s=galSis(
 function galRes(G){const m=galMio(G),o=galOtros(G),t=galTot(G),s=galSis(G),d=s==null?null:r2(t-s);
  return`<div class="l"><span>Mi conteo${G.zona?" ("+G.zona.toLowerCase()+")":""}</span><b>${nf(m,0)}</b></div>${(G.otros||[]).map((x,k)=>`<div class="l"><span>${esc(x.n||"Contador "+(k+2))}</span><b>${x.t===""||x.t==null?"—":nf(x.t,0)}</b></div>`).join("")}
  <div class="big"><span>Debe haber en el galpón</span><b>${nf(t,0)}</b></div>${s!=null?`<div class="l"><span>Sistema</span><b>${nf(s,0)}</b></div><div class="d ${d>0?'m':d<0?'n':''}">Diferencia: ${d>0?"+":""}${nf(d,0)} aves${d==0?" ✔":d>0?" (sobran)":" (faltan)"}</div>`:""}`}
-function gaUpd(i){const G=act.gal[i];G.cu.forEach((q,qi)=>["a","b"].forEach(k=>{const e=document.getElementById(`gt_${i}_${qi}_${k}`);if(e)e.textContent=nf(caraT(q[k]),0)}));const r=document.getElementById("gr_"+i);if(r)r.innerHTML=galRes(G)}
-function gaSet(i,qi,k,f,v){const x=act.gal[i].cu[qi][k];x[f]=v===""?"":parseFloat(v);if(f=="j"&&v!=="")LS.s("gJaulas",parseFloat(v));guardar();gaUpd(i)}
-function gaAj(i,qi,k){const x=act.gal[i].cu[qi][k];const v=prompt("Ajuste de aves en la cara "+k.toUpperCase()+" del cuadro "+(qi+1)+"\n(ej. -1 si falta una, 2 si sobran dos):",x.aj||"");if(v===null)return;x.aj=parseFloat(String(v).replace(",","."))||0;guardar();contarGal()}
-function gaCopia(i,qi){const q=act.gal[i].cu[qi];q.b=Object.assign({},q.a,{aj:q.b.aj||0});guardar();contarGal()}
+function gaUpd(i){const G=act.gal[i];G.cu.forEach((q,qi)=>["a","b"].forEach(k=>{const e=document.getElementById(`gt_${i}_${qi}_${k}`);if(e)e.textContent=nf(caraT(q[k]),0)}));const r=document.getElementById("gr_"+i);if(r)r.innerHTML=galRes(G);const h=document.getElementById("gi_"+i);if(h)h.innerHTML=gaTit(G)}
+function gaSet(i,qi,k,f,v){const x=act.gal[i].cu[qi][k];x[f]=v===""?"":parseFloat(v);if(f=="j"&&v!=="")LS.s("gJaulas",parseFloat(v));gaGuarda(act.gal[i]);guardar();gaUpd(i)}
+function ajT(n){n=+n||0;return(n>0?"+":n<0?"−":"")+Math.abs(n)}
+function gaAjPon(i,qi,k,n){act.gal[i].cu[qi][k].aj=n;guardar();const e=document.getElementById(`ga_${i}_${qi}_${k}`);if(e){e.textContent=ajT(n);e.className="aj "+(n<0?"n":n>0?"p":"")}gaUpd(i)}
+function gaAjD(i,qi,k,d){gaAjPon(i,qi,k,(+act.gal[i].cu[qi][k].aj||0)+d)}
+function gaAj(i,qi,k){const x=act.gal[i].cu[qi][k],v=prompt("Diferencia en la cara "+k.toUpperCase()+" del cuadro "+(qi+1)+"\n(-5 si faltan cinco, 3 si sobran tres):",x.aj||"");if(v===null)return;gaAjPon(i,qi,k,Math.round(parseFloat(String(v).replace(",",".").replace("−","-")))||0)}
+/* ---- medidas guardadas de cada galpón y zona (aves por jaula, jaulas y patas) para el siguiente inventario ---- */
+function gaHay(G){return(G.cu||[]).some(q=>["a","b"].some(k=>q[k]&&(+q[k].av>0||+q[k].p>0)))}
+function gaGuarda(G){if(!act||!gaHay(G))return;const P=LS.g("gPlan",{});P[(act.ubic||"")+"|"+G.g+"|"+(G.zona||"")]={t:new Date().toISOString(),f:act.fecha,cu:gaLimpia(G.cu)};LS.s("gPlan",P)}
+function gaLimpia(cu){return(cu||[]).map(q=>Object.fromEntries(["a","b"].map(k=>[k,{av:q[k].av,j:q[k].j,p:q[k].p,aj:0}])))}
+/* la más reciente entre lo guardado en este celular y los inventarios anteriores (que llegan de todos los celulares) */
+function gaPlan(g,zona){const u=act.ubic||"",L=[],P=LS.g("gPlan",{});Object.keys(P).forEach(k=>{const[a,b,z]=k.split("|");if(a==u&&+b==+g)L.push({z,t:P[k].t,f:P[k].f,cu:P[k].cu})});
+ conteos.filter(c=>c.tipo=="GALLINAS"&&c.id!=act.id&&(c.ubic||"")==u).forEach(c=>(c.gal||[]).forEach(G=>{if(+G.g==+g&&gaHay(G))L.push({z:G.zona||"",t:c.finx||c.ini||c.fecha,f:c.fecha,cu:gaLimpia(G.cu)})}));
+ return L.filter(x=>zona===undefined||x.z==zona).sort((a,b)=>String(b.t).localeCompare(String(a.t)))[0]||null}
+function gaPonPlan(G,p){G.cu=gaLimpia(p.cu);G.planF=p.f;if(p.z)G.zona=p.z}
+function gaCambia(i,zona){const G=act.gal[i],p=gaPlan(G.g,zona);if(!p||JSON.stringify(gaLimpia(G.cu))==JSON.stringify(p.cu))return;if(!gaHay(G)||confirm("Hay aves por jaula y patas guardadas del galpón "+G.g+(p.z?" (zona "+p.z.toLowerCase()+")":"")+", del "+fdm(p.f)+".\n\n¿Usarlas? Se reemplaza lo que está escrito."))gaPonPlan(G,p)}
+function gaZona(i,z){const G=act.gal[i];G.zona=G.zona==z?"":z;if(G.zona)gaCambia(i,G.zona);gaGuarda(G);guardar();contarGal()}
+function gaBlanco(i){if(!confirm("¿Borrar las aves y patas de este galpón y empezar en blanco?"))return;const G=act.gal[i];G.cu=G.cu.map(()=>cuNuevo());delete G.planF;guardar();contarGal()}
+function gaCopia(i,qi){const q=act.gal[i].cu[qi];q.b=Object.assign({},q.a,{aj:q.b.aj||0});gaGuarda(act.gal[i]);guardar();contarGal()}
 function gaOt(i,oi,f,v){const o=act.gal[i].otros[oi];o[f]=f=="t"?(v===""?"":parseFloat(v)):v;if(f=="n")LS.s("gOtros",act.gal[i].otros.map(x=>x.n));guardar();gaUpd(i)}
 function gaOtDel(i,oi){act.gal[i].otros.splice(oi,1);guardar();contarGal()}
 function gaCampo(i,f,v,re,soloRes){act.gal[i][f]=v;if(f=="sis")act.gal[i].sisF="";guardar();if(soloRes)gaUpd(i);else contarGal()}
